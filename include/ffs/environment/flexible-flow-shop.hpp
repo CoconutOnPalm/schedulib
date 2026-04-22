@@ -4,6 +4,7 @@
 
 #include "production-line/production-line.hpp"
 #include "job/job.hpp"
+#include "schedule/schedule.hpp"
 
 
 namespace ffs
@@ -27,6 +28,10 @@ namespace ffs
 
 		void add_job(const Job& job);
 		void add_job(Job&& job);
+
+	// private:
+
+		Schedule ffl_schedule();
 	};
 	
 } // namespace ffs
