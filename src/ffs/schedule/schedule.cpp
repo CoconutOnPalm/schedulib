@@ -1,4 +1,4 @@
-#include <ffs/environment/schedule/schedule.hpp>
+#include <ffs/schedule/schedule.hpp>
 
 
 namespace ffs

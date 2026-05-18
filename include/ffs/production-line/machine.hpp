@@ -2,7 +2,7 @@
 
 #include <string>
 #include <print>
-#include "../../global.hpp"
+#include "../global.hpp"
 
 
 namespace ffs

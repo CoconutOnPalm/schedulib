@@ -1,4 +1,4 @@
-#include <ffs/environment/flexible-flow-shop.hpp>
+#include <ffs/flexible-flow-shop.hpp>
 
 
 struct JobTestInput
@@ -21,7 +21,6 @@ int main()
 		{ 22, 6,  63, 1 },
 	};
 
-	ffs::ProductionLine prod_line;
 	ffs::FlexibleFlowShop ffshop(ffs::ProductionLine(std::vector<ffs::Stage>{
 		ffs::Stage("Stage 1", std::vector<ffs::Machine>{ 
 				ffs::Machine("M1", 4.f)
@@ -38,14 +37,15 @@ int main()
 		), 
 	}));
 
-
 	for (size_t i = 0; i < test_input.size(); i++)
 	{
-		ffs::Job job(std::format("Job {}", i + 1), test_input[i].r, test_input[i].d, test_input[i].w);
-		for (size_t _ = 0; _ < ffshop.stage_count(); _++)
-			job.add_task(test_input[i].p, 0);
+		ffs::Job job(ffshop.production_line(), std::format("Job {}", i + 1), test_input[i].r, test_input[i].d, test_input[i].w);
+		for (size_t stage = 0; stage < ffshop.stage_count(); stage++) {
+			job.add_task(stage, test_input[i].p);
+		}
+		job.add_task(1000, 10);
 		ffshop.add_job(std::move(job));
 	}
-
+	
 	ffshop.ffl_schedule();
 }

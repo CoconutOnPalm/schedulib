@@ -1,4 +1,4 @@
-#include <ffs/environment/production-line/stage.hpp>
+#include <ffs/production-line/stage.hpp>
 
 
 namespace ffs

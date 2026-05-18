@@ -23,6 +23,8 @@ namespace ffs
 		FlexibleFlowShop(ProductionLine&& production_line);
 		~FlexibleFlowShop() = default;
 
+		const ProductionLine& production_line() const;
+
 		size_t stage_count() const { return m_prod_line.stage_count(); }
 		size_t job_count() const { return m_jobs.size(); }
 
