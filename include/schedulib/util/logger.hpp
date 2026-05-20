@@ -4,7 +4,7 @@
 #include <string_view>
 
 
-namespace ffs::_internal
+namespace sl::_internal
 {
 	
 	class GlobalLogger
@@ -19,7 +19,7 @@ namespace ffs::_internal
 		static void info(const std::string_view message);
 		static void warning(const std::string_view message);
 		static void error(const std::string_view message);
-		static void fatal(const std::string_view message);
+		static void fatal(const int exit_code, const std::string_view message);
 
 
 	private:
@@ -31,4 +31,4 @@ namespace ffs::_internal
 
 	};
 	
-} // namespace ffs::_internal
+} // namespace sl::_internal

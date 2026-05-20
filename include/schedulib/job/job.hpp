@@ -8,7 +8,7 @@
 #include "task.hpp"
 
 
-namespace ffs
+namespace sl
 {
 	
 	class Job
@@ -22,8 +22,8 @@ namespace ffs
 
 	private:
 
-		std::vector<Task> m_tasks;
 		const size_t m_stage_count;
+		std::vector<Task> m_tasks;
 
 	public:
 
@@ -42,4 +42,14 @@ namespace ffs
 
 	};
 	
-} // namespace ffs
+} // namespace sl
+
+
+template <typename char_T>
+struct std::formatter<sl::Job, char_T> : std::formatter<std::string>
+{
+	auto format(const sl::Job& job, std::format_context& ctx) const
+	{
+		return std::formatter<std::string>::format(std::format("Job{{name='{}', r={}, d={}, w={}}}", job.name, job.release_date, job.due_date, job.weight), ctx);
+	}
+};

@@ -4,10 +4,15 @@
 #include <cstdint>
 
 
-namespace ffs
+namespace sl
 {
 	
 	using index_t = std::size_t;
 	using time_t = float;
+
+	namespace _internal 
+	{
+		constexpr size_t max_elem_display_count = 3;
+	}
 	
-} // namespace ffs
+} // namespace sl

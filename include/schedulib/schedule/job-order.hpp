@@ -1,7 +1,7 @@
 #pragma once
 
 
-namespace ffs
+namespace sl
 {
 	
 	class JobOrder
@@ -15,4 +15,4 @@ namespace ffs
 		
 	};
 	
-} // namespace ffs
+} // namespace sl

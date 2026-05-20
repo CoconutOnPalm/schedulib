@@ -1,7 +1,7 @@
-#include <ffs/production-line/stage.hpp>
+#include <schedulib/production-line/stage.hpp>
 
 
-namespace ffs
+namespace sl
 {
 	Stage::Stage(const std::string_view name)
 		: name(name)
@@ -29,4 +29,4 @@ namespace ffs
 		m_machines.emplace_back(std::move(machine));
 	} 
 	
-} // namespace ffs
+} // namespace sl

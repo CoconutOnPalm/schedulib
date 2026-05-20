@@ -1,5 +1,5 @@
-#include <ffs/util/logger.hpp>
-#include <ffs/util/macros.hpp>
+#include <schedulib/util/logger.hpp>
+#include <schedulib/util/macros.hpp>
 
 #include <print>
 #include <iostream>
@@ -13,30 +13,43 @@ constexpr static const char* const MAGENTA = "\033[35m";	// fatal error color
 constexpr static const char* const RESET = "\033[0m";		// reset
 
 
-namespace ffs::_internal
+namespace sl::_internal
 {
 	void GlobalLogger::info(const std::string_view message)
 	{
+		if constexpr (is_release) {
+			return;
+		}
 		std::lock_guard lock(s_print_mutex);
 		std::println(std::cerr, "{}[INFO]{}: {}", CYAN, RESET, message);
 	}
 
     void GlobalLogger::warning(const std::string_view message)
     {
+		if constexpr (is_release) {
+			return;
+		}
 		std::lock_guard lock(s_print_mutex);
 		std::println(std::cerr, "{}[WARNING]{}: {}", YELLOW, RESET, message);
     }
 
     void GlobalLogger::error(const std::string_view message)
 	{
+		if constexpr (is_release) {
+			return;
+		}
 		std::lock_guard lock(s_print_mutex);
 		std::println(std::cerr, "{}[ERROR]{}: {}", RED, RESET, message);
     }
 
-    void GlobalLogger::fatal(const std::string_view message)
+    void GlobalLogger::fatal(const int exit_code, const std::string_view message)
     {
+		if constexpr (is_release) {
+			return;
+		}
 		std::lock_guard lock(s_print_mutex);
 		std::println(std::cerr, "{}[FATAL]{}: {}", MAGENTA, RESET, message);
+		std::exit(exit_code);
     }
 
 	
@@ -58,4 +71,4 @@ namespace ffs::_internal
 	}
 
 
-} // namespace ffs::_internal
+} // namespace sl::_internal
