@@ -3,7 +3,8 @@ cmake_minimum_required(VERSION 3.31)
 project(schedulib)
 
 SET(CMAKE_CXX_STANDARD 23)
-SET(FLAGS -Wall -Wpedantic -ggdb3)
+SET(FLAGS_DEBUG -Wall -Wpedantic -ggdb3)
+SET(FLAGS_RELEASE -Wall -Wpedantic -O3 -DNDEBUG)
 
 include(FetchContent)
 
@@ -16,28 +17,35 @@ FetchContent_Declare (
 FetchContent_MakeAvailable(googletest)
 
 
-file(GLOB_RECURSE SCHEDULIB-SRC src/schedulib/*.cpp)
+file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp)
 
-add_library(schedulib SHARED ${SCHEDULIB-SRC})
-target_compile_options(schedulib PRIVATE ${FLAGS})
+# release
+add_library(schedulib SHARED ${SCHEDULIB_SRC})
+target_compile_options(schedulib PRIVATE ${FLAGS_RELEASE})
 target_link_libraries(schedulib PRIVATE stdc++exp)
 target_include_directories(schedulib PUBLIC include)
 set_target_properties(schedulib PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
+# debug
+add_library(schedulib_dbg SHARED ${SCHEDULIB_SRC})
+target_compile_options(schedulib_dbg PRIVATE ${FLAGS_DEBUG})
+target_link_libraries(schedulib_dbg PRIVATE stdc++exp)
+target_include_directories(schedulib_dbg PUBLIC include)
+set_target_properties(schedulib_dbg PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
+
 add_executable(playground test/playground.cpp)
-target_compile_options(playground PRIVATE ${FLAGS})
-target_link_libraries(playground PRIVATE stdc++exp schedulib)
-
-
-enable_testing()
+target_compile_options(playground PRIVATE ${FLAGS_RELEASE})
+target_link_libraries(playground PRIVATE stdc++exp schedulib_dbg)
 
 
 file(GLOB_RECURSE GTEST-SRC test/gtest/*.cpp)
 
+enable_testing()
 add_executable(gtests ${GTEST-SRC})
-target_compile_options(gtests PRIVATE ${FLAGS})
+target_compile_options(gtests PRIVATE ${FLAGS_RELEASE})
 target_include_directories(gtests PRIVATE include)
 target_link_libraries(gtests PRIVATE GTest::gtest_main schedulib)
+set_target_properties(gtests PROPERTIES CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/test/bin)
 
 include(GoogleTest)
 gtest_discover_tests(gtests)

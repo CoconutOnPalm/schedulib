@@ -34,6 +34,7 @@ namespace sl
 		bool add_task(const size_t stage_index, const time_t processing_time);
 
 		const std::vector<Task>& tasks() const { return m_tasks; }
+		const size_t available_stages() const { return m_stage_count; }
 
 
 	private:

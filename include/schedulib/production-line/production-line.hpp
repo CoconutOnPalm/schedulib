@@ -3,6 +3,7 @@
 #include <span>
 
 #include "stage.hpp"
+#include "../util/macro-flags.hpp"
 
 
 namespace sl
@@ -24,6 +25,12 @@ namespace sl
 		ProductionLine(ProductionLine&&) = default;
 		~ProductionLine() = default;
 
+		template <typename... Args>
+		void add_stage(Args&&... args) requires std::constructible_from<Stage, Args...> {
+			Stage new_stage(std::forward<Args>(args)...);
+			m_machine_count += new_stage.machine_count();
+			m_stages.emplace_back(std::move(new_stage));
+		}
 		void add_stage(const Stage& stage);
 		void add_stage(Stage&& stage);
 

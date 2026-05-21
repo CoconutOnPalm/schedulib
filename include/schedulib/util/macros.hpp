@@ -7,13 +7,13 @@
 
 
 // Logs info message
-#define SL_INFO(msg, ...) 		::sl::_internal::GlobalLogger::info(std::format(msg, __VA_ARGS__))
+#define SL_INFO(msg, ...) 		::sl::_internal::GlobalLogger::info(msg, ## __VA_ARGS__)
 // Logs warning message
-#define SL_WARNING(msg, ...) 	::sl::_internal::GlobalLogger::warning(std::format(msg, __VA_ARGS__))
+#define SL_WARNING(msg, ...) 	::sl::_internal::GlobalLogger::warning(msg, ## __VA_ARGS__)
 // Logs error message - does not abort
-#define SL_ERROR(msg, ...) 	::sl::_internal::GlobalLogger::error(std::format(msg, __VA_ARGS__))
+#define SL_ERROR(msg, ...) 	::sl::_internal::GlobalLogger::error(msg, ## __VA_ARGS__)
 // Logs error message - aborts
-#define SL_FATAL(exit_code, msg, ...) 	::sl::_internal::GlobalLogger::fatal(exit_code, std::format(msg, __VA_ARGS__))
+#define SL_FATAL(exit_code, msg, ...) 	::sl::_internal::GlobalLogger::fatal(exit_code, msg, ## __VA_ARGS__)
 
 
 namespace sl::_internal
@@ -22,9 +22,10 @@ namespace sl::_internal
 	{
 		if constexpr (is_debug) {
 			if (!result) {
-				GlobalLogger::fatal(1, std::format(
+				GlobalLogger::fatal(1, 
 					"ASSERTION FAILED: {}\n"
-					"   | {}:{}", expression, file, line));
+					"   | {}:{}", 
+					expression, file, line);
 				std::abort();
 			}
 		}

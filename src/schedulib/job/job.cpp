@@ -38,7 +38,7 @@ namespace sl
     bool Job::add_task(const size_t stage_index, const time_t processing_time)
     {
 		if (stage_index >= m_stage_count) {
-			SL_ERROR("Job '{}': stage index out of bounds [0, {}] - got '{}'", name, m_stage_count, stage_index);
+			SL_ERROR("Job '{}': stage index out of bounds [0, {}) - got '{}'", name, m_stage_count, stage_index);
 			return false;
 		}
 

@@ -1,4 +1,5 @@
-#include <schedulib/flexible-flow-shop.hpp>
+#include <schedulib/schedulib.hpp>
+#include <schedulib/util/macros.hpp>
 
 
 struct JobTestInput
@@ -48,4 +49,7 @@ int main()
 	}
 	
 	slhop.ffl_schedule();
+
+
+	SL_ERROR("is_release {}", sl::_internal::is_release);
 }

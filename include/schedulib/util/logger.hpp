@@ -2,24 +2,72 @@
 
 #include <mutex>
 #include <string_view>
+#include <format>
+#include <print>
+#include <iostream>
+
+#include <schedulib/util/macro-flags.hpp>
+
 
 
 namespace sl::_internal
 {
-	
+
 	class GlobalLogger
 	{
 	private:
 
 		inline static std::mutex s_print_mutex;
-		bool m_destroyed {false};
+		bool m_destroyed{ false };
+
+		constexpr static inline const char* const CYAN = "\033[36m";	// info color
+		constexpr static inline const char* const YELLOW = "\033[33m";	// warning color
+		constexpr static inline const char* const RED = "\033[31m";		// error color
+		constexpr static inline const char* const MAGENTA = "\033[35m";	// fatal error color
+		constexpr static inline const char* const RESET = "\033[0m";	// reset
 
 	public:
 
-		static void info(const std::string_view message);
-		static void warning(const std::string_view message);
-		static void error(const std::string_view message);
-		static void fatal(const int exit_code, const std::string_view message);
+		template <typename... Args>
+		static void info(const std::format_string<Args...> format_str, Args&&... args)
+		{
+			if constexpr (is_release) {
+				return;
+			}
+			std::lock_guard lock(s_print_mutex);
+			std::println(std::cerr, "{}[INFO]{}: {}", CYAN, RESET, std::format(format_str, std::forward<Args>(args)...));
+		}
+
+		template <typename... Args>
+		static void warning(const std::format_string<Args...> format_str, Args&&... args)
+		{
+			if constexpr (is_release) {
+				return;
+			}
+			std::lock_guard lock(s_print_mutex);
+			std::println(std::cerr, "{}[WARNING]{}: {}", YELLOW, RESET, std::format(format_str, std::forward<Args>(args)...));
+		}
+
+		template <typename... Args>
+		static void error(const std::format_string<Args...> format_str, Args&&... args)
+		{
+			if constexpr (is_release) {
+				return;
+			}
+			std::lock_guard lock(s_print_mutex);
+			std::println(std::cerr, "{}[ERROR]{}: {}", RED, RESET, std::format(format_str, std::forward<Args>(args)...));
+		}
+
+		template <typename... Args>
+		static void fatal(const int exit_code, const std::format_string<Args...> format_str, Args&&... args)
+		{
+			if constexpr (is_release) {
+				return;
+			}
+			std::lock_guard lock(s_print_mutex);
+			std::println(std::cerr, "{}[FATAL]{}: {}", MAGENTA, RESET, std::format(format_str, std::forward<Args>(args)...));
+			std::exit(exit_code);
+		}
 
 
 	private:
@@ -30,5 +78,5 @@ namespace sl::_internal
 		static GlobalLogger& get_instance();
 
 	};
-	
+
 } // namespace sl::_internal

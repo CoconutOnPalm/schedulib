@@ -23,6 +23,7 @@ namespace sl
 
 		Stage(const std::string_view name);
 		Stage(const std::string_view name, const std::span<const Machine> machines);
+		Stage(const std::string_view name, std::vector<Machine>&& machines);
 		Stage(const Stage&) = default;
 		Stage(Stage&&) = default;
 		~Stage() = default;
@@ -30,8 +31,13 @@ namespace sl
 		const std::vector<Machine>& machines() const;
 		size_t machine_count() const { return m_machines.size(); }
 
-		void add(const Machine& machine);
-		void add(Machine&& machine);
+		template <typename... Args>
+		void add_machine(Args&&... args) requires std::constructible_from<Machine, Args...> {
+			m_machines.emplace_back(std::forward<Args>(args)...);
+		}
+
+		void add_machine(const Machine& machine);
+		void add_machine(Machine&& machine);
 
 		friend bool operator==(const Stage& left, const Stage& right) { return left.name == right.name && left.m_machines == right.m_machines; }
 		friend bool operator!=(const Stage& left, const Stage& right) { return !(left == right); }
