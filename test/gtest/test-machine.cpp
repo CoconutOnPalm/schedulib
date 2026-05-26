@@ -24,7 +24,8 @@ protected:
 };
 
 
-TEST_F(MachineTest, TestSetup) {
+TEST_F(MachineTest, TestSetup) 
+{
 	EXPECT_EQ(t_m0.name, "M0");
 	EXPECT_FLOAT_EQ(t_m0.speed, 1.f);
 
@@ -37,4 +38,12 @@ TEST_F(MachineTest, TestSetup) {
 
 	EXPECT_EQ(t_m_empty.name, "");
 	EXPECT_FLOAT_EQ(t_m_empty.speed, 1.f);
+}
+
+
+TEST_F(MachineTest, TestFormat) 
+{
+	EXPECT_EQ(std::format("{}", t_m0), "Machine{name='M0', v=1}");
+	EXPECT_EQ(std::format("{}", t_m1), "Machine{name='M1', v=2}");
+	EXPECT_EQ(std::format("{}", t_m_empty), "Machine{name='', v=1}");
 }

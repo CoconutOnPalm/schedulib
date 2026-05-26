@@ -33,13 +33,13 @@ namespace sl
 		const std::shared_ptr<const ProductionLine> m_prod_line;
 		
 		// jobs map can change inside the FlexibleFlowShop class, so copy is unavoidable
-		const std::unordered_map<index_t, Job> m_jobs;
+		const std::vector<Job> m_jobs;
 
 		std::vector<index_t> m_schedule; // indicies of m_jobs
 
 	public:
 
-		Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::unordered_map<index_t, Job>& jobs, const std::vector<index_t> job_order);
+		Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::vector<Job>& jobs, const std::vector<index_t> job_order);
 		~Schedule() = default;
 
 		// double tardiness() const;

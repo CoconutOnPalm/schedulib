@@ -42,13 +42,13 @@ int main()
 	{
 		sl::Job job(slhop.production_line(), std::format("Job {}", i + 1), test_input[i].r, test_input[i].d, test_input[i].w);
 		for (size_t stage = 0; stage < slhop.stage_count(); stage++) {
-			job.add_task(stage, test_input[i].p);
+			job.add_task(stage, test_input[i].p, 0);
 		}
-		job.add_task(1000, 10);
+		job.add_task(1000, 10, 4);
 		slhop.add_job(std::move(job));
 	}
 	
-	slhop.ffl_schedule();
+	slhop.bpss(2.f);
 
 
 	SL_ERROR("is_release {}", sl::_internal::is_release);

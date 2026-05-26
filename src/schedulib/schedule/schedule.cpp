@@ -6,7 +6,7 @@
 namespace sl
 {
 	
-	Schedule::Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::unordered_map<index_t, Job>& jobs, const std::vector<index_t> job_order)
+	Schedule::Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::vector<Job>& jobs, const std::vector<index_t> job_order)
 		: m_prod_line(prod_line)
 		, m_jobs(jobs) // copy
 		, m_schedule(job_order)

@@ -1,5 +1,6 @@
 #include <schedulib/production-line/stage.hpp>
 
+
 namespace sl
 {
 	Stage::Stage(const std::string_view name)
@@ -32,4 +33,33 @@ namespace sl
 		m_machines.emplace_back(std::move(machine));
 	} 
 	
+
+    time_t Stage::throughput() const
+    {
+		// we want throughput to be job-independent
+		// so we calculate it as weighted sum of machines and their speed
+		time_t t = 0;
+		for (const Machine& machine : m_machines) {
+			t += machine.speed;
+		}
+
+		return t;
+	}
+
+
+    time_t Stage::avg_throughput() const
+    {
+		if (machine_count() == 0) {
+			return 0;
+		}
+
+        // avarage machine speed
+		time_t avg = 0;
+		// TODO: convert to better precision avg
+		for (const Machine& machine : m_machines) {
+			avg += machine.speed;
+		}
+		return avg / static_cast<time_t>(m_machines.size());
+	}
+
 } // namespace sl

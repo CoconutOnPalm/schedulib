@@ -35,24 +35,31 @@ namespace sl
 	{}
 	
 
-    bool Job::add_task(const size_t stage_index, const time_t processing_time)
+    bool Job::add_task(const size_t stage_index, const time_t processing_time, const time_t setup_time)
     {
 		if (stage_index >= m_stage_count) {
 			SL_ERROR("Job '{}': stage index out of bounds [0, {}) - got '{}'", name, m_stage_count, stage_index);
 			return false;
 		}
 
-		m_tasks[stage_index].processing_time = processing_time;
+		m_tasks[stage_index] = Task(stage_index, processing_time, setup_time);
 		return true;
 	}
 	
+
+    const Task& Job::task(const size_t stage_index) const
+    {
+		SL_ASSERT(stage_index < m_stage_count);
+		return m_tasks.at(stage_index);
+	}
+
 
     void Job::preload_tasks()
     {
 		// initialize tasks with default processing_time=0
 		m_tasks.reserve(m_stage_count);
 		for (size_t i = 0; i < m_stage_count; i++) {
-			m_tasks.emplace_back(i, 0);
+			m_tasks.emplace_back(i, 0, 0);
 		}
 	}
 

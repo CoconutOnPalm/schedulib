@@ -17,8 +17,7 @@ namespace sl
 
 		const std::shared_ptr<const ProductionLine> m_prod_line;
 		// std::shared_ptr<std::vector<Job>> m_jobs = std::make_shared<std::vector<Job>>();
-		std::unordered_map<index_t, Job> m_jobs;
-		index_t m_next_available_job_index {0};
+		std::vector<Job> m_jobs;
 
 	public:
 
@@ -32,12 +31,16 @@ namespace sl
 		size_t stage_count() const { return m_prod_line->stage_count(); }
 		size_t job_count() const { return m_jobs.size(); }
 
-		bool add_job(const Job& job);
-		bool add_job(Job&& job);
+		void add_job(const Job& job);
+		void add_job(Job&& job);
 
 	// private:
 
-		Schedule ffl_schedule();
+		Schedule bpss(const float safety_factor);
+
+	private:
+
+		time_t setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index);
 	};
 	
 } // namespace sl

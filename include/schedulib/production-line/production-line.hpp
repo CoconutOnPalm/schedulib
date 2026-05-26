@@ -40,6 +40,10 @@ namespace sl
 		const Stage& at(const size_t stage_index) const;
 		const Stage& operator[](const size_t stage_index) const { return at(stage_index); }
 
+		const std::vector<Stage>& stages() const { return m_stages; }
+
+
+
 		
 	private:
 

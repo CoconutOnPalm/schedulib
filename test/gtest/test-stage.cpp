@@ -66,6 +66,19 @@ TEST_F(StageTest, TestSetup) {
 }
 
 
+TEST_F(StageTest, TestThroughputCalculation)
+{
+	EXPECT_FLOAT_EQ(t_stage_0.throughput(), (1.f + 2.f + 4.f));
+	EXPECT_FLOAT_EQ(t_stage_0.avg_throughput(), (1.f + 2.f + 4.f) / 3.f);
+
+	EXPECT_FLOAT_EQ(t_stage_empty.throughput(), 0.f);
+	EXPECT_FLOAT_EQ(t_stage_empty.avg_throughput(), 0.f);
+
+	EXPECT_FLOAT_EQ(t_stage_big.throughput(), static_cast<sl::time_t>(big_stage));
+	EXPECT_FLOAT_EQ(t_stage_big.avg_throughput(), 1.f);
+}
+
+
 
 TEST_F(StageTest, TestFormat) {
 	const std::string stage_0_str = "Stage{name='S0', machines=[Machine{name='M0', v=1}, Machine{name='M1', v=2}, Machine{name='M2', v=4}]}";

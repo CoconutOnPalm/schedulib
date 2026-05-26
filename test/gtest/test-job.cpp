@@ -10,11 +10,11 @@ protected:
 	// example 16.4.1 from M.L.Pinedo: Scheduling: Theory, Algorithms, and Systems [4th edition] 
 	const std::vector<sl::Stage> stages;
 
-	sl::ProductionLine t_prod_line_0;
-	sl::ProductionLine t_prod_line_empty;
+	sl::ProductionLine prod_line_0;
+	sl::ProductionLine prod_line_empty;
 
-	sl::Job j0;
-	sl::Job j_empty;
+	sl::Job t_j0;
+	sl::Job t_j_empty;
 
 	JobTest()
 		: stages({
@@ -22,9 +22,9 @@ protected:
 			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M2", 1.f), sl::Machine("M3", 1.f)}),
 			sl::Stage("Stage 3", std::vector<sl::Machine>{sl::Machine("M4", 4.f)})
 		})
-		, t_prod_line_0(std::move(stages))
-		, j0(t_prod_line_0, "J0", 1.f, 30.f, 2.f)
-		, j_empty(t_prod_line_empty, "J empty", 0.f, 0.f)
+		, prod_line_0(std::move(stages))
+		, t_j0(prod_line_0, "J0", 1.f, 30.f, 2.f)
+		, t_j_empty(prod_line_empty, "", 0.f, 0.f)
 	{
 
 	}
@@ -33,19 +33,26 @@ protected:
 
 TEST_F(JobTest, TestSetup)
 {
-	ASSERT_EQ(j0.name, "J0");
-	ASSERT_FLOAT_EQ(j0.release_date, 1.f);
-	ASSERT_FLOAT_EQ(j0.due_date, 30.f);
-	ASSERT_FLOAT_EQ(j0.weight, 2.f);
+	ASSERT_EQ(t_j0.name, "J0");
+	ASSERT_FLOAT_EQ(t_j0.release_date, 1.f);
+	ASSERT_FLOAT_EQ(t_j0.due_date, 30.f);
+	ASSERT_FLOAT_EQ(t_j0.weight, 2.f);
 
-	EXPECT_EQ(j0.available_stages(), t_prod_line_0.stage_count());
-	EXPECT_TRUE(j0.add_task(0, 1.f));
-	EXPECT_TRUE(j0.add_task(1, 2.f));
-	EXPECT_TRUE(j0.add_task(2, 3.f));
-	EXPECT_FALSE(j0.add_task(3, 4.f));
-	EXPECT_FALSE(j0.add_task(4, 4.f));
+	EXPECT_EQ(t_j0.available_stages(), prod_line_0.stage_count());
+	EXPECT_TRUE(t_j0.add_task(0, 1.f, 1.f));
+	EXPECT_TRUE(t_j0.add_task(1, 2.f, 2.f));
+	EXPECT_TRUE(t_j0.add_task(2, 3.f, 3.f));
+	EXPECT_FALSE(t_j0.add_task(3, 4.f, 4.f));
+	EXPECT_FALSE(t_j0.add_task(4, 4.f, 4.f));
 	
-	EXPECT_EQ(j_empty.available_stages(), t_prod_line_empty.stage_count());
-	EXPECT_EQ(j_empty.available_stages(), 0);
-	EXPECT_FALSE(j_empty.add_task(0, 0.f));
+	EXPECT_EQ(t_j_empty.available_stages(), prod_line_empty.stage_count());
+	EXPECT_EQ(t_j_empty.available_stages(), 0);
+	EXPECT_FALSE(t_j_empty.add_task(0, 0.f, 0.f));
+}
+
+
+TEST_F(JobTest, TestFormat)
+{
+	EXPECT_EQ(std::format("{}", t_j0), "Job{name='J0', r=1, d=30, w=2}");
+	EXPECT_EQ(std::format("{}", t_j_empty), "Job{name='', r=0, d=0, w=1}");
 }
