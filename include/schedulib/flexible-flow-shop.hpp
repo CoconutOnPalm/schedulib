@@ -36,11 +36,11 @@ namespace sl
 
 	// private:
 
-		Schedule bpss(const float safety_factor);
+		Schedule bpss(const float safety_factor, const float K1, const float K2) const;
 
 	private:
 
-		time_t setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index);
+		time_t setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index) const;
 	};
 	
 } // namespace sl

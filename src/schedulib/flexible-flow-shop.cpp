@@ -45,7 +45,7 @@ namespace sl
 
 
 
-	time_t FlexibleFlowShop::setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index)
+	time_t FlexibleFlowShop::setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index) const
 	{
 		// TODO: replace with id comparison
 		if (prev_job.name == this_job.name) {

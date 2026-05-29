@@ -48,7 +48,7 @@ int main()
 		slhop.add_job(std::move(job));
 	}
 	
-	slhop.bpss(2.f);
+	slhop.bpss(2.f, 0.7f, 2.0f);
 
 
 	SL_ERROR("is_release {}", sl::_internal::is_release);

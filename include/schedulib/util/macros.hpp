@@ -4,6 +4,7 @@
 
 #include "logger.hpp"
 #include "macro-flags.hpp"
+#include "misc.hpp"
 
 
 // Logs info message
@@ -34,3 +35,5 @@ namespace sl::_internal
 
 
 #define SL_ASSERT(expression) ::sl::_internal::_assert(expression, #expression, __FILE__, __LINE__)
+
+#define FLOAT_EQ(a, b) ::sl::_internal::float_equal<float>(a, b, std::numeric_limits<float>::epsilon())
