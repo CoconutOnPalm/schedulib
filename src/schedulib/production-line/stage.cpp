@@ -1,5 +1,7 @@
 #include <schedulib/production-line/stage.hpp>
 
+#include <schedulib/util/macros.hpp>
+
 
 namespace sl
 {
@@ -20,6 +22,12 @@ namespace sl
 	const std::vector<Machine>& Stage::machines() const
 	{
 		return m_machines;
+	}
+
+    const Machine& Stage::machine(const size_t index) const
+    {
+		SL_ASSERT(index < m_machines.size());
+		return m_machines.at(index);
 	}
 
 

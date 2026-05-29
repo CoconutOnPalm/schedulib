@@ -40,7 +40,7 @@ int main()
 
 	for (size_t i = 0; i < test_input.size(); i++)
 	{
-		sl::Job job(slhop.production_line(), std::format("Job {}", i + 1), test_input[i].r, test_input[i].d, test_input[i].w);
+		sl::Job job(slhop.production_line(), std::format("Job {}", i), test_input[i].r, test_input[i].d, test_input[i].w);
 		for (size_t stage = 0; stage < slhop.stage_count(); stage++) {
 			job.add_task(stage, test_input[i].p, 0);
 		}
@@ -48,7 +48,8 @@ int main()
 		slhop.add_job(std::move(job));
 	}
 	
-	slhop.bpss(2.f, 0.7f, 2.0f);
+	sl::Schedule schedule = slhop.bpss(2.f, 2.0f, 0.7f);
+	std::println("Cmax={}", schedule.makespan());
 
 
 	SL_ERROR("is_release {}", sl::_internal::is_release);

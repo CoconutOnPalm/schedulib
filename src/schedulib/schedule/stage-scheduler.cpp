@@ -1,0 +1,37 @@
+#include <schedulib/schedule/stage-scheduler.hpp>
+
+#include <algorithm>
+
+
+namespace sl::_internal
+{
+	
+	StageScheduler::StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>* const jobs)
+	{
+		m_machine_schedule.reserve(stage.machine_count());
+		for (const Machine& m : stage.machines()) {
+			m_machine_schedule.emplace_back(m.speed, jobs, stage_index);
+		}
+	}
+	
+	StageScheduler::ScheduleResult StageScheduler::schedule_job(const index_t job_index, const time_t release_date)
+	{
+		const index_t machine = next_available();
+		const index_t predecessor = m_machine_schedule[machine].last_scheduled();
+		m_machine_schedule[machine].push_task(job_index, release_date);
+		return StageScheduler::ScheduleResult{
+			.machine = machine,
+			.predecessor = predecessor
+		};
+	}
+
+	index_t StageScheduler::next_available() const
+	{
+		auto min_itr = std::ranges::min_element(m_machine_schedule, [](const MachineInternalSchedule& left, const MachineInternalSchedule& right) -> bool {
+			return left.available_at() < right.available_at();
+		});
+
+		return std::ranges::distance(m_machine_schedule.begin(), min_itr);
+	}
+
+} // namespace sl::_internal

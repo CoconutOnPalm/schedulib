@@ -29,6 +29,7 @@ namespace sl
 		~Stage() = default;
 
 		const std::vector<Machine>& machines() const;
+		const Machine& machine(const size_t index) const;
 		size_t machine_count() const { return m_machines.size(); }
 
 		template <typename... Args>
@@ -60,7 +61,7 @@ struct std::formatter<sl::Stage, char_T> : std::formatter<std::string>
 				break;
 			}
 
-			machines_str += std::format("{}, ", stage.machines().at(i));
+			machines_str += std::format("{}, ", stage.machine(i));
 		}
 
 		if (machines_str.ends_with(", ")) {

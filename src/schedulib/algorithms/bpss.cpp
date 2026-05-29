@@ -83,7 +83,6 @@ namespace sl
 
 	float bpss_atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float avg_p, const float avg_s, const float K1, const float K2)
 	{
-		constexpr static float eps = std::numeric_limits<float>::epsilon();
 		const double wspt = job.weight / job[stage_index].processing_time();
 		const double tardiness_cost = (FLOAT_EQ(K1, 0) || FLOAT_EQ(avg_p, 0)) ? 0 : static_cast<double>(std::max(bottleneck_due_date - job[stage_index].processing_time() - current_time, static_cast<time_t>(0))) / static_cast<double>(K1 * avg_p);
 		const double setup_cost = (FLOAT_EQ(K2, 0) || FLOAT_EQ(avg_s, 0)) ? 0 : static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
