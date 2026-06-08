@@ -5,6 +5,7 @@
 
 #include "../production-line/production-line.hpp"
 #include "../job/job.hpp"
+#include "schedule-graph.hpp"
 
 
 namespace sl
@@ -36,6 +37,7 @@ namespace sl
 		const std::vector<Job> m_jobs;
 
 		std::vector<index_t> m_schedule; // indicies of m_jobs
+		ScheduleGraph m_schedule_graph;
 
 	public:
 
@@ -44,6 +46,12 @@ namespace sl
 
 		// time_t tardiness() const;
 		time_t makespan() const;
+
+		void dump_to_file(const std::string_view path);
+
+	private:
+
+		void construct_graph();
 
 	};
 	
