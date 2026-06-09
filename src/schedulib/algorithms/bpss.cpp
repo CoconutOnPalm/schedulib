@@ -6,18 +6,11 @@
 #include <queue>
 
 #include <schedulib/util/macros.hpp>
+#include <schedulib/schedule/stage-scheduler.hpp>
 
 
 namespace sl
 {
-	constexpr static index_t _null_index = static_cast<index_t>(-1);
-
-	struct InternalMachineSchedule
-	{
-		index_t last_scheduled_job_index {_null_index};
-		time_t current_time {};
-	};
-
 
 	index_t determine_bottleneck(const std::span<const Job> jobs, const ProductionLine& production_line)
 	{
@@ -81,7 +74,7 @@ namespace sl
 	}
 
 
-	float bpss_atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float avg_p, const float avg_s, const float K1, const float K2)
+	float atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float avg_p, const float avg_s, const float K1, const float K2)
 	{
 		const double wspt = job.weight / job[stage_index].processing_time();
 		const double tardiness_cost = (FLOAT_EQ(K1, 0) || FLOAT_EQ(avg_p, 0)) ? 0 : static_cast<double>(std::max(bottleneck_due_date - job[stage_index].processing_time() - current_time, static_cast<time_t>(0))) / static_cast<double>(K1 * avg_p);
@@ -93,6 +86,8 @@ namespace sl
 
 	Schedule FlexibleFlowShop::bpss(const float safety_factor, const float K1, const float K2) const
 	{
+		using namespace _internal;
+
 		const ProductionLine& prod_line = *m_prod_line;
 
 		// these represent the indicies of the jobs vector
@@ -144,16 +139,6 @@ namespace sl
 
 		// STEP IV: ATCS schedule
 		const Stage& bottleneck_stage = m_prod_line->at(bottleneck_index);
-		const std::vector<Machine>& machines = bottleneck_stage.machines();
-
-		// std::priority_queue<index_t, std::vector<index_t>, decltype(machine_cmp)> available_machines(machine_cmp); // prefer faster machines
-		std::vector<index_t> available_machines = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), machines.size()));
-
-		// for (size_t i = 0; i < machines.size(); i++) {
-		// 	available_machines.push(i);
-		// }
-
-		SL_INFO("queue size={}", available_machines.size());
 
 		time_t avg_processing_time = 0.f;
 		time_t avg_setup_time = 0.f;
@@ -164,35 +149,28 @@ namespace sl
 
 		avg_processing_time /= static_cast<time_t>(m_jobs.size());
 		// technically we should also account for the # of jobs in the family
-		// but that's way to expensive and the results are probably negligible
+		// but we do not know the order yet, so we overestimate it 
 		avg_setup_time /= static_cast<time_t>(m_jobs.size());
 
-		// for each machine keep track of the assigned jobs (indicies)
-		std::vector<InternalMachineSchedule> machine_schedule(bottleneck_stage.machine_count());
+		StageScheduler stage_scheduler(bottleneck_stage, bottleneck_index, &m_jobs);
 		std::vector<float> atcs_values(job_indicies.size(), 0.f); // index relative to job
 
-		const auto machine_cmp = [&machine_schedule, &machines](const size_t li, const size_t ri) -> bool {
-			return machine_schedule[li].current_time < machine_schedule[ri].current_time || machines[li].speed < machines[ri].speed;
-		};
 
 		for (size_t i = 0; i < job_indicies.size(); i++) {
 			// already scheduled jobs will be placed at the front of the job_indicies vector
 			// that's why we only update jobs i..n-1
 
-			// we will be scheduling the next job on this machine
-			const index_t machine_index = available_machines.front();
-
 			for (size_t j = i; j < job_indicies.size(); j++) {
 				const Job& job = m_jobs[job_indicies[j]];
 
-				const time_t s =
-					(machine_schedule[machine_index].last_scheduled_job_index == _null_index)
+				const time_t s = 
+					(stage_scheduler.last_scheduled() == null_index)
 					? job[bottleneck_index].setup_time()
-					: setup_time(m_jobs[job_indicies[machine_schedule[machine_index].last_scheduled_job_index]], job, bottleneck_index);
+					: setup_time(m_jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index);
+			
+				const time_t time = std::max(bottleneck_release[job_indicies[j]], stage_scheduler.current_time());
 
-				const time_t time = std::max(bottleneck_release[job_indicies[j]], machine_schedule[machine_index].current_time);
-
-				atcs_values[j] = bpss_atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_indicies[j]], avg_processing_time, avg_setup_time, K1, K2);
+				atcs_values[j] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_indicies[j]], avg_processing_time, avg_setup_time, K1, K2);
 			}
 
 			std::stable_sort(job_indicies.begin() + i, job_indicies.end(), [&atcs_values](const index_t left, const index_t right) -> bool {
@@ -200,12 +178,7 @@ namespace sl
 			});
 
 			const index_t selected_job_index = job_indicies[i];
-			const time_t p = m_jobs[selected_job_index].task(bottleneck_index).processing_time() / machines[machine_index].speed;
-			machine_schedule[machine_index].last_scheduled_job_index = selected_job_index;
-			machine_schedule[machine_index].current_time = std::max(bottleneck_release[selected_job_index], machine_schedule[machine_index].current_time) + p;
-
-			// TODO: we changed only one element - replace with insertion sort
-			std::ranges::stable_sort(available_machines, machine_cmp);
+			stage_scheduler.schedule_job(selected_job_index, bottleneck_release[selected_job_index]);
 
 			std::println("iteration {} jobs:", i);
 			for (const index_t j : job_indicies) { std::print("{}, ", m_jobs[j].name); }
