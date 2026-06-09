@@ -43,16 +43,4 @@ namespace sl
 		m_jobs.emplace_back(std::forward<Job>(job));
 	}
 
-
-
-	time_t FlexibleFlowShop::setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index) const
-	{
-		// TODO: replace with id comparison
-		if (prev_job.name == this_job.name) {
-			return static_cast<time_t>(0);
-		}
-
-		return this_job[stage_index].processing_time();
-	}
-
 } // namespace sl

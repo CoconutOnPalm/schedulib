@@ -11,6 +11,7 @@ namespace sl
 		, release_date(release_date)
 		, due_date(due_date)
 		, weight(weight)
+		, m_uuid(std::hash<std::string_view>{}(name))
 		, m_stage_count(production_line.stage_count())
 	{
 		preload_tasks();
@@ -21,6 +22,7 @@ namespace sl
 		, release_date(release_date)
 		, due_date(due_date)
 		, weight(weight)
+		, m_uuid(std::hash<std::string_view>{}(name))
 		, m_stage_count(production_line.stage_count())
 		, m_tasks(std::move(tasks))
 	{}
@@ -30,6 +32,7 @@ namespace sl
 		, release_date(release_date)
 		, due_date(due_date)
 		, weight(weight)
+		, m_uuid(std::hash<std::string_view>{}(name))
 		, m_stage_count(production_line.stage_count())
 		, m_tasks(tasks.begin(), tasks.end())
 	{}
@@ -51,6 +54,18 @@ namespace sl
     {
 		SL_ASSERT(stage_index < m_stage_count);
 		return m_tasks.at(stage_index);
+	}
+
+
+	time_t Job::setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index)
+	{
+		if (prev_job.uuid() == this_job.uuid()) {
+			return static_cast<time_t>(0);
+		}
+
+		return std::abs(this_job[stage_index].setup_time() - prev_job[stage_index].setup_time());
+
+		return this_job[stage_index].setup_time();
 	}
 
 

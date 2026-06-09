@@ -6,21 +6,27 @@
 namespace sl
 {
 	
-	ScheduleGraph::ScheduleGraph(const size_t stage_count, const size_t job_count)
-		: m_graph(stage_count, std::unordered_map<index_t, SGNode>{}), m_job_count(job_count)
+	ScheduleGraph::ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs)
+		: m_graph(stage_count, std::unordered_map<index_t, SGNode>{}), m_jobs(jobs)
 	{}
 	
-	bool ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t machine_index, const time_t p, const time_t release, const index_t predecessor_job_index)
+	bool ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p)
 	{
 		if (m_graph.empty()) {
+			return false;
+		}
+
+		if (job_index == _internal::null_index) {
+			SL_ERROR("job index is null");
 			return false;
 		}
 		
 		SL_ASSERT(stage_index < m_graph.size());
 
 		auto& stage = m_graph[stage_index];
+		const Job& job = m_jobs[job_index];
 
-		if (predecessor_job_index != _internal::_null_index && !stage.contains(predecessor_job_index)) {
+		if (predecessor_job_index != _internal::null_index && !stage.contains(predecessor_job_index)) {
 			SL_ERROR("job index [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index);
 			return false;
 		}
@@ -29,22 +35,33 @@ namespace sl
 			return false;
 		}
 
-		const time_t r_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].finish : 0;
-		const time_t r_pred = (predecessor_job_index != _internal::_null_index) ? stage[predecessor_job_index].finish : 0;
-		const time_t r = std::max(std::max(r_up, r_pred), release);
+		// setup time
+		const time_t s = 
+			(predecessor_job_index != _internal::null_index)
+			? Job::setup_time(m_jobs[predecessor_job_index], job, stage_index)
+			: job.task(stage_index).setup_time();
 
+		// release date
+		const time_t r_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].data.finish : 0;
+		const time_t r_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].data.finish : 0;
+		const time_t r = std::max(std::max(r_up, r_pred), job.release_date);
+
+		// makespan
 		const time_t cmax_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].makespan : 0;
-		const time_t cmax_pred = (predecessor_job_index != _internal::_null_index) ? stage[predecessor_job_index].makespan : 0;
-		const time_t makespan = std::max(cmax_up, cmax_pred) + p;
+		const time_t cmax_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].makespan : 0;
+		const time_t makespan = std::max(cmax_up, cmax_pred) + s + p;
 
 		const bool created = stage.emplace(job_index, SGNode {
 			.job_index = job_index,
-			.p = p,
 			.predecessor = predecessor_job_index,
-			.makespan = makespan,
-			.start = r,
-			.finish = r + p,
+			.makespan = r + s + p,
 			.machine_index = machine_index,
+			.data = JobData {
+				.p = p,
+				.setup = s,
+				.start = r,
+				.finish = r + s + p,
+			},
 		}).second;
 
 		return created;
@@ -61,7 +78,7 @@ namespace sl
 		}
 
 		const SGNode& node = node_itr->second;
-		return node.makespan;
+		return node.data.finish;
 	}
 
 
@@ -69,7 +86,7 @@ namespace sl
 	{
 		for (const auto& stage : m_graph) {
 			for (const auto& [j, node] : stage) {
-				out << std::format("#{},{}>{}:{}@{}|", node.job_index, node.machine_index, node.start, node.finish, node.p);
+				out << std::format("#{},{}>{}:{}@{}|", node.job_index, node.machine_index, node.data.start, node.data.finish, node.data.setup + node.data.p);
 			}
 			out << std::endl;
 		}

@@ -17,6 +17,8 @@ namespace sl::_internal
 	private:
 
 		std::vector<MachineInternalSchedule> m_machine_schedule;
+		index_t m_last_scheduled_job_index { _internal::null_index };
+		time_t m_current_time;
 
 	public:
 
@@ -27,6 +29,8 @@ namespace sl::_internal
 		// index_t scheduled_at(const index_t job_index);
 
 		index_t next_available() const;
+		inline time_t current_time() const { return m_current_time; }
+		inline index_t last_scheduled() const { return m_last_scheduled_job_index; };
 	};
 	
 } // namespace sl

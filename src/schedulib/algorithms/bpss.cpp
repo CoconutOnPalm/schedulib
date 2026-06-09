@@ -166,7 +166,7 @@ namespace sl
 				const time_t s = 
 					(stage_scheduler.last_scheduled() == null_index)
 					? job[bottleneck_index].setup_time()
-					: setup_time(m_jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index);
+					: Job::setup_time(m_jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index);
 			
 				const time_t time = std::max(bottleneck_release[job_indicies[j]], stage_scheduler.current_time());
 

@@ -13,7 +13,7 @@ namespace sl
 	namespace _internal 
 	{
 		constexpr size_t max_elem_display_count = 3;
-		constexpr index_t _null_index = static_cast<index_t>(-1);
+		constexpr index_t null_index = static_cast<index_t>(-1);
 	}
 	
 } // namespace sl

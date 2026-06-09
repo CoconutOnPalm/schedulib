@@ -16,28 +16,34 @@ namespace sl
 	{
 	public:
 
+		struct JobData 
+		{
+			time_t p {}; // processing time (accounted for machine speed)
+			time_t setup {}; // setup time (accounted for )
+			time_t start { 0 };
+			time_t finish { 0 };
+		};
+
 		struct SGNode
 		{
 			index_t job_index {};
-			time_t p {}; // processing time (accounted for machine speed)
-			index_t predecessor {_internal::_null_index};
+			index_t predecessor { _internal::null_index };
 			time_t makespan { 0 }; // total time on this node
-			time_t start { 0 };
-			time_t finish { 0 };
-			index_t machine_index { _internal::_null_index };
+			index_t machine_index { _internal::null_index };
+			JobData data;
 		};
 
 	private:
 
 		std::vector<std::unordered_map<index_t, SGNode>> m_graph;
-		const size_t m_job_count;
+		const std::vector<Job>& m_jobs; // guaranteed not to change, lifetime OK
 
 	public:
 
-		ScheduleGraph(const size_t stage_count, const size_t job_count);
+		ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs);
 		~ScheduleGraph() = default;
 
-		bool add_task(const index_t stage_index, const index_t job_index, const index_t machine_index, const time_t p, const time_t release, const index_t predecessor_job_index);
+		bool add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p);
 
 		time_t makespan_at(const index_t stage_index, const index_t job_index) const;
 

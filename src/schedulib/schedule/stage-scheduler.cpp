@@ -19,6 +19,8 @@ namespace sl::_internal
 		const index_t machine = next_available();
 		const index_t predecessor = m_machine_schedule[machine].last_scheduled();
 		m_machine_schedule[machine].push_task(job_index, release_date);
+		m_current_time = m_machine_schedule[machine].current_time();
+		m_last_scheduled_job_index = job_index;
 		return StageScheduler::ScheduleResult{
 			.machine = machine,
 			.predecessor = predecessor
@@ -28,7 +30,7 @@ namespace sl::_internal
 	index_t StageScheduler::next_available() const
 	{
 		auto min_itr = std::ranges::min_element(m_machine_schedule, [](const MachineInternalSchedule& left, const MachineInternalSchedule& right) -> bool {
-			return left.available_at() < right.available_at();
+			return left.current_time() < right.current_time();
 		});
 
 		return std::ranges::distance(m_machine_schedule.begin(), min_itr);

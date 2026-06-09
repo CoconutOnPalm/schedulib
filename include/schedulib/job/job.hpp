@@ -22,6 +22,7 @@ namespace sl
 
 	private:
 
+		const uint64_t m_uuid;
 		const size_t m_stage_count;
 		std::vector<Task> m_tasks;
 
@@ -37,7 +38,12 @@ namespace sl
 		const Task& operator[](const size_t stage_index) const { return task(stage_index); }
 
 		const std::vector<Task>& tasks() const { return m_tasks; }
-		const size_t available_stages() const { return m_stage_count; }
+		inline size_t available_stages() const { return m_stage_count; }
+
+		inline uint64_t uuid() const { return m_uuid; }
+
+
+		static time_t setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index);
 
 
 	private:

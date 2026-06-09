@@ -14,7 +14,7 @@ namespace sl
 		: m_prod_line(prod_line)
 		, m_jobs(jobs) // copy
 		, m_schedule(job_order)
-		, m_schedule_graph(prod_line->stage_count(), jobs.size())
+		, m_schedule_graph(prod_line->stage_count(), jobs)
 	{
 		if (m_jobs.size() != m_schedule.size()) {
 			SL_FATAL(1, "Internal error: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
@@ -119,9 +119,10 @@ namespace sl
 		for (size_t s /*stage*/ = 0; s < m_prod_line->stage_count(); s++) {
 			StageScheduler stage_scheduler(m_prod_line->at(s), s, &m_jobs);
 			for (const size_t job_index : m_schedule) {
-				const auto [m, pred] = stage_scheduler.schedule_job(job_index, m_jobs[job_index].release_date);
-				const float normalized_p = m_jobs[job_index].task(s).processing_time() / m_prod_line->at(s).machine(m).speed;
-				m_schedule_graph.add_task(s, job_index, m, normalized_p, m_jobs[job_index].release_date, pred);
+				const Job& job = m_jobs[job_index];
+				const auto [m, pred] = stage_scheduler.schedule_job(job_index, job.release_date);
+				const float normalized_p = job.task(s).processing_time() / m_prod_line->at(s).machine(m).speed;
+				m_schedule_graph.add_task(s, job_index, pred, m, normalized_p);
 			}
 		}
 	}

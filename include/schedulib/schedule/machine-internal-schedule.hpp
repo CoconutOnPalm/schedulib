@@ -14,7 +14,7 @@ namespace sl::_internal
 	private:
 
 		const float m_speed {1.f}; // machine speed
-		index_t m_last_scheduled_job_index {_null_index};
+		index_t m_last_scheduled_job_index {null_index};
 		time_t m_current_time {0};
 
 		const std::vector<Job>* const m_jobs;
@@ -27,7 +27,7 @@ namespace sl::_internal
 		
 		void push_task(const index_t job_index, const time_t release_date);
 
-		time_t available_at() const;
+		time_t current_time() const;
 		index_t last_scheduled() const { return m_last_scheduled_job_index; }
 	};
 
