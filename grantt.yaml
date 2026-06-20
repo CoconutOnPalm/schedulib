@@ -1,0 +1,155 @@
+environment: 
+  - index: 0
+    machines: 
+      - index: M1
+        name: 0
+        v: 4.0
+    name: 'Stage 1'
+  - index: 1
+    machines: 
+      - index: M2
+        name: 0
+        v: 1.0
+      - index: M3
+        name: 1
+        v: 1.0
+    name: 'Stage 2'
+  - index: 2
+    machines: 
+      - index: M4
+        name: 0
+        v: 4.0
+    name: 'Stage 3'
+schedule: 
+  - stage: 'Stage 1'
+    tasks: 
+      - finish: 44.5
+        index: 4
+        machine: M1
+        name: 'Job 4'
+        p: 7.0
+        s: 2.0
+        start: 35.5
+      - finish: 35.5
+        index: 5
+        machine: M1
+        name: 'Job 5'
+        p: 5.5
+        s: 1.0
+        start: 29.0
+      - finish: 29.0
+        index: 2
+        machine: M1
+        name: 'Job 2'
+        p: 5.0
+        s: 2.0
+        start: 22.0
+      - finish: 22.0
+        index: 3
+        machine: M1
+        name: 'Job 3'
+        p: 8.0
+        s: 1.0
+        start: 13.0
+      - finish: 13.0
+        index: 1
+        machine: M1
+        name: 'Job 1'
+        p: 6.0
+        s: 2.0
+        start: 5.0
+      - finish: 5.0
+        index: 0
+        machine: M1
+        name: 'Job 0'
+        p: 4.0
+        s: 0.0
+        start: 1.0
+  - stage: 'Stage 2'
+    tasks: 
+      - finish: 88.0
+        index: 4
+        machine: M3
+        name: 'Job 4'
+        p: 28.0
+        s: 0.0
+        start: 60.0
+      - finish: 76.0
+        index: 5
+        machine: M2
+        name: 'Job 5'
+        p: 22.0
+        s: 0.0
+        start: 54.0
+      - finish: 60.0
+        index: 2
+        machine: M3
+        name: 'Job 2'
+        p: 20.0
+        s: 3.0
+        start: 37.0
+      - finish: 54.0
+        index: 3
+        machine: M2
+        name: 'Job 3'
+        p: 32.0
+        s: 0.0
+        start: 22.0
+      - finish: 37.0
+        index: 1
+        machine: M3
+        name: 'Job 1'
+        p: 24.0
+        s: 0.0
+        start: 13.0
+      - finish: 21.0
+        index: 0
+        machine: M2
+        name: 'Job 0'
+        p: 16.0
+        s: 0.0
+        start: 5.0
+  - stage: 'Stage 3'
+    tasks: 
+      - finish: 95.0
+        index: 4
+        machine: M4
+        name: 'Job 4'
+        p: 7.0
+        s: 0.0
+        start: 88.0
+      - finish: 81.5
+        index: 5
+        machine: M4
+        name: 'Job 5'
+        p: 5.5
+        s: 0.0
+        start: 76.0
+      - finish: 69.0
+        index: 2
+        machine: M4
+        name: 'Job 2'
+        p: 5.0
+        s: 2.0
+        start: 62.0
+      - finish: 62.0
+        index: 3
+        machine: M4
+        name: 'Job 3'
+        p: 8.0
+        s: 0.0
+        start: 54.0
+      - finish: 43.0
+        index: 1
+        machine: M4
+        name: 'Job 1'
+        p: 6.0
+        s: 0.0
+        start: 37.0
+      - finish: 25.0
+        index: 0
+        machine: M4
+        name: 'Job 0'
+        p: 4.0
+        s: 0.0
+        start: 21.0

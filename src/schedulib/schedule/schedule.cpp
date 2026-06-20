@@ -2,9 +2,12 @@
 
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <ranges>
 
 #include <schedulib/util/macros.hpp>
 #include <schedulib/schedule/stage-scheduler.hpp>
+#include <toml++/toml.hpp>
 
 
 namespace sl
@@ -105,10 +108,30 @@ namespace sl
 
 	void Schedule::dump_to_file(const std::string_view path)
 	{
-		std::filesystem::path filename(path);
-		std::ofstream file(filename);
+		const static std::function<void(std::ofstream& ofstr, toml::table&&)> toml_formatter = [](std::ofstream& ofstr, toml::table&& table) -> void { ofstr << toml::toml_formatter{table}; };
+		const static std::function<void(std::ofstream& ofstr, toml::table&&)> yaml_formatter = [](std::ofstream& ofstr, toml::table&& table) -> void { ofstr << toml::yaml_formatter{table}; };
+		const static std::function<void(std::ofstream& ofstr, toml::table&&)> json_formatter = [](std::ofstream& ofstr, toml::table&& table) -> void { ofstr << toml::json_formatter{table}; };
+		const static std::map<std::string, std::function<void(std::ofstream& ofstr, toml::table&&)>> formatter_map = {
+			{".toml", toml_formatter},
+			{".yaml", yaml_formatter},
+			{".yml",  yaml_formatter},
+			{".json", json_formatter},
+		};
 
-		m_schedule_graph.dump(file);
+		std::filesystem::path filename(path);
+		std::ofstream fout(filename);
+
+		toml::table table = m_schedule_graph.dump(m_prod_line);
+
+		const std::string ext = filename.extension();
+		auto it = formatter_map.find(ext);
+		if (it == formatter_map.end()) {
+			SL_ERROR("Could not save to file '{}'. Reason: '{}' file parser not available", filename.string(), ext);
+			SL_INFO("Parsers available for files: {}", formatter_map | std::views::keys);
+			return;
+		} else {
+			it->second(fout, std::move(table));
+		}
 	}
 
 

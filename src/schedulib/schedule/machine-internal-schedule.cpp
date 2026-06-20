@@ -22,10 +22,10 @@ namespace sl::_internal
 		// we can setup the next job while waiting for the next one
 		const time_t gap = 
 			(m_last_scheduled_job_index != _internal::null_index)
-			? m_current_time - s
+			? std::max(m_current_time, release_date) - m_current_time
 			: 0;
 
-		s -= gap;
+		s = std::max(s - gap, static_cast<time_t>(0));
 
 		m_current_time = std::max(m_current_time, release_date) + s + p;
 		m_last_scheduled_job_index = job_index;

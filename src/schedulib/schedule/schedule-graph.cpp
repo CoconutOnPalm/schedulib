@@ -5,11 +5,12 @@
 
 namespace sl
 {
-	
+
 	ScheduleGraph::ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs)
 		: m_graph(stage_count, std::unordered_map<index_t, SGNode>{}), m_jobs(jobs)
-	{}
-	
+	{
+	}
+
 	bool ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p)
 	{
 		if (m_graph.empty()) {
@@ -20,7 +21,7 @@ namespace sl
 			SL_ERROR("job index is null");
 			return false;
 		}
-		
+
 		SL_ASSERT(stage_index < m_graph.size());
 
 		auto& stage = m_graph[stage_index];
@@ -41,25 +42,25 @@ namespace sl
 		const time_t r = std::max(std::max(r_up, r_pred), job.release_date);
 
 		// setup time
-		time_t s = 
+		time_t s =
 			(predecessor_job_index != _internal::null_index)
 			? Job::setup_time(m_jobs[predecessor_job_index], job, stage_index)
 			: Job::setup_time(job, stage_index);
-			// : job.task(stage_index).setup_time();
+		// : job.task(stage_index).setup_time();
 
-		const time_t gap = 
+		const time_t gap =
 			(predecessor_job_index != _internal::null_index)
-			? stage[predecessor_job_index].data.finish - s
+			? r - (stage[predecessor_job_index].data.finish)
 			: 0;
 
-		s -= gap; // we setup the next job while waiting it
+		s = std::max(s - gap, static_cast<time_t>(0)); // we setup the next job while waiting it
 
 		// makespan
 		const time_t cmax_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].makespan : 0;
 		const time_t cmax_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].makespan : 0;
 		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date) + s + p;
 
-		const bool created = stage.emplace(job_index, SGNode {
+		const bool created = stage.emplace(job_index, SGNode{
 			.job_index = job_index,
 			.predecessor = predecessor_job_index,
 			.makespan = makespan,
@@ -70,7 +71,7 @@ namespace sl
 				.start = r,
 				.finish = r + s + p,
 			},
-		}).second;
+			}).second;
 
 		return created;
 	}
@@ -90,15 +91,65 @@ namespace sl
 	}
 
 
-	void ScheduleGraph::dump(std::ostream& out) const 
+	// Helper
+	std::string indent(const uint32_t depth)
 	{
-		for (const auto& stage : m_graph) {
-			for (const auto& [j, node] : stage) {
-				out << std::format("#{},{}>{}:{}@{}|", node.job_index, node.machine_index, node.data.start, node.data.finish, node.data.setup + node.data.p);
-			}
-			out << std::endl;
-		}
+		return std::string(depth, '\t');
 	}
-	
+
+	toml::table ScheduleGraph::dump(const std::shared_ptr<const ProductionLine>& prod_line) const
+	{
+		toml::array t_env;
+		for (size_t i = 0; i < prod_line->stage_count(); i++) {
+			const Stage& stage = prod_line->at(i);
+			toml::table t_stage;
+			t_stage.insert("name", stage.name);
+			t_stage.insert("index", static_cast<int64_t>(i));
+			// std::println(out, "{}stage [{}]: name={}", indent(indent_depth), i, stage.name);
+			toml::array t_machines;
+			for (size_t j = 0; j < stage.machine_count(); j++) {
+				const Machine& m = stage.machine(j);
+				toml::table t_m = toml::table{
+					{"name", m.name},
+					{"index", static_cast<int64_t>(j)},
+					{"v", m.speed},
+				};
+				t_machines.push_back(std::move(t_m));
+			}
+			t_stage.insert("machines", std::move(t_machines));
+			t_env.push_back(std::move(t_stage));
+		}
+
+		toml::array t_stages;
+		for (size_t i = 0; i < m_graph.size(); i++) {
+			// std::println(out, "{}stage [{}]: ", indent(indent_depth), i);
+			const Stage& stage = prod_line->at(i);
+			toml::array t_schedule;
+			for (const auto& [j, node] : m_graph[i]) {
+				toml::table t_task = toml::table{
+					{"name", m_jobs[node.job_index].name},
+					{"index", static_cast<int64_t>(node.job_index)},
+					{"machine", stage.machine(node.machine_index).name},
+					{"start", node.data.start},
+					{"finish", node.data.finish},
+					{"s", node.data.setup},
+					{"p", node.data.p}
+				};
+				// std::println(out, "{}(job [{}]:m={},t=[{},{}],s={},p={});", indent(indent_depth), node.job_index, node.machine_index, node.data.start, node.data.finish, node.data.setup, node.data.p);
+				t_schedule.push_back(std::move(t_task));
+			}
+			t_stages.push_back(toml::table{
+				{"stage", stage.name},
+				{"tasks", std::move(t_schedule)}
+			});
+		}
+
+
+		return toml::table{
+			{"environment", std::move(t_env)},
+			{"schedule", std::move(t_stages)}
+		};
+	}
+
 
 } // namespace sl

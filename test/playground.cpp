@@ -63,7 +63,7 @@ int main()
 
 	SL_INFO("is_release {}", sl::_internal::is_release);
 
-	const std::string filename = "grantt.txt";
+	const std::string filename = "grantt.yaml";
 	SL_INFO("dumping to '{}'", filename);
 	schedule.dump_to_file(filename);
 }

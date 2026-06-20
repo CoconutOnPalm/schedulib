@@ -80,11 +80,11 @@ namespace sl
 	{
 		const double wspt = job.weight / job[stage_index].processing_time() / mv;
 		const double tardiness_cost = 
-			(FLOAT_EQ(K1, 0) || FLOAT_EQ(avg_p, 0)) 
+			(SL_FLOAT_EQ(K1, 0) || SL_FLOAT_EQ(avg_p, 0)) 
 			? 0 
 			: static_cast<double>(std::max(bottleneck_due_date - job[stage_index].processing_time() - current_time, static_cast<time_t>(0))) / static_cast<double>(K1 * avg_p);
 		const double setup_cost = 
-			(FLOAT_EQ(K2, 0) || FLOAT_EQ(avg_s, 0)) 
+			(SL_FLOAT_EQ(K2, 0) || SL_FLOAT_EQ(avg_s, 0)) 
 			? 0 
 			: static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
 
@@ -200,7 +200,7 @@ namespace sl
 			std::println();
 		}
 
-		job_indicies = {0, 1, 3, 4, 5, 2};
+		// job_indicies = {0, 1, 3, 4, 5, 2};
 		return Schedule{ m_prod_line, m_jobs, job_indicies };
 	}
 

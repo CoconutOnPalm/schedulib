@@ -36,4 +36,6 @@ namespace sl::_internal
 
 #define SL_ASSERT(expression) ::sl::_internal::_assert(expression, #expression, __FILE__, __LINE__)
 
-#define FLOAT_EQ(a, b) ::sl::_internal::float_equal<float>(a, b, std::numeric_limits<float>::epsilon())
+#define SL_FLOAT_EQ(a, b) ::sl::_internal::float_equal<float>(a, b, std::numeric_limits<float>::epsilon())
+
+#define SL_RESTORER(var) const ::sl::_internal::Restorer<typename std::decay<decltype(var)>::type> __sl_restorer_##var(var)
