@@ -36,4 +36,10 @@ namespace sl::_internal
 		return std::ranges::distance(m_machine_schedule.begin(), min_itr);
 	}
 
+	index_t StageScheduler::last_scheduled() const 
+	{
+		const index_t machine = next_available();
+		return m_machine_schedule[machine].last_scheduled();
+	}
+
 } // namespace sl::_internal

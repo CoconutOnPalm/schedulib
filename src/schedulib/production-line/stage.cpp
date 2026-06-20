@@ -42,7 +42,7 @@ namespace sl
 	} 
 	
 
-    time_t Stage::throughput() const
+    time_t Stage::machine_speed() const
     {
 		// we want throughput to be job-independent
 		// so we calculate it as weighted sum of machines and their speed
@@ -55,7 +55,7 @@ namespace sl
 	}
 
 
-    time_t Stage::avg_throughput() const
+    time_t Stage::avg_machine_speed() const
     {
 		if (machine_count() == 0) {
 			return 0;

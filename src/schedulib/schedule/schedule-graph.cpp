@@ -35,26 +35,34 @@ namespace sl
 			return false;
 		}
 
-		// setup time
-		const time_t s = 
-			(predecessor_job_index != _internal::null_index)
-			? Job::setup_time(m_jobs[predecessor_job_index], job, stage_index)
-			: job.task(stage_index).setup_time();
-
 		// release date
 		const time_t r_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].data.finish : 0;
 		const time_t r_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].data.finish : 0;
 		const time_t r = std::max(std::max(r_up, r_pred), job.release_date);
 
+		// setup time
+		time_t s = 
+			(predecessor_job_index != _internal::null_index)
+			? Job::setup_time(m_jobs[predecessor_job_index], job, stage_index)
+			: Job::setup_time(job, stage_index);
+			// : job.task(stage_index).setup_time();
+
+		const time_t gap = 
+			(predecessor_job_index != _internal::null_index)
+			? stage[predecessor_job_index].data.finish - s
+			: 0;
+
+		s -= gap; // we setup the next job while waiting it
+
 		// makespan
 		const time_t cmax_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].makespan : 0;
 		const time_t cmax_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].makespan : 0;
-		const time_t makespan = std::max(cmax_up, cmax_pred) + s + p;
+		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date) + s + p;
 
 		const bool created = stage.emplace(job_index, SGNode {
 			.job_index = job_index,
 			.predecessor = predecessor_job_index,
-			.makespan = r + s + p,
+			.makespan = makespan,
 			.machine_index = machine_index,
 			.data = JobData {
 				.p = p,

@@ -12,10 +12,21 @@ namespace sl::_internal
     void MachineInternalSchedule::push_task(const index_t job_index, const time_t release_date)
 	{
 		const time_t p = m_jobs->at(job_index).task(m_stage_index).processing_time() / m_speed;
-		const time_t s = 
+		
+		time_t s = 
 			(m_last_scheduled_job_index != _internal::null_index)
-			? Job::setup_time(m_jobs->at(job_index), m_jobs->at(m_last_scheduled_job_index), m_stage_index)
-			: m_jobs->at(job_index).task(m_stage_index).setup_time();
+			? Job::setup_time(m_jobs->at(m_last_scheduled_job_index), m_jobs->at(job_index), m_stage_index)
+			: Job::setup_time(m_jobs->at(job_index), m_stage_index);
+			// : m_jobs->at(job_index).task(m_stage_index).setup_time();
+
+		// we can setup the next job while waiting for the next one
+		const time_t gap = 
+			(m_last_scheduled_job_index != _internal::null_index)
+			? m_current_time - s
+			: 0;
+
+		s -= gap;
+
 		m_current_time = std::max(m_current_time, release_date) + s + p;
 		m_last_scheduled_job_index = job_index;
 	}

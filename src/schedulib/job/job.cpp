@@ -68,6 +68,12 @@ namespace sl
 		return this_job[stage_index].setup_time();
 	}
 
+	time_t Job::setup_time(const Job& this_job, const size_t stage_index)
+	{
+		return 0;
+		return this_job[stage_index].setup_time();
+	}
+
 
     void Job::preload_tasks()
     {

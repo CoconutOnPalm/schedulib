@@ -39,8 +39,8 @@ namespace sl
 		void add_machine(const Machine& machine);
 		void add_machine(Machine&& machine);
 
-		time_t throughput() const;
-		time_t avg_throughput() const;
+		time_t machine_speed() const;
+		time_t avg_machine_speed() const;
 
 		friend bool operator==(const Stage& left, const Stage& right) { return left.name == right.name && left.m_machines == right.m_machines; }
 		friend bool operator!=(const Stage& left, const Stage& right) { return !(left == right); }

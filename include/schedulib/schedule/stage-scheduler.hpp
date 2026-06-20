@@ -30,7 +30,7 @@ namespace sl::_internal
 
 		index_t next_available() const;
 		inline time_t current_time() const { return m_current_time; }
-		inline index_t last_scheduled() const { return m_last_scheduled_job_index; };
+		index_t last_scheduled() const;
 	};
 	
 } // namespace sl

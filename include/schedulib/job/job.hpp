@@ -44,7 +44,7 @@ namespace sl
 
 
 		static time_t setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index);
-
+		static time_t setup_time(const Job& this_job, const size_t stage_index);
 
 	private:
 
