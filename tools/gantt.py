@@ -1,13 +1,15 @@
 #!/bin/python3
 
 import os
-import sys
 import argparse
+import colorsys
 import yaml
 
+from copy import deepcopy
 from typing import Any
 import plotly.figure_factory as ff
-import plotly.io._renderers
+import plotly.express as px
+import plotly.graph_objects as go
 
 class InvalidFileExtension(Exception):
     pass
@@ -18,7 +20,6 @@ class UnsupportedError(Exception):
 
 # TODO: add support for ".toml", add ".json"
 supported_ext: list[str] = [".yaml", ".yml"] 
-
 
 class Task:
     job_name: str
@@ -37,6 +38,20 @@ class Task:
         self.finish = finish
         self.setup_time = s
         self.processing_time = p
+
+class Job:
+    name: str
+    index: int
+    release_date: float
+    due_date: float
+    weight: float
+
+    def __init__(self: Job, name: str, index: int, r: float, d: float, w: float) -> None:
+        self.name = name
+        self.index = index
+        self.release_date = r
+        self.due_date = d
+        self.weight = w
 
 class Machine:
     name: str
@@ -68,15 +83,25 @@ class Stage:
 
 class ProductionLine:
     stages: dict[str, Stage]
+    jobs: dict[str, Job]
+    stage_count: int
+    job_count: int
 
     def __init__(self: ProductionLine) -> None:
         self.stages = {}
+        self.jobs = {}
+        self.stage_count = 0
+        self.job_count = 0
 
     def from_yaml(self: ProductionLine, data: dict[str, Any]) -> ProductionLine:
         stages: list[Stage] = []
+        jobs: list[Job] = []
 
         # Parse environment
-        for stage_data in data["environment"]:
+        ffsenv = data["environment"]
+        self.job_count = ffsenv["job-count"]
+        self.stage_count = ffsenv["stage-count"]
+        for stage_data in ffsenv["stages"]:
             machines: list[Machine] = []
 
             for machine_data in stage_data["machines"]:
@@ -98,6 +123,19 @@ class ProductionLine:
 
         for s in stages:
             self.stages[s.name] = s
+
+        
+        for job_data in ffsenv["jobs"]:
+            jobs.append(Job(
+                name=str(job_data["name"]),
+                index=int(job_data["index"]),
+                r=float(job_data["release"]),
+                d=float(job_data["due"]),
+                w=float(job_data["weight"])
+            ))
+
+        for j in jobs:
+            self.jobs[j.name] = j
 
         # Parse schedule
         for schedule_stage in data["schedule"]:
@@ -121,6 +159,11 @@ class ProductionLine:
                     )
                 )
 
+        if len(self.stages) != self.stage_count:
+            print(f"Error: invalid stage count - expected={self.stage_count}, got={len(self.stages)}")
+        if len(self.jobs) != self.job_count:
+            print(f"Error: invalid stage count - expected={self.job_count}, got={len(self.jobs)}")
+
         return self
 
 
@@ -142,9 +185,8 @@ def parse_json(path: str) -> ProductionLine:
     raise UnsupportedError("parsing .json files is currently not supported")
 
 def parse(path: str) -> ProductionLine:
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"file {path} does not exist")
     (_, ext) = os.path.splitext(path)
+    # throws FileNotFoundError, InvalidFileExtension
     if ext == ".yaml":
         return parse_yaml(path)
     elif ext == ".yml":
@@ -157,42 +199,127 @@ def parse(path: str) -> ProductionLine:
         raise UnsupportedError(f"parsing '{ext}' files is currently not supported")
     
 
+# Source - https://stackoverflow.com/a/49601444
+# Posted by Ian Hincks, modified by community. See post 'Timeline' for change history
+# Retrieved 2026-06-21, License - CC BY-SA 4.0
+def lighten_color(color, amount=0.5) -> tuple[float, float, float]:
+    # Lightens the given color by multiplying (1-luminosity) by the given amount.
+    # Input can be matplotlib color string, hex string, or RGB tuple.
+    import matplotlib.colors as mc
+    import colorsys
+    try:
+        c = mc.cnames[color]
+    except:
+        c = color
+    c = colorsys.rgb_to_hls(*mc.to_rgb(c))
+    return colorsys.hls_to_rgb(c[0], 1 - amount * (1 - c[1]), c[2])
 
-def generate_grantt(prod_line: ProductionLine) -> None:
+def to_rgb256(color: tuple[float, float, float]):
+    r: int = int(color[0] * 255)
+    g: int = int(color[1] * 255)
+    b: int = int(color[2] * 255)
+    return (r, g, b)
+
+def rgb_to_plotly(rgb):
+    r, g, b = rgb
+    return f"rgb({r},{g},{b})"
+
+
+def generate_colors(names: list[str], saturation: float = 0.65, value: float = 0.9) -> dict[str, tuple[float, float, float]]:
+    golden_ratio = 0.618033988749895
+    colors: dict[str, tuple[float, float, float]] = {}
+    hue = 0.0
+
+    for name in names:
+        hue = (hue + golden_ratio) % 1.0
+        rgb = colorsys.hsv_to_rgb(
+            hue,
+            saturation,
+            value
+        )
+        colors[name] = rgb
+
+    return colors
+
+
+def generate_gantt(prod_line: ProductionLine) -> None:
     schedule = []
+    colors: dict[str, tuple[float, float, float]] = generate_colors(list(prod_line.jobs.keys()))
+
+
     for stage_name, stage in prod_line.stages.items():
         for task in stage.tasks:
+            job: Job = prod_line.jobs[task.job_name]
+
+            color = colors[task.job_name]
+            setup_color = lighten_color(color=color, amount=1.5) # darkens
+            color_str = rgb_to_plotly(to_rgb256(color))
+            setup_color_str = rgb_to_plotly(to_rgb256(setup_color))
+
             # setup body
             schedule.append(dict(
-                Machine = f"[{stage_name}]: {task.machine_name}", 
-                Start = task.start,
-                Finish = task.start + task.setup_time,
-                Job = task.job_name + " setup"
+                machine = f"[{stage_name}]: {task.machine_name}",
+                start = task.start,
+                finish = task.start + task.setup_time,
+                job = task.job_name + " setup",
+                color = setup_color_str,
+                label = "",
+                text = f"job '{job.name}' setup: s={task.setup_time} [{task.start};{task.finish}], due={job.due_date}, importance={job.weight}"
             ))
             # processing body
             schedule.append(dict(
-                Machine = f"[{stage_name}]: {task.machine_name}", 
-                Start = task.start + task.setup_time,
-                Finish = task.finish,
-                Job = task.job_name
+                machine = f"[{stage_name}]: {task.machine_name}", 
+                start = task.start + task.setup_time,
+                finish = task.finish,
+                job = task.job_name,
+                color = color_str,
+                label = job.name,
+                text = f"job '{job.name}': p={task.processing_time} [{task.start};{task.finish}], due={job.due_date}, importance={job.weight}",
             ))
 
-    fig = ff.create_gantt(schedule, index_col='Job', group_tasks=True)
-    fig.show("SvgRenderer")
+    fig = go.Figure()
+
+    for row in reversed(schedule):
+        fig.add_trace(
+            go.Bar(
+                x=[row["finish"] - row["start"]],
+                y=[row["machine"]],
+                base=[row["start"]],
+                orientation="h",
+                name=row["job"],
+                marker_color=row["color"],
+                text=row["label"],
+                hovertext=row["text"]
+            )
+        )
+
+    fig.update_layout(barmode="overlay")
+    fig.show()
 
 
-def parse_args(args: list[str]) -> str:
+def parse_args() -> str:
     parser = argparse.ArgumentParser(
         prog="Gantt Chart Generator",
         description="Generates gantt chart of a flexible flow shop schedule generated with schedulib"
     )
 
+    parser.add_argument("-v", "--version", action='version', version='%(prog)s 0.1')
     parser.add_argument("filename", type=str, help=f"currently supported: {supported_ext}")
 
-    parsed_args = parser.parse_args(args)
+    parsed_args = parser.parse_args()
     return parsed_args.filename
 
 
 def main():
-    args: list[str] = sys.argv
-    filename: str = parse_args(args)
+    filename: str = parse_args()
+
+    prod_line: ProductionLine
+    try:
+        prod_line = parse(filename)
+    except (FileNotFoundError, UnsupportedError, InvalidFileExtension) as ex:
+        print(f"Error: {ex}")
+    finally:
+        generate_gantt(prod_line)
+
+if __name__ == "__main__":
+    main()

@@ -99,7 +99,7 @@ namespace sl
 
 	toml::table ScheduleGraph::dump(const std::shared_ptr<const ProductionLine>& prod_line) const
 	{
-		toml::array t_env;
+		toml::array t_stages;
 		for (size_t i = 0; i < prod_line->stage_count(); i++) {
 			const Stage& stage = prod_line->at(i);
 			toml::table t_stage;
@@ -117,14 +117,32 @@ namespace sl
 				t_machines.push_back(std::move(t_m));
 			}
 			t_stage.insert("machines", std::move(t_machines));
-			t_env.push_back(std::move(t_stage));
+			t_stages.push_back(std::move(t_stage));
 		}
+		toml::array t_jobs;
+		for (size_t i = 0; i < m_jobs.size(); i++) {
+			const Job& job = m_jobs[i];
+			toml::table t_job = toml::table{
+				{ "name", job.name },
+				{ "index", static_cast<int64_t>(i) },
+				{ "release", job.release_date },
+				{ "due", job.due_date },
+				{ "weight", job.weight },
+			};
+			t_jobs.push_back(std::move(t_job));
+		}
+		toml::table t_env = toml::table{
+			{ "stage-count", static_cast<int64_t>(prod_line->stage_count()) },
+			{ "job-count", static_cast<int64_t>(m_jobs.size()) },
+			{ "stages", std::move(t_stages) },
+			{ "jobs", std::move(t_jobs) },
+		};
 
-		toml::array t_stages;
+		toml::array t_schedule;
 		for (size_t i = 0; i < m_graph.size(); i++) {
 			// std::println(out, "{}stage [{}]: ", indent(indent_depth), i);
 			const Stage& stage = prod_line->at(i);
-			toml::array t_schedule;
+			toml::array t_stage_schedule;
 			for (const auto& [j, node] : m_graph[i]) {
 				toml::table t_task = toml::table{
 					{"name", m_jobs[node.job_index].name},
@@ -136,18 +154,18 @@ namespace sl
 					{"p", node.data.p}
 				};
 				// std::println(out, "{}(job [{}]:m={},t=[{},{}],s={},p={});", indent(indent_depth), node.job_index, node.machine_index, node.data.start, node.data.finish, node.data.setup, node.data.p);
-				t_schedule.push_back(std::move(t_task));
+				t_stage_schedule.push_back(std::move(t_task));
 			}
-			t_stages.push_back(toml::table{
+			t_schedule.push_back(toml::table{
 				{"stage", stage.name},
-				{"tasks", std::move(t_schedule)}
-			});
+				{"tasks", std::move(t_stage_schedule)}
+				});
 		}
 
 
 		return toml::table{
 			{"environment", std::move(t_env)},
-			{"schedule", std::move(t_stages)}
+			{"schedule", std::move(t_schedule)}
 		};
 	}
 
