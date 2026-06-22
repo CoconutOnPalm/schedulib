@@ -57,13 +57,14 @@ int main()
 		ffshop.add_job(std::move(job));
 	}
 
-	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f, 0.7f);
+	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f, 3.0f);
 	std::println("Cmax={}", schedule.makespan());
+	std::println("TWT={}", schedule.tardiness());
 
 
 	SL_INFO("is_release {}", sl::_internal::is_release);
 
-	const std::string filename = "grantt.yaml";
+	const std::string filename = "dev/gantt.yaml";
 	SL_INFO("dumping to '{}'", filename);
 	schedule.dump_to_file(filename);
 }

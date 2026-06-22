@@ -19,8 +19,8 @@ namespace sl::_internal
 		const index_t machine = next_available();
 		const index_t predecessor = m_machine_schedule[machine].last_scheduled();
 		m_machine_schedule[machine].push_task(job_index, release_date);
-		m_current_time = m_machine_schedule[machine].current_time();
 		m_last_scheduled_job_index = job_index;
+		update_current_time();
 		return StageScheduler::ScheduleResult{
 			.machine = machine,
 			.predecessor = predecessor
@@ -40,6 +40,11 @@ namespace sl::_internal
 	{
 		const index_t machine = next_available();
 		return m_machine_schedule[machine].last_scheduled();
+	}
+
+	void StageScheduler::update_current_time()
+	{
+		m_current_time = m_machine_schedule[next_available()].current_time();
 	}
 
 } // namespace sl::_internal

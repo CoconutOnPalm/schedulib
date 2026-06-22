@@ -28,7 +28,7 @@ namespace sl
 		Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::vector<Job>& jobs, const std::vector<index_t> job_order);
 		~Schedule() = default;
 
-		// time_t tardiness() const;
+		time_t tardiness() const;
 		time_t makespan() const;
 
 		void dump_to_file(const std::string_view path);

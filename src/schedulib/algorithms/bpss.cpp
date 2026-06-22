@@ -35,60 +35,64 @@ namespace sl
 		return max_p_stage;
 	}
 
-	std::vector<time_t> bottleneck_release_dates(const std::vector<index_t>& job_indicies, const std::vector<Job>& jobs, const Stage& bottleneck, const index_t bottleneck_index, const float safety_factor)
+	// std::vector<time_t> bottleneck_release_dates(const std::vector<index_t>& job_indicies, const std::vector<Job>& jobs, const std::shared_ptr<const ProductionLine> m_prod_line, const index_t bottleneck_index, const float safety_factor)
+	// {
+	// 	std::vector<time_t> brd(jobs.size(), 0);
+
+	// 	// preload
+	// 	for (const index_t j : job_indicies) {
+	// 		brd[j] = jobs[j].release_date;
+	// 	}
+
+	// 	// compute
+	// 	for (const index_t j : job_indicies) {
+	// 		for (size_t i = 0; i < bottleneck_index; i++) {
+	// 			const float avg_machine_speed = m_prod_line->at(i).avg_machine_speed();
+	// 			brd[j] += (jobs[j][i].processing_time() / avg_machine_speed) * safety_factor;
+	// 		}
+	// 	}
+
+	// 	return brd;
+	// }
+
+	// std::vector<time_t> bottleneck_due_dates(const std::vector<index_t>& job_indicies, const std::vector<Job>& jobs, const std::shared_ptr<const ProductionLine> m_prod_line, const index_t bottleneck_index, const float safety_factor, const size_t stage_count)
+	// {
+	// 	std::vector<time_t> brd(jobs.size(), 0);
+
+	// 	// preload
+	// 	for (const index_t j : job_indicies) {
+	// 		brd[j] = jobs[j].due_date;
+	// 	}
+
+	// 	// compute
+	// 	for (const size_t j : job_indicies) {
+	// 		for (index_t i = stage_count - 1; i != static_cast<index_t>(bottleneck_index - 1); i--) {
+	// 			const float avg_machine_speed = m_prod_line->at(i).avg_machine_speed();
+	// 			brd[j] -= (jobs[j][i].processing_time() / avg_machine_speed) * safety_factor;
+	// 		}
+	// 	}
+
+	// 	return brd;
+	// }
+
+
+	float atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float machine_speed, const float avg_p, const float avg_s, const float K1, const float K2)
 	{
-		std::vector<time_t> brd(jobs.size(), 0);
-
-		// preload
-		for (const index_t j : job_indicies) {
-			brd[j] = jobs[j].release_date;
-		}
-
-		// compute
-		const float avg_machine_speed = bottleneck.avg_machine_speed();
-		for (const index_t j : job_indicies) {
-			for (size_t i = 0; i < bottleneck_index; i++) {
-				brd[j] += (jobs[j][i].processing_time() / avg_machine_speed) * safety_factor;
-			}
-		}
-
-		return brd;
-	}
-
-	std::vector<time_t> bottleneck_due_dates(const std::vector<index_t>& job_indicies, const std::vector<Job>& jobs, const Stage& bottleneck, const index_t bottleneck_index, const float safety_factor, const size_t stage_count)
-	{
-		std::vector<time_t> brd(jobs.size(), 0);
-
-		// preload
-		for (const index_t j : job_indicies) {
-			brd[j] = jobs[j].due_date;
-		}
-
-		// compute
-		const float avg_machine_speed = bottleneck.avg_machine_speed();
-		for (const size_t j : job_indicies) {
-			for (index_t i = stage_count - 1; i != static_cast<index_t>(bottleneck_index - 1); i--) {
-				brd[j] -= (jobs[j][i].processing_time() / avg_machine_speed) * safety_factor;
-			}
-		}
-
-		return brd;
-	}
-
-
-	float atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float mv, const float avg_p, const float avg_s, const float K1, const float K2)
-	{
-		const double wspt = job.weight / job[stage_index].processing_time() / mv;
+		const double wspt = job.weight / (setup_time + job[stage_index].processing_time() / machine_speed);
 		const double tardiness_cost = 
 			(SL_FLOAT_EQ(K1, 0) || SL_FLOAT_EQ(avg_p, 0)) 
 			? 0 
-			: static_cast<double>(std::max(bottleneck_due_date - job[stage_index].processing_time() - current_time, static_cast<time_t>(0))) / static_cast<double>(K1 * avg_p);
-		const double setup_cost = 
-			(SL_FLOAT_EQ(K2, 0) || SL_FLOAT_EQ(avg_s, 0)) 
-			? 0 
-			: static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
+			: static_cast<double>(std::max(bottleneck_due_date - (job[stage_index].processing_time() / machine_speed) - current_time, static_cast<time_t>(0))) / static_cast<double>(K1 * avg_p);
+		// due to the current setup time model we incorporated setup_time into wspt rule
+		const double setup_cost = 0;
+			// (SL_FLOAT_EQ(K2, 0) || SL_FLOAT_EQ(avg_s, 0)) 
+			// ? 0 
+			// : static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
 
-		return wspt * std::exp(-1.0 * tardiness_cost) * exp(-1.0 * setup_cost);
+		SL_INFO("\twspt={}, tc={}, sc={}", wspt, tardiness_cost, setup_cost);
+		const float atcs =  wspt * std::exp(-tardiness_cost) * std::exp(-setup_cost);
+		SL_INFO("\tatcs={}", atcs);
+		return atcs;
 	}
 
 
@@ -108,8 +112,6 @@ namespace sl
 
 		// STEP I: bottleneck identification
 		const index_t bottleneck_index = determine_bottleneck(m_jobs, prod_line);
-
-		SL_INFO("bottleneck='{}'", m_prod_line->at(bottleneck_index).name);
 
 		// STEP II: bottleneck release/due calculation
 		std::vector<time_t> bottleneck_release(job_indicies.size(), 0);
@@ -133,14 +135,14 @@ namespace sl
 		}
 
 
-		for (const index_t i : job_indicies) {
-			std::println("br: job='{}', r={}", m_jobs[i].name, bottleneck_release[i]);
-		}
+		// for (const index_t i : job_indicies) {
+		// 	std::println("br: job='{}', r={}", m_jobs[i].name, bottleneck_release[i]);
+		// }
 
 
-		for (const index_t i : job_indicies) {
-			std::println("bd: job='{}', r={}", m_jobs[i].name, bottleneck_due[i]);
-		}
+		// for (const index_t i : job_indicies) {
+		// 	std::println("bd: job='{}', r={}", m_jobs[i].name, bottleneck_due[i]);
+		// }
 
 		// STEP III: determine machine priority
 		// TODO: implement - look into machine_cmp (below)
@@ -166,37 +168,51 @@ namespace sl
 
 			// technically we should also account for the # of jobs in the family
 			// but we do not know the order yet, so we overestimate it 
-			avg_setup_time /= static_cast<time_t>(m_jobs.size());
-			avg_processing_time /= static_cast<time_t>(m_jobs.size());
+			avg_setup_time /= static_cast<time_t>(m_jobs.size() - i);
+			avg_processing_time /= static_cast<time_t>(m_jobs.size() - i);
+
+			SL_INFO("avgp={}, avgs={}", avg_processing_time, avg_setup_time);
 
 			for (size_t j = i; j < job_indicies.size(); j++) {
-				const Job& job = m_jobs[job_indicies[j]];
+				const index_t job_index = job_indicies[j];
+				const Job& job = m_jobs[job_index];
 
-				const time_t s = 
+				std::println("==== JOB={} ====", job.name);
+				SL_INFO("\tcurrent time={}", stage_scheduler.current_time());
+				time_t s = 
 					(stage_scheduler.last_scheduled() != null_index)
 					? Job::setup_time(m_jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index)
 					: Job::setup_time(job, bottleneck_index);
 					// : job[bottleneck_index].setup_time();
+
+				// const time_t gap = 
+				// 	(stage_scheduler.last_scheduled() != null_index)
+				// 	? std::max(stage_scheduler.current_time(), bottleneck_release[job_indicies[j]]) - stage_scheduler.current_time()
+				// 	: 0;
+
+				// s = std::max(s - gap, static_cast<time_t>(0));
 			
 				const time_t time = 
-					std::max(bottleneck_release[job_indicies[j]], stage_scheduler.current_time())
-					+ job[bottleneck_index].processing_time() / avg_machine_speed;
+					std::max(bottleneck_release[job_index], stage_scheduler.current_time())
+					+ s + job[bottleneck_index].processing_time() / avg_machine_speed;
 
-				atcs_values[j] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_indicies[j]], avg_machine_speed, avg_processing_time, avg_setup_time, K1, K2);
+				SL_INFO("\ts={}, t={}", s, time);
+				atcs_values[job_indicies[j]] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_index], avg_machine_speed, avg_processing_time, avg_setup_time, K1, K2);
 			}
 
-			std::stable_sort(job_indicies.begin() + i, job_indicies.end(), [&atcs_values](const index_t left, const index_t right) -> bool {
+			std::sort(job_indicies.begin() + i, job_indicies.end(), [&atcs_values](const index_t left, const index_t right) -> bool {
 				return atcs_values[left] > atcs_values[right];
 			});
 
 			const index_t selected_job_index = job_indicies[i];
 			stage_scheduler.schedule_job(selected_job_index, bottleneck_release[selected_job_index]);
 
+			std::println("selected={}", m_jobs[selected_job_index]);
 			std::println("iteration {} jobs:", i);
 			for (const index_t j : job_indicies) { std::print("{}, ", m_jobs[j].name); }
 			std::println();
 			std::println("iteration {} atcs:", i);
-			for (size_t i = 0; i < atcs_values.size(); i++) { std::print("{}, ", atcs_values[i]); }
+			for (const index_t i : job_indicies) { std::println("[{}]: atcs={}", m_jobs[i], atcs_values[i]); }
 			std::println();
 		}
 

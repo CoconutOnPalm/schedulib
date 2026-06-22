@@ -63,14 +63,19 @@ namespace sl
 			return static_cast<time_t>(0);
 		}
 
-		return std::abs(this_job[stage_index].setup_time() - prev_job[stage_index].setup_time());
+		// M.L.Pinedo model
+		// return std::abs(this_job[stage_index].setup_time() - prev_job[stage_index].setup_time());
 
+		// my model
 		return this_job[stage_index].setup_time();
 	}
 
 	time_t Job::setup_time(const Job& this_job, const size_t stage_index)
 	{
-		return 0;
+		// M.L.Pinedo model
+		// return 0;
+
+		// my model
 		return this_job[stage_index].setup_time();
 	}
 

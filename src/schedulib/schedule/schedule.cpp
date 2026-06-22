@@ -26,6 +26,18 @@ namespace sl
 		construct_graph();
 	}
 
+	time_t Schedule::tardiness() const
+	{
+		if (m_prod_line->stage_count() == 0) {
+			return 0;
+		}
+
+		time_t sum = 0;
+		for (index_t i : m_schedule) {
+			sum += m_schedule_graph.tardiness_at(i);
+		}
+		return sum;
+	}
 
 	time_t Schedule::makespan() const 
 	{
@@ -138,14 +150,19 @@ namespace sl
 	void Schedule::construct_graph()
 	{
 		using namespace _internal;
+		std::vector<time_t> stage_release_dates(m_schedule.size(), 0);
+		for (const size_t job_index: m_schedule) {
+			stage_release_dates[job_index] = m_jobs[job_index].release_date;
+		}
 				
 		for (size_t s /*stage*/ = 0; s < m_prod_line->stage_count(); s++) {
 			StageScheduler stage_scheduler(m_prod_line->at(s), s, &m_jobs);
 			for (const size_t job_index : m_schedule) {
 				const Job& job = m_jobs[job_index];
-				const auto [m, pred] = stage_scheduler.schedule_job(job_index, job.release_date);
+				const auto [m, pred] = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
 				const float normalized_p = job.task(s).processing_time() / m_prod_line->at(s).machine(m).speed;
-				m_schedule_graph.add_task(s, job_index, pred, m, normalized_p);
+				const time_t finish = m_schedule_graph.add_task(s, job_index, pred, m, normalized_p);
+				stage_release_dates[job_index] = finish;
 			}
 		}
 	}

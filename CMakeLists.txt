@@ -40,7 +40,7 @@ target_include_directories(schedulib_dbg PUBLIC include)
 set_target_properties(schedulib_dbg PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
 add_executable(playground test/playground.cpp)
-target_compile_options(playground PRIVATE ${FLAGS_RELEASE})
+target_compile_options(playground PRIVATE ${FLAGS_DEBUG})
 target_link_libraries(playground PRIVATE stdc++exp schedulib_dbg tomlplusplus::tomlplusplus)
 
 

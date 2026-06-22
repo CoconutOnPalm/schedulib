@@ -11,15 +11,16 @@ namespace sl
 	{
 	}
 
-	bool ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p)
+	// @return task finish time
+	time_t ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p)
 	{
 		if (m_graph.empty()) {
-			return false;
+			return 0;
 		}
 
 		if (job_index == _internal::null_index) {
 			SL_ERROR("job index is null");
-			return false;
+			return 0;
 		}
 
 		SL_ASSERT(stage_index < m_graph.size());
@@ -55,12 +56,16 @@ namespace sl
 
 		s = std::max(s - gap, static_cast<time_t>(0)); // we setup the next job while waiting it
 
+		// TODO: fix setup not displayed when cancelled by gap (put it but earlier)
+
 		// makespan
 		const time_t cmax_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].makespan : 0;
 		const time_t cmax_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].makespan : 0;
 		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date) + s + p;
 
-		const bool created = stage.emplace(job_index, SGNode{
+		const time_t finish = r + s + p;
+
+		stage.emplace(job_index, SGNode{
 			.job_index = job_index,
 			.predecessor = predecessor_job_index,
 			.makespan = makespan,
@@ -69,17 +74,18 @@ namespace sl
 				.p = p,
 				.setup = s,
 				.start = r,
-				.finish = r + s + p,
+				.finish = finish,
 			},
-			}).second;
+		});
 
-		return created;
+		return finish;
 	}
 
 
 	time_t ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const
 	{
 		SL_ASSERT(stage_index < m_graph.size());
+		SL_ASSERT(job_index < m_jobs.size());
 		const auto node_itr = m_graph[stage_index].find(job_index);
 		if (node_itr == m_graph[stage_index].end()) {
 			SL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
@@ -88,6 +94,21 @@ namespace sl
 
 		const SGNode& node = node_itr->second;
 		return node.data.finish;
+	}
+
+	time_t ScheduleGraph::tardiness_at(const index_t job_index) const
+	{
+		SL_ASSERT(!m_graph.empty());
+		SL_ASSERT(job_index < m_jobs.size());
+		const size_t stage_index = m_graph.size() - 1;
+		const auto node_itr = m_graph[stage_index].find(job_index);
+		if (node_itr == m_graph[stage_index].end()) {
+			SL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
+			return 0;
+		}
+
+		const SGNode& node = node_itr->second;
+		return m_jobs[job_index].weight * std::max(node.data.finish - m_jobs[job_index].due_date, static_cast<time_t>(0));
 	}
 
 
