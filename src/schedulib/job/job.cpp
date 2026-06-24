@@ -11,7 +11,6 @@ namespace sl
 		, release_date(release_date)
 		, due_date(due_date)
 		, weight(weight)
-		, m_uuid(std::hash<std::string_view>{}(name))
 		, m_stage_count(production_line.stage_count())
 	{
 		preload_tasks();
@@ -22,7 +21,6 @@ namespace sl
 		, release_date(release_date)
 		, due_date(due_date)
 		, weight(weight)
-		, m_uuid(std::hash<std::string_view>{}(name))
 		, m_stage_count(production_line.stage_count())
 		, m_tasks(std::move(tasks))
 	{}
@@ -32,34 +30,46 @@ namespace sl
 		, release_date(release_date)
 		, due_date(due_date)
 		, weight(weight)
-		, m_uuid(std::hash<std::string_view>{}(name))
 		, m_stage_count(production_line.stage_count())
 		, m_tasks(tasks.begin(), tasks.end())
 	{}
 	
 
-    bool Job::add_task(const size_t stage_index, const time_t processing_time, const time_t setup_time)
+    bool Job::add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family)
     {
 		if (stage_index >= m_stage_count) {
 			SL_ERROR("Job '{}': stage index out of bounds [0, {}) - got '{}'", name, m_stage_count, stage_index);
 			return false;
 		}
 
-		m_tasks[stage_index] = Task(stage_index, processing_time, setup_time);
+		const uint64_t family_uuid = 
+			!family.empty()
+			? std::hash<std::string_view>{}(family)
+			: 0;
+
+		m_tasks[stage_index] = Task(stage_index, processing_time, setup_time, family_uuid);
 		return true;
 	}
 	
 
-    const Task& Job::task(const size_t stage_index) const
+    const Task& Job::task(const index_t stage_index) const
     {
 		SL_ASSERT(stage_index < m_stage_count);
 		return m_tasks.at(stage_index);
 	}
 
 
-	time_t Job::setup_time(const Job& prev_job, const Job& this_job, const size_t stage_index)
+	time_t Job::setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index)
 	{
-		if (prev_job.uuid() == this_job.uuid()) {
+		// check if prev and this jobs are the same jobs or their tasks are from the same family
+		if (prev_job[stage_index].family_uuid() == 0  || prev_job[stage_index].family_uuid() == 0) {
+			if (prev_job.name == this_job.name) {
+				return static_cast<time_t>(0);
+			} else {
+				return this_job[stage_index].setup_time();
+			}
+		}
+		if (prev_job[stage_index].family_uuid() == this_job[stage_index].family_uuid()) {
 			return static_cast<time_t>(0);
 		}
 
@@ -70,7 +80,7 @@ namespace sl
 		return this_job[stage_index].setup_time();
 	}
 
-	time_t Job::setup_time(const Job& this_job, const size_t stage_index)
+	time_t Job::setup_time(const Job& this_job, const index_t stage_index)
 	{
 		// M.L.Pinedo model
 		// return 0;
