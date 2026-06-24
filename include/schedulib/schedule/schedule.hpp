@@ -30,9 +30,13 @@ namespace sl
 		std::vector<index_t> m_schedule; // indicies of m_jobs
 		ScheduleGraph m_schedule_graph;
 
+		// cache important data
+		time_t m_tardiness {};
+		time_t m_makespan {};
+
 	public:
 
-		Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::vector<Job>& jobs, const std::vector<index_t> job_order);
+		Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::span<const Job> jobs, const std::vector<index_t> job_order);
 		~Schedule() = default;
 
 		time_t tardiness() const;
@@ -43,6 +47,8 @@ namespace sl
 
 	private:
 
+		void update_tardiness();
+		void update_makespan();
 		void construct_graph();
 
 	};

@@ -17,12 +17,12 @@ namespace sl::_internal
 		index_t m_last_scheduled_job_index {null_index};
 		time_t m_current_time {0};
 
-		const std::vector<Job>* const m_jobs;
+		const std::vector<Job>& m_jobs; // lives only inside StageScheduler
 		const index_t m_stage_index {};
 
 	public:
 
-		MachineInternalSchedule(const float speed, const std::vector<Job>* jobs, const index_t stage_index);
+		MachineInternalSchedule(const float speed, const std::vector<Job>& jobs, const index_t stage_index);
 		~MachineInternalSchedule() = default;
 		
 		void push_task(const index_t job_index, const time_t release_date);

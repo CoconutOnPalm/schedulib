@@ -34,8 +34,6 @@ namespace sl
 		void add_job(const Job& job);
 		void add_job(Job&& job);
 
-	// private:
-
 		Schedule bpss(const float safety_factor, const float K1, const float K2) const;
 
 	private:

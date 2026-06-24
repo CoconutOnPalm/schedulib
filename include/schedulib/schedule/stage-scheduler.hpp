@@ -16,17 +16,17 @@ namespace sl::_internal
 	{
 	private:
 
+		// lives only inside an object owning std::vector<const Job>
 		std::vector<MachineInternalSchedule> m_machine_schedule;
 		index_t m_last_scheduled_job_index { _internal::null_index };
 		time_t m_current_time {0};
 
 	public:
 
-		StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>* const jobs);
+		StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>& jobs);
 	
 		struct ScheduleResult { index_t machine{}; index_t predecessor{}; };
 		ScheduleResult schedule_job(const index_t job_index, const time_t release_date);
-		// index_t scheduled_at(const index_t job_index);
 
 		index_t next_available() const;
 		inline time_t current_time() const { return m_current_time; }

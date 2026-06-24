@@ -134,24 +134,13 @@ namespace sl
 			}
 		}
 
-
-		// for (const index_t i : job_indicies) {
-		// 	std::println("br: job='{}', r={}", m_jobs[i].name, bottleneck_release[i]);
-		// }
-
-
-		// for (const index_t i : job_indicies) {
-		// 	std::println("bd: job='{}', r={}", m_jobs[i].name, bottleneck_due[i]);
-		// }
-
 		// STEP III: determine machine priority
-		// TODO: implement - look into machine_cmp (below)
 
 		// STEP IV: ATCS schedule
 		const Stage& bottleneck_stage = m_prod_line->at(bottleneck_index);
 		const float avg_machine_speed = bottleneck_stage.avg_machine_speed();
 
-		StageScheduler stage_scheduler(bottleneck_stage, bottleneck_index, &m_jobs);
+		StageScheduler stage_scheduler(bottleneck_stage, bottleneck_index, m_jobs);
 		std::vector<float> atcs_values(job_indicies.size(), 0.f); // index relative to job
 
 		for (size_t i = 0; i < job_indicies.size(); i++) {

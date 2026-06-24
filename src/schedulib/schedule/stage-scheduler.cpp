@@ -6,7 +6,7 @@
 namespace sl::_internal
 {
 	
-	StageScheduler::StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>* const jobs)
+	StageScheduler::StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>& jobs)
 	{
 		m_machine_schedule.reserve(stage.machine_count());
 		for (const Machine& m : stage.machines()) {

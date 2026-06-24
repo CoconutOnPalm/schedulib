@@ -13,11 +13,11 @@
 namespace sl
 {
 	
-	Schedule::Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::vector<Job>& jobs, const std::vector<index_t> job_order)
+	Schedule::Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::span<const Job> jobs, const std::vector<index_t> job_order)
 		: m_prod_line(prod_line)
-		, m_jobs(jobs) // copy
+		, m_jobs(jobs.begin(), jobs.end()) // copy
 		, m_schedule(job_order)
-		, m_schedule_graph(prod_line->stage_count(), jobs)
+		, m_schedule_graph(prod_line->stage_count(), m_jobs)
 	{
 		if (m_jobs.size() != m_schedule.size()) {
 			SL_FATAL(1, "Internal error: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
@@ -26,34 +26,15 @@ namespace sl
 		construct_graph();
 	}
 
-	time_t Schedule::tardiness() const
-	{
-		if (m_prod_line->stage_count() == 0) {
-			return 0;
-		}
 
-		time_t sum = 0;
-		for (index_t i : m_schedule) {
-			sum += m_schedule_graph.tardiness_at(i);
-		}
-		return sum;
+	time_t Schedule::tardiness() const 
+	{
+		return m_tardiness;
 	}
 
-	time_t Schedule::makespan() const 
+	time_t Schedule::makespan() const
 	{
-		if (m_prod_line->stage_count() == 0) {
-			return 0;
-		}
-
-		const index_t last_stage = m_prod_line->stage_count() - 1; // asserted # > 0
-
-		// last stage may contain multiple machines - search the entire stage
-		time_t Cmax = std::numeric_limits<time_t>::min();
-		for (const index_t job_index : m_schedule) {
-			Cmax = std::max(Cmax, m_schedule_graph.makespan_at(last_stage, job_index));
-		}
-
-		return Cmax;
+		return m_makespan;
 	}
 
 
@@ -103,6 +84,37 @@ namespace sl
 	}
 
 
+	void Schedule::update_tardiness()
+	{
+		if (m_prod_line->stage_count() == 0) {
+			return;
+		}
+
+		time_t sum = 0;
+		for (index_t i : m_schedule) {
+			sum += m_schedule_graph.tardiness_at(i);
+		}
+		m_tardiness = sum;
+	}
+
+	void Schedule::update_makespan()
+	{
+		if (m_prod_line->stage_count() == 0) {
+			return;
+		}
+
+		const index_t last_stage = m_prod_line->stage_count() - 1; // asserted # > 0
+
+		// last stage may contain multiple machines - search the entire stage
+		time_t Cmax = std::numeric_limits<time_t>::min();
+		for (const index_t job_index : m_schedule) {
+			Cmax = std::max(Cmax, m_schedule_graph.makespan_at(last_stage, job_index));
+		}
+
+		m_makespan = Cmax;
+	}
+
+
 	void Schedule::construct_graph()
 	{
 		using namespace _internal;
@@ -112,7 +124,7 @@ namespace sl
 		}
 				
 		for (size_t s /*stage*/ = 0; s < m_prod_line->stage_count(); s++) {
-			StageScheduler stage_scheduler(m_prod_line->at(s), s, &m_jobs);
+			StageScheduler stage_scheduler(m_prod_line->at(s), s, m_jobs);
 			for (const size_t job_index : m_schedule) {
 				const Job& job = m_jobs[job_index];
 				const auto [m, pred] = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
@@ -121,6 +133,9 @@ namespace sl
 				stage_release_dates[job_index] = finish;
 			}
 		}
+
+		update_makespan();
+		update_tardiness();
 	}
 	
 } // namespace sl
