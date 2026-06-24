@@ -54,95 +54,51 @@ namespace sl
 		}
 
 		return Cmax;
-
-		// SL_ASSERT(m_jobs.size() == m_schedule.size());
-
-		// if (m_schedule.empty() || m_prod_line->stage_count() == 0) {
-		// 	return 0;
-		// }
-
-		// // obtain makespan from critical path
-		// struct CmaxGraph#Node {
-		// 	struct Predecessor {
-		// 		size_t i{}, j{};
-		// 	};
-		// 	index_t job_index {};
-		// 	time_t p {}; // processing time (accounted for machine speed)
-		// 	index_t predecessor {_internal::_null_index};
-		// 	time_t makespan {0}; // total time on this node
-		// };
-
-		// using namespace _internal;
-
-		// std::vector<std::vector<CmaxGraphNode>> makespan_graph; 
-		// makespan_graph.reserve(m_prod_line->stage_count());
-		
-		// // create makespan graph
-		// for (size_t s /*stage*/ = 0; s < m_prod_line->stage_count(); s++) {
-		// 	std::vector<CmaxGraphNode> row; 
-		// 	row.reserve(m_schedule.size());
-
-		// 	StageScheduler stage_scheduler(m_prod_line->at(s), s, &m_jobs);
-		// 	// for (size_t i = 0; i < m_schedule.size(); i++) {
-		// 	for (const size_t job_index : m_schedule) {
-		// 		const auto [m, pred] = stage_scheduler.schedule_job(job_index, m_jobs[job_index].release_date);
-		// 		const float normalized_p = m_jobs[job_index].task(s).processing_time() / m_prod_line->at(s).machine(m).speed;
-		// 		row.emplace_back(CmaxGraphNode{
-		// 			.job_index = job_index,
-		// 			.p = normalized_p,
-		// 			.predecessor = pred,
-		// 		});
-		// 	}
-		// 	makespan_graph.emplace_back(std::move(row));
-		// }
-
-		// // find longest path
-		// for (size_t i = 0; i < makespan_graph.size(); i++) {
-		// 	for (const size_t j : m_schedule) {
-		// 	// for (size_t j = 0; j < makespan_graph[i].size(); j++) {
-		// 		const time_t up_p = 	(i > 0) ? makespan_graph[i - 1][j].makespan : 0;
-		// 		const time_t left_p = 	(j > 0 && makespan_graph[i][j].predecessor != _null_index) ? makespan_graph[i][makespan_graph[i][j].predecessor].makespan : 0; // # machines >= 1
-		// 		const time_t pred_p = std::max(up_p, left_p);
-		// 		makespan_graph[i][j].makespan = pred_p + makespan_graph[i][j].p;
-		// 	}
-		// }
-
-		// for (size_t i = 0; i < makespan_graph.size(); i++) {
-		// 	for (size_t j = 0; j < makespan_graph[i].size(); j++) {
-		// 		std::print("{:<2} ", makespan_graph[i][j].makespan);
-		// 	}
-		// 	std::println();
-		// }
-
-		// return makespan_graph.back().back().makespan;
 	}
 
 
-	void Schedule::dump_to_file(const std::string_view path)
+	void Schedule::dump_to_file(const std::string_view path) const
 	{
-		const static std::function<void(std::ofstream& ofstr, toml::table&&)> toml_formatter = [](std::ofstream& ofstr, toml::table&& table) -> void { ofstr << toml::toml_formatter{table}; };
-		const static std::function<void(std::ofstream& ofstr, toml::table&&)> yaml_formatter = [](std::ofstream& ofstr, toml::table&& table) -> void { ofstr << toml::yaml_formatter{table}; };
-		const static std::function<void(std::ofstream& ofstr, toml::table&&)> json_formatter = [](std::ofstream& ofstr, toml::table&& table) -> void { ofstr << toml::json_formatter{table}; };
-		const static std::map<std::string, std::function<void(std::ofstream& ofstr, toml::table&&)>> formatter_map = {
-			{".toml", toml_formatter},
-			{".yaml", yaml_formatter},
-			{".yml",  yaml_formatter},
-			{".json", json_formatter},
+		const static std::map<std::string, FileType> formatter_map = {
+			{".toml", FileType::TOML},
+			{".yaml", FileType::YAML},
+			{".yml",  FileType::YAML},
+			{".json", FileType::JSON},
 		};
 
 		std::filesystem::path filename(path);
 		std::ofstream fout(filename);
 
-		toml::table table = m_schedule_graph.dump(m_prod_line);
-
 		const std::string ext = filename.extension();
 		auto it = formatter_map.find(ext);
 		if (it == formatter_map.end()) {
-			SL_ERROR("Could not save to file '{}'. Reason: '{}' file parser not available", filename.string(), ext);
-			SL_INFO("Parsers available for files: {}", formatter_map | std::views::keys);
+			SL_ERROR("'{}' file parser not available", ext);
+			SL_INFO("Parsers available for file formats: {}", formatter_map | std::views::keys);
+		} else {
+			dump_to_stream(fout, it->second);
+		}
+	}
+
+	void Schedule::dump_to_stream(std::ostream& ostream, const FileType file_type) const
+	{
+		const static std::function<void(std::ostream& ostr, toml::table&&)> toml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::toml_formatter{table}; };
+		const static std::function<void(std::ostream& ostr, toml::table&&)> yaml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::yaml_formatter{table}; };
+		const static std::function<void(std::ostream& ostr, toml::table&&)> json_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::json_formatter{table}; };
+		const static std::map<FileType, std::function<void(std::ostream& ofstr, toml::table&&)>> formatter_map = {
+			{FileType::TOML, toml_formatter},
+			{FileType::YAML, yaml_formatter},
+			{FileType::YAML, yaml_formatter},
+			{FileType::JSON, json_formatter},
+		};
+
+		toml::table table = m_schedule_graph.dump(m_prod_line);
+
+		auto it = formatter_map.find(file_type);
+		if (it == formatter_map.end()) {
+			SL_ERROR("'{}' file parser not available", file_type);
 			return;
 		} else {
-			it->second(fout, std::move(table));
+			it->second(ostream, std::move(table));
 		}
 	}
 
