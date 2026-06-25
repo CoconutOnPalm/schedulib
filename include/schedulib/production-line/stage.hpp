@@ -11,12 +11,9 @@ namespace sl
 	
 	class Stage
 	{
-	public:
-	
-		const std::string name {};
-
 	private:
-
+		
+		const std::string m_name {};
 		std::vector<Machine> m_machines;
 	
 	public:
@@ -27,6 +24,8 @@ namespace sl
 		Stage(const Stage&) = default;
 		Stage(Stage&&) = default;
 		~Stage() = default;
+
+		inline std::string name() const { return m_name; }
 
 		const std::vector<Machine>& machines() const;
 		const Machine& machine(const size_t index) const;
@@ -42,7 +41,7 @@ namespace sl
 		time_t machine_speed() const;
 		time_t avg_machine_speed() const;
 
-		friend bool operator==(const Stage& left, const Stage& right) { return left.name == right.name && left.m_machines == right.m_machines; }
+		friend bool operator==(const Stage& left, const Stage& right) { return left.name() == right.name() && left.m_machines == right.m_machines; }
 		friend bool operator!=(const Stage& left, const Stage& right) { return !(left == right); }
 	};
 	
@@ -71,6 +70,6 @@ struct std::formatter<sl::Stage, char_T> : std::formatter<std::string>
 
 		machines_str += "]";
 
-		return std::formatter<std::string>::format(std::format("Stage{{name='{}', machines={}}}", stage.name, machines_str), ctx);
+		return std::formatter<std::string>::format(std::format("Stage{{name='{}', machines={}}}", stage.name(), machines_str), ctx);
 	}
 };

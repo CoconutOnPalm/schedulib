@@ -28,7 +28,7 @@ namespace sl
 	void FlexibleFlowShop::add_job(const Job& job)
 	{
 		if (job.tasks().size() != stage_count()) {
-			SL_ERROR("job '{}' does not match the production line - invalid number of stages", job.name);
+			SL_ERROR("job '{}' does not match the production line - invalid number of stages", job.name());
 			return;
 		}
 		m_jobs.emplace_back(job);
@@ -37,7 +37,7 @@ namespace sl
 	void FlexibleFlowShop::add_job(Job&& job)
 	{
 		if (job.tasks().size() != stage_count()) {
-			SL_ERROR("job '{}' does not match the production line - invalid number of stages", job.name);
+			SL_ERROR("job '{}' does not match the production line - invalid number of stages", job.name());
 			return;
 		}
 		m_jobs.emplace_back(std::forward<Job>(job));

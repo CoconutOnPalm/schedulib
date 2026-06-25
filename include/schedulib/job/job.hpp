@@ -13,14 +13,12 @@ namespace sl
 	
 	class Job
 	{
-	public:
-
-		const std::string name;
-		const time_t release_date;
-		const time_t due_date;
-		const float weight;
-
 	private:
+
+		const std::string m_name;
+		const time_t m_release_date;
+		const time_t m_due_date;
+		const float m_weight;
 
 		const size_t m_stage_count;
 		std::vector<Task> m_tasks;
@@ -32,6 +30,11 @@ namespace sl
 		Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task>& tasks, const float weight = 1.f);
 
 		bool add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family = "");
+
+		inline std::string name() const { return m_name; }
+		inline time_t release_date() const { return m_release_date; }
+		inline time_t due_date() const { return m_due_date; }
+		inline float weight() const { return m_weight; }
 
 		const Task& task(const index_t stage_index) const;
 		const Task& operator[](const index_t stage_index) const { return task(stage_index); }
@@ -56,6 +59,6 @@ struct std::formatter<sl::Job, char_T> : std::formatter<std::string>
 {
 	auto format(const sl::Job& job, std::format_context& ctx) const
 	{
-		return std::formatter<std::string>::format(std::format("Job{{name='{}', r={}, d={}, w={}}}", job.name, job.release_date, job.due_date, job.weight), ctx);
+		return std::formatter<std::string>::format(std::format("Job{{name='{}', r={}, d={}, w={}}}", job.name(), job.release_date(), job.due_date(), job.weight()), ctx);
 	}
 };

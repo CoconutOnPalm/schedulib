@@ -6,17 +6,17 @@
 namespace sl
 {
 	Stage::Stage(const std::string_view name)
-		: name(name)
+		: m_name(name)
 	{}
 
 
     Stage::Stage(const std::string_view name, const std::span<const Machine> machines)
-		: name(name), m_machines(machines.begin(), machines.end())
+		: m_name(name), m_machines(machines.begin(), machines.end())
 	{}	
 
 
     Stage::Stage(const std::string_view name, std::vector<Machine>&& machines)
-		: name(name), m_machines(std::move(machines))
+		: m_name(name), m_machines(std::move(machines))
     {}
 
 	const std::vector<Machine>& Stage::machines() const
@@ -48,7 +48,7 @@ namespace sl
 		// so we calculate it as weighted sum of machines and their speed
 		time_t t = 0;
 		for (const Machine& machine : m_machines) {
-			t += machine.speed;
+			t += machine.speed();
 		}
 
 		return t;
@@ -65,7 +65,7 @@ namespace sl
 		time_t avg = 0;
 		// TODO: convert to better precision avg
 		for (const Machine& machine : m_machines) {
-			avg += machine.speed;
+			avg += machine.speed();
 		}
 		return avg / static_cast<time_t>(m_machines.size());
 	}

@@ -34,7 +34,7 @@ protected:
 		}
 
 		for (const sl::Machine& machine : machines) {
-			t_stage_2_a.add_machine(machine.name, machine.speed);
+			t_stage_2_a.add_machine(machine.name(), machine.speed());
 		}
 
 		for (size_t i = 0; i < big_stage; i++) {

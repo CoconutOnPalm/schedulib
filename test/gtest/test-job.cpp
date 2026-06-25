@@ -33,10 +33,10 @@ protected:
 
 TEST_F(JobTest, TestSetup)
 {
-	ASSERT_EQ(t_j0.name, "J0");
-	ASSERT_FLOAT_EQ(t_j0.release_date, 1.f);
-	ASSERT_FLOAT_EQ(t_j0.due_date, 30.f);
-	ASSERT_FLOAT_EQ(t_j0.weight, 2.f);
+	ASSERT_EQ(t_j0.name(), "J0");
+	ASSERT_FLOAT_EQ(t_j0.release_date(), 1.f);
+	ASSERT_FLOAT_EQ(t_j0.due_date(), 30.f);
+	ASSERT_FLOAT_EQ(t_j0.weight(), 2.f);
 
 	EXPECT_EQ(t_j0.available_stages(), prod_line_0.stage_count());
 	EXPECT_TRUE(t_j0.add_task(0, 1.f, 1.f));

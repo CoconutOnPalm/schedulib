@@ -40,7 +40,7 @@ namespace sl
 		// release date
 		const time_t r_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].data.finish : 0;
 		const time_t r_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].data.finish : 0;
-		const time_t r = std::max(std::max(r_up, r_pred), job.release_date);
+		const time_t r = std::max(std::max(r_up, r_pred), job.release_date());
 
 		// setup time
 		time_t s =
@@ -61,7 +61,7 @@ namespace sl
 		// makespan
 		const time_t cmax_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].makespan : 0;
 		const time_t cmax_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].makespan : 0;
-		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date) + s + p;
+		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date()) + s + p;
 
 		const time_t finish = r + s + p;
 
@@ -108,7 +108,7 @@ namespace sl
 		}
 
 		const SGNode& node = node_itr->second;
-		return m_jobs[job_index].weight * std::max(node.data.finish - m_jobs[job_index].due_date, static_cast<time_t>(0));
+		return m_jobs[job_index].weight() * std::max(node.data.finish - m_jobs[job_index].due_date(), static_cast<time_t>(0));
 	}
 
 
@@ -124,16 +124,16 @@ namespace sl
 		for (size_t i = 0; i < prod_line->stage_count(); i++) {
 			const Stage& stage = prod_line->at(i);
 			toml::table t_stage;
-			t_stage.insert("name", stage.name);
+			t_stage.insert("name", stage.name());
 			t_stage.insert("index", static_cast<int64_t>(i));
 			// std::println(out, "{}stage [{}]: name={}", indent(indent_depth), i, stage.name);
 			toml::array t_machines;
 			for (size_t j = 0; j < stage.machine_count(); j++) {
 				const Machine& m = stage.machine(j);
 				toml::table t_m = toml::table{
-					{"name", m.name},
+					{"name", m.name()},
 					{"index", static_cast<int64_t>(j)},
-					{"v", m.speed},
+					{"v", m.speed()},
 				};
 				t_machines.push_back(std::move(t_m));
 			}
@@ -144,11 +144,11 @@ namespace sl
 		for (size_t i = 0; i < m_jobs.size(); i++) {
 			const Job& job = m_jobs[i];
 			toml::table t_job = toml::table{
-				{ "name", job.name },
+				{ "name", job.name() },
 				{ "index", static_cast<int64_t>(i) },
-				{ "release", job.release_date },
-				{ "due", job.due_date },
-				{ "weight", job.weight },
+				{ "release", job.release_date() },
+				{ "due", job.due_date() },
+				{ "weight", job.weight() },
 			};
 			t_jobs.push_back(std::move(t_job));
 		}
@@ -166,9 +166,9 @@ namespace sl
 			toml::array t_stage_schedule;
 			for (const auto& [j, node] : m_graph[i]) {
 				toml::table t_task = toml::table{
-					{"name", m_jobs[node.job_index].name},
+					{"name", m_jobs[node.job_index].name()},
 					{"index", static_cast<int64_t>(node.job_index)},
-					{"machine", stage.machine(node.machine_index).name},
+					{"machine", stage.machine(node.machine_index).name()},
 					{"start", node.data.start},
 					{"finish", node.data.finish},
 					{"s", node.data.setup},
@@ -178,7 +178,7 @@ namespace sl
 				t_stage_schedule.push_back(std::move(t_task));
 			}
 			t_schedule.push_back(toml::table{
-				{"stage", stage.name},
+				{"stage", stage.name()},
 				{"tasks", std::move(t_stage_schedule)}
 				});
 		}

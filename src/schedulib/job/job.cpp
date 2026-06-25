@@ -7,29 +7,29 @@ namespace sl
 {
 	
 	Job::Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, const float weight)
-		: name(name)
-		, release_date(release_date)
-		, due_date(due_date)
-		, weight(weight)
+		: m_name(name)
+		, m_release_date(release_date)
+		, m_due_date(due_date)
+		, m_weight(weight)
 		, m_stage_count(production_line.stage_count())
 	{
 		preload_tasks();
 	}
 
 	Job::Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight)
-		: name(name)
-		, release_date(release_date)
-		, due_date(due_date)
-		, weight(weight)
+		: m_name(name)
+		, m_release_date(release_date)
+		, m_due_date(due_date)
+		, m_weight(weight)
 		, m_stage_count(production_line.stage_count())
 		, m_tasks(std::move(tasks))
 	{}
 
 	Job::Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task>& tasks, const float weight)
-		: name(name)
-		, release_date(release_date)
-		, due_date(due_date)
-		, weight(weight)
+		: m_name(name)
+		, m_release_date(release_date)
+		, m_due_date(due_date)
+		, m_weight(weight)
 		, m_stage_count(production_line.stage_count())
 		, m_tasks(tasks.begin(), tasks.end())
 	{}
@@ -38,7 +38,7 @@ namespace sl
     bool Job::add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family)
     {
 		if (stage_index >= m_stage_count) {
-			SL_ERROR("Job '{}': stage index out of bounds [0, {}) - got '{}'", name, m_stage_count, stage_index);
+			SL_ERROR("Job '{}': stage index out of bounds [0, {}) - got '{}'", this->name(), m_stage_count, stage_index);
 			return false;
 		}
 
@@ -63,7 +63,7 @@ namespace sl
 	{
 		// check if prev and this jobs are the same jobs or their tasks are from the same family
 		if (prev_job[stage_index].family_uuid() == 0  || prev_job[stage_index].family_uuid() == 0) {
-			if (prev_job.name == this_job.name) {
+			if (prev_job.name() == this_job.name()) {
 				return static_cast<time_t>(0);
 			} else {
 				return this_job[stage_index].setup_time();

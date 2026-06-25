@@ -35,7 +35,7 @@ protected:
 		}
 
 		for (const sl::Stage& stage : stages) {
-			t_prod_line_2_a.add_stage(stage.name, stage.machines());
+			t_prod_line_2_a.add_stage(stage.name(), stage.machines());
 		}
 
 		for (size_t i = 0; i < big_line; i++) {

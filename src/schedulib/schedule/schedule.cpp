@@ -120,7 +120,7 @@ namespace sl
 		using namespace _internal;
 		std::vector<time_t> stage_release_dates(m_schedule.size(), 0);
 		for (const size_t job_index: m_schedule) {
-			stage_release_dates[job_index] = m_jobs[job_index].release_date;
+			stage_release_dates[job_index] = m_jobs[job_index].release_date();
 		}
 				
 		for (size_t s /*stage*/ = 0; s < m_prod_line->stage_count(); s++) {
@@ -128,7 +128,7 @@ namespace sl
 			for (const size_t job_index : m_schedule) {
 				const Job& job = m_jobs[job_index];
 				const auto [m, pred] = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
-				const float normalized_p = job.task(s).processing_time() / m_prod_line->at(s).machine(m).speed;
+				const float normalized_p = job.task(s).processing_time() / m_prod_line->at(s).machine(m).speed();
 				const time_t finish = m_schedule_graph.add_task(s, job_index, pred, m, normalized_p);
 				stage_release_dates[job_index] = finish;
 			}

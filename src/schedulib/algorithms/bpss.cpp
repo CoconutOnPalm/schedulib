@@ -78,7 +78,7 @@ namespace sl
 
 	float atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float machine_speed, const float avg_p, const float avg_s, const float K1, const float K2)
 	{
-		const double wspt = job.weight / (setup_time + job[stage_index].processing_time() / machine_speed);
+		const double wspt = job.weight() / (setup_time + job[stage_index].processing_time() / machine_speed);
 		const double tardiness_cost = 
 			(SL_FLOAT_EQ(K1, 0) || SL_FLOAT_EQ(avg_p, 0)) 
 			? 0 
@@ -107,7 +107,7 @@ namespace sl
 
 		// sort jobs by release dates;
 		std::ranges::stable_sort(job_indicies, [this](const size_t left, const size_t right) -> bool {
-			return m_jobs.at(left).release_date < m_jobs.at(right).release_date;
+			return m_jobs.at(left).release_date() < m_jobs.at(right).release_date();
 			});
 
 		// STEP I: bottleneck identification
@@ -118,8 +118,8 @@ namespace sl
 		std::vector<time_t> bottleneck_due(job_indicies.size(), 0);
 
 		for (const index_t j : job_indicies) {
-			bottleneck_release[j] = m_jobs[j].release_date;
-			bottleneck_due[j] = m_jobs[j].due_date;
+			bottleneck_release[j] = m_jobs[j].release_date();
+			bottleneck_due[j] = m_jobs[j].due_date();
 		}
 
 		for (const index_t j : job_indicies) {
@@ -166,7 +166,7 @@ namespace sl
 				const index_t job_index = job_indicies[j];
 				const Job& job = m_jobs[job_index];
 
-				std::println("==== JOB={} ====", job.name);
+				std::println("==== JOB={} ====", job.name());
 				SL_INFO("\tcurrent time={}", stage_scheduler.current_time());
 				time_t s = 
 					(stage_scheduler.last_scheduled() != null_index)
@@ -198,7 +198,7 @@ namespace sl
 
 			std::println("selected={}", m_jobs[selected_job_index]);
 			std::println("iteration {} jobs:", i);
-			for (const index_t j : job_indicies) { std::print("{}, ", m_jobs[j].name); }
+			for (const index_t j : job_indicies) { std::print("{}, ", m_jobs[j].name()); }
 			std::println();
 			std::println("iteration {} atcs:", i);
 			for (const index_t i : job_indicies) { std::println("[{}]: atcs={}", m_jobs[i], atcs_values[i]); }

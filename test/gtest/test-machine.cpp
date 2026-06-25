@@ -26,18 +26,18 @@ protected:
 
 TEST_F(MachineTest, TestSetup) 
 {
-	EXPECT_EQ(t_m0.name, "M0");
-	EXPECT_FLOAT_EQ(t_m0.speed, 1.f);
+	EXPECT_EQ(t_m0.name(), "M0");
+	EXPECT_FLOAT_EQ(t_m0.speed(), 1.f);
 
 	EXPECT_EQ(t_m0, t_m0_a);
 	EXPECT_EQ(t_m0, t_m0_b);
 	EXPECT_EQ(t_m0_a, t_m0_b);
 
-	EXPECT_EQ(t_m1.name, "M1");
-	EXPECT_FLOAT_EQ(t_m1.speed, 2.f);
+	EXPECT_EQ(t_m1.name(), "M1");
+	EXPECT_FLOAT_EQ(t_m1.speed(), 2.f);
 
-	EXPECT_EQ(t_m_empty.name, "");
-	EXPECT_FLOAT_EQ(t_m_empty.speed, 1.f);
+	EXPECT_EQ(t_m_empty.name(), "");
+	EXPECT_FLOAT_EQ(t_m_empty.speed(), 1.f);
 }
 
 

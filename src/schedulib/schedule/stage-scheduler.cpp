@@ -10,7 +10,7 @@ namespace sl::_internal
 	{
 		m_machine_schedule.reserve(stage.machine_count());
 		for (const Machine& m : stage.machines()) {
-			m_machine_schedule.emplace_back(m.speed, jobs, stage_index);
+			m_machine_schedule.emplace_back(m.speed(), jobs, stage_index);
 		}
 	}
 	
