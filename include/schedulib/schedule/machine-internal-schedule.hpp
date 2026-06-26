@@ -29,6 +29,7 @@ namespace sl::_internal
 
 		time_t current_time() const;
 		index_t last_scheduled() const { return m_last_scheduled_job_index; }
+		inline time_t speed() const { return m_speed; }
 	};
 
 } // namespace sl::_internal

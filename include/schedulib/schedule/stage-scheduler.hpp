@@ -1,9 +1,6 @@
 #pragma once
 
-#include <vector>
-#include <unordered_map>
-
-#include "machine-internal-schedule.hpp"
+#include "machine-assigner.hpp"
 #include "../production-line/stage.hpp"
 #include "../job/job.hpp"
 
@@ -15,6 +12,8 @@ namespace sl::_internal
 	class StageScheduler
 	{
 	private:
+
+		MachineAssigner m_machine_assigner;
 
 		// lives only inside an object owning std::vector<const Job>
 		std::vector<MachineInternalSchedule> m_machine_schedule;

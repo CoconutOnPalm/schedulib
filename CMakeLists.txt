@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.31)
 project(schedulib)
 
 SET(CMAKE_CXX_STANDARD 23)
-SET(FLAGS_DEBUG -Wall -Wpedantic -ggdb3)
+SET(FLAGS_DEBUG -Wall -Wpedantic -g)
 SET(FLAGS_RELEASE -Wall -Wpedantic -O3 -DNDEBUG)
 
 include(FetchContent)
@@ -48,9 +48,9 @@ file(GLOB_RECURSE GTEST-SRC test/gtest/*.cpp)
 
 enable_testing()
 add_executable(gtests ${GTEST-SRC})
-target_compile_options(gtests PRIVATE ${FLAGS_RELEASE})
+target_compile_options(gtests PRIVATE ${FLAGS_DEBUG})
 target_include_directories(gtests PRIVATE include)
-target_link_libraries(gtests PRIVATE GTest::gtest_main schedulib tomlplusplus::tomlplusplus)
+target_link_libraries(gtests PRIVATE GTest::gtest_main GTest::gmock schedulib_dbg tomlplusplus::tomlplusplus)
 set_target_properties(gtests PROPERTIES CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/test/bin)
 
 include(GoogleTest)

@@ -194,7 +194,11 @@ namespace sl
 			});
 
 			const index_t selected_job_index = job_indicies[i];
-			stage_scheduler.schedule_job(selected_job_index, bottleneck_release[selected_job_index]);
+			StageScheduler::ScheduleResult schedule_result = stage_scheduler.schedule_job(selected_job_index, bottleneck_release[selected_job_index]);
+			if (schedule_result.machine == null_index) {
+				SL_ERROR("BPSS: machine index null after schedule. Aborting");
+				return Schedule{ m_prod_line, m_jobs, job_indicies };
+			}
 
 			std::println("selected={}", m_jobs[selected_job_index]);
 			std::println("iteration {} jobs:", i);

@@ -1,0 +1,41 @@
+#pragma once
+
+#include <vector>
+#include <unordered_map>
+
+#include "machine-internal-schedule.hpp"
+#include "../job/job.hpp"
+
+namespace sl::_internal
+{
+	
+	class MachineAssigner
+	{
+	private:
+
+		struct Range 
+		{ 
+			float a{0}; float b{0};
+			bool contains(const float x) const { return x >= a && x <= b; } 
+		};
+
+		std::unordered_map<index_t, Range> m_machine_speeds; // maps machine index to its speed
+		std::unordered_map<index_t, Range> m_job_proc_times; // maps job index to its speed
+
+		std::vector<index_t> m_machine_order; // machine indicies ordered increasingly by speed
+		std::vector<index_t> m_job_order; // job indicies ordered increasingly by processing time (not normalized)
+
+	public:
+
+		MachineAssigner(const index_t stage_index, const std::span<const Machine> machines, const std::span<const Job> jobs);
+		~MachineAssigner() = default;
+
+		index_t assign(const float current_time, const index_t job_index, const std::span<const MachineInternalSchedule> machine_availability) const ;
+
+	private:
+
+		float distance(const index_t job_index, const index_t machine_index) const;
+
+	};
+	
+} // namespace sl::_internal

@@ -9,6 +9,7 @@ namespace sl::_internal
 	
     void MachineInternalSchedule::push_task(const index_t job_index, const time_t release_date)
 	{
+		SL_ASSERT(job_index < m_jobs.size()); 
 		const time_t p = m_jobs[job_index].task(m_stage_index).processing_time() / m_speed;
 		
 		time_t s = 
@@ -21,7 +22,7 @@ namespace sl::_internal
 		const time_t gap = 
 			(m_last_scheduled_job_index != _internal::null_index)
 			? std::max(m_current_time, release_date) - m_current_time
-			: 0;
+			: 0; // TODO: start setup at t=0
 
 		s = std::max(s - gap, static_cast<time_t>(0));
 

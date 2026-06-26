@@ -57,7 +57,7 @@ int main()
 		ffshop.add_job(std::move(job));
 	}
 
-	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f, 3.0f);
+	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f, 0.7f);
 	std::println("Cmax={}", schedule.makespan());
 	std::println("TWT={}", schedule.tardiness());
 

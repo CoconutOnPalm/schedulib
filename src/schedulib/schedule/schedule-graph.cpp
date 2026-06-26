@@ -52,7 +52,7 @@ namespace sl
 		const time_t gap =
 			(predecessor_job_index != _internal::null_index)
 			? r - (stage[predecessor_job_index].data.finish)
-			: 0;
+			: 0; // TODO: start setup at t=0
 
 		s = std::max(s - gap, static_cast<time_t>(0)); // we setup the next job while waiting it
 

@@ -61,6 +61,9 @@ namespace sl
 
 	time_t Job::setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index)
 	{
+		// M.L.Pinedo model
+		// return std::abs(this_job[stage_index].setup_time() - prev_job[stage_index].setup_time());
+
 		// check if prev and this jobs are the same jobs or their tasks are from the same family
 		if (prev_job[stage_index].family_uuid() == 0  || prev_job[stage_index].family_uuid() == 0) {
 			if (prev_job.name() == this_job.name()) {
@@ -72,10 +75,6 @@ namespace sl
 		if (prev_job[stage_index].family_uuid() == this_job[stage_index].family_uuid()) {
 			return static_cast<time_t>(0);
 		}
-
-		// M.L.Pinedo model
-		// return std::abs(this_job[stage_index].setup_time() - prev_job[stage_index].setup_time());
-
 		// my model
 		return this_job[stage_index].setup_time();
 	}
