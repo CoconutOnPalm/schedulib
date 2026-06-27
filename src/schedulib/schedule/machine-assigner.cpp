@@ -50,15 +50,6 @@ namespace sl::_internal
 			m_job_proc_times[m] = { a, b };
 			jlowb = b;
 		}
-
-		SL_INFO("Machines: {}", m_machine_order);
-		for (const auto& [index, range] : m_machine_speeds) {
-			std::println("\t[{}]: [{}, {})", index, range.a, range.b);
-		}
-		SL_INFO("Jobs: {}", m_job_order);
-		for (const auto& [index, range] : m_job_proc_times) {
-			std::println("\t[{}]: [{}, {})", index, range.a, range.b);
-		}
 	}
 
 
@@ -78,7 +69,6 @@ namespace sl::_internal
 			// const float rank = -d * std::log(1.0 + std::exp(static_cast<double>(available_in)));
 			// ReLU
 			const float rank = d * std::max(1.f + available_in, 1.f);
-			SL_INFO("(j={}) [{}]: rank={}, d={}, a={}, tm={}, tc={}", job_index, index, rank, d, available_in, machine_availability[index].current_time(), current_time);
 
 			// the lower rank the better
 			if (rank < best_rank) {
@@ -90,9 +80,7 @@ namespace sl::_internal
 		if (best_machine == _internal::null_index) {
 			SL_ERROR("MachineAssigner: no available machines");
 		}
-
-		SL_INFO("selected={}", best_machine);
-
+		
 		return best_machine;
 	}
 

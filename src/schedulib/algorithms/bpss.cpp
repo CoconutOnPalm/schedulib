@@ -89,9 +89,7 @@ namespace sl
 			// ? 0 
 			// : static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
 
-		SL_INFO("\twspt={}, tc={}, sc={}", wspt, tardiness_cost, setup_cost);
 		const float atcs =  wspt * std::exp(-tardiness_cost) * std::exp(-setup_cost);
-		SL_INFO("\tatcs={}", atcs);
 		return atcs;
 	}
 
@@ -160,14 +158,10 @@ namespace sl
 			avg_setup_time /= static_cast<time_t>(m_jobs.size() - i);
 			avg_processing_time /= static_cast<time_t>(m_jobs.size() - i);
 
-			SL_INFO("avgp={}, avgs={}", avg_processing_time, avg_setup_time);
-
 			for (size_t j = i; j < job_indicies.size(); j++) {
 				const index_t job_index = job_indicies[j];
 				const Job& job = m_jobs[job_index];
 
-				std::println("==== JOB={} ====", job.name());
-				SL_INFO("\tcurrent time={}", stage_scheduler.current_time());
 				time_t s = 
 					(stage_scheduler.last_scheduled() != null_index)
 					? Job::setup_time(m_jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index)
@@ -185,7 +179,6 @@ namespace sl
 					std::max(bottleneck_release[job_index], stage_scheduler.current_time())
 					+ s + job[bottleneck_index].processing_time() / avg_machine_speed;
 
-				SL_INFO("\ts={}, t={}", s, time);
 				atcs_values[job_indicies[j]] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_index], avg_machine_speed, avg_processing_time, avg_setup_time, K1, K2);
 			}
 
@@ -199,17 +192,8 @@ namespace sl
 				SL_ERROR("BPSS: machine index null after schedule. Aborting");
 				return Schedule{ m_prod_line, m_jobs, job_indicies };
 			}
-
-			std::println("selected={}", m_jobs[selected_job_index]);
-			std::println("iteration {} jobs:", i);
-			for (const index_t j : job_indicies) { std::print("{}, ", m_jobs[j].name()); }
-			std::println();
-			std::println("iteration {} atcs:", i);
-			for (const index_t i : job_indicies) { std::println("[{}]: atcs={}", m_jobs[i], atcs_values[i]); }
-			std::println();
 		}
 
-		// job_indicies = {0, 1, 3, 4, 5, 2};
 		return Schedule{ m_prod_line, m_jobs, job_indicies };
 	}
 

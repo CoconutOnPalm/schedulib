@@ -125,7 +125,6 @@ namespace sl
 			toml::table t_stage;
 			t_stage.insert("name", stage.name());
 			t_stage.insert("index", static_cast<int64_t>(i));
-			// std::println(out, "{}stage [{}]: name={}", indent(indent_depth), i, stage.name);
 			toml::array t_machines;
 			for (size_t j = 0; j < stage.machine_count(); j++) {
 				const Machine& m = stage.machine(j);
@@ -160,7 +159,6 @@ namespace sl
 
 		toml::array t_schedule;
 		for (size_t i = 0; i < m_graph.size(); i++) {
-			// std::println(out, "{}stage [{}]: ", indent(indent_depth), i);
 			const Stage& stage = prod_line->at(i);
 			toml::array t_stage_schedule;
 			for (const auto& [j, node] : m_graph[i]) {
@@ -173,7 +171,6 @@ namespace sl
 					{"s", node.data.setup},
 					{"p", node.data.p}
 				};
-				// std::println(out, "{}(job [{}]:m={},t=[{},{}],s={},p={});", indent(indent_depth), node.job_index, node.machine_index, node.data.start, node.data.finish, node.data.setup, node.data.p);
 				t_stage_schedule.push_back(std::move(t_task));
 			}
 			t_schedule.push_back(toml::table{
