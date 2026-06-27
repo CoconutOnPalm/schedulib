@@ -4,22 +4,21 @@
 namespace sl::_internal
 {
 	
-	GlobalLogger::~GlobalLogger()
-	{
-		m_destroyed = true;
-	}
+	// GlobalLogger::~GlobalLogger()
+	// {
+	// 	m_destroyed = true;
+	// }
 	
 
-    GlobalLogger& GlobalLogger::get_instance()
-    {
-		static GlobalLogger instance;
+    // GlobalLogger& GlobalLogger::get_instance()
+    // {
+	// 	static GlobalLogger instance;
 
-		if (instance.m_destroyed) [[unlikely]] {
-			new (&instance) GlobalLogger;
-		}
+	// 	if (instance.m_destroyed) [[unlikely]] {
+	// 		new (&instance) GlobalLogger;
+	// 	}
 
-		return instance;
-	}
-
+	// 	return instance;
+	// }
 
 } // namespace sl::_internal

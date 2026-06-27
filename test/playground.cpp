@@ -62,6 +62,7 @@ int main()
 	std::println("TWT={}", schedule.tardiness());
 
 	const std::string filename = "dev/gantt.yaml";
+	SL_INTERNAL_ERROR("test, x={}", 2);
 	SL_INFO("dumping to '{}'", filename);
 	schedule.dump_to_file(filename);
 }

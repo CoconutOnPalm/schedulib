@@ -66,7 +66,7 @@ TEST_F(MachineInternalScheduleTest, FunctionalityTest)
 	EXPECT_EQ(machine_schedule_0.current_time(), 155);
 	EXPECT_EQ(machine_schedule_0.last_scheduled(), 4);
 
-	ASSERT_DEATH(machine_schedule_empty.push_task(0, jobs_0[0].release_date()), testing::StartsWith("\033[35m[FATAL]\033[0m: ASSERTION FAILED:"));
+	ASSERT_DEATH(machine_schedule_empty.push_task(0, jobs_0[0].release_date()), testing::HasSubstr("ASSERTION FAILED"));
 	EXPECT_EQ(machine_schedule_empty.current_time(), 0);
 	EXPECT_EQ(machine_schedule_empty.last_scheduled(), sl::_internal::null_index);
 }

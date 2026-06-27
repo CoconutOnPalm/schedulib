@@ -78,7 +78,7 @@ namespace sl::_internal
 		}
 
 		if (best_machine == _internal::null_index) {
-			SL_ERROR("MachineAssigner: no available machines");
+			SL_INTERNAL_ERROR("MachineAssigner: no available machines");
 		}
 		
 		return best_machine;

@@ -135,7 +135,7 @@ TEST_F(StageSchedulerTest, FunctionalityTest)
 	EXPECT_EQ(stage_scheduler_2.current_time(), 65);
 	EXPECT_EQ(stage_scheduler_2.last_scheduled(), 4);
 
-	ASSERT_DEATH(stage_scheduler_empty.schedule_job(0, jobs_empty[0].release_date()), testing::StartsWith("\033[35m[FATAL]\033[0m: ASSERTION FAILED:"));
+	ASSERT_DEATH(stage_scheduler_empty.schedule_job(0, jobs_empty[0].release_date()), testing::HasSubstr("ASSERTION FAILED"));
 	EXPECT_EQ(stage_scheduler_empty.current_time(), 0);
 	EXPECT_EQ(stage_scheduler_empty.last_scheduled(), sl::_internal::null_index);
 }

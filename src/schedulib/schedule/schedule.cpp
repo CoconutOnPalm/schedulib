@@ -20,7 +20,7 @@ namespace sl
 		, m_schedule_graph(prod_line->stage_count(), m_jobs)
 	{
 		if (m_jobs.size() != m_schedule.size()) {
-			SL_FATAL(1, "Internal error: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
+			SL_INTERNAL_ERROR("Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
 		}
 
 		construct_graph();

@@ -15,6 +15,8 @@
 #define SL_ERROR(msg, ...) 	::sl::_internal::GlobalLogger::error(msg, ## __VA_ARGS__)
 // Logs error message - aborts
 #define SL_FATAL(exit_code, msg, ...) 	::sl::_internal::GlobalLogger::fatal(exit_code, msg, ## __VA_ARGS__)
+// Logs internal error message - aborts
+#define SL_INTERNAL_ERROR(msg, ...) ::sl::_internal::GlobalLogger::internal_error(__FILE__, __LINE__, msg, ## __VA_ARGS__)
 
 
 namespace sl::_internal

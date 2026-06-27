@@ -25,7 +25,7 @@ namespace sl::_internal
 		const index_t machine = m_machine_assigner.assign(m_current_time, job_index, m_machine_schedule);
 		if (machine >= m_machine_schedule.size()) {
 			std::string reason = machine == _internal::null_index ? "machine is null" : "machine index out of range";
-			SL_ERROR("Could not schedule job [{}]: {}", job_index, reason);
+			SL_INTERNAL_ERROR("Could not schedule job [{}]: {}", job_index, reason);
 			return StageScheduler::ScheduleResult {
 				.machine = _internal::null_index,
 				.predecessor = _internal::null_index,

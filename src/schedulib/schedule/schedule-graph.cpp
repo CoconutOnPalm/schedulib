@@ -19,7 +19,7 @@ namespace sl
 		}
 
 		if (job_index == _internal::null_index) {
-			SL_ERROR("job index is null");
+			SL_INTERNAL_ERROR("job index is null");
 			return 0;
 		}
 
@@ -29,11 +29,11 @@ namespace sl
 		const Job& job = m_jobs[job_index];
 
 		if (predecessor_job_index != _internal::null_index && !stage.contains(predecessor_job_index)) {
-			SL_ERROR("job index [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index);
+			SL_INTERNAL_ERROR("job index [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index);
 			return false;
 		}
 		if (stage_index > 0 && !m_graph[stage_index - 1].contains(job_index)) {
-			SL_ERROR("job index '{}' parent not present in Schedule Graph at stage '{}'", job_index, stage_index - 1);
+			SL_INTERNAL_ERROR("job index '{}' parent not present in Schedule Graph at stage '{}'", job_index, stage_index - 1);
 			return false;
 		}
 
@@ -87,7 +87,7 @@ namespace sl
 		SL_ASSERT(job_index < m_jobs.size());
 		const auto node_itr = m_graph[stage_index].find(job_index);
 		if (node_itr == m_graph[stage_index].end()) {
-			SL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
+			SL_INTERNAL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
 			return 0;
 		}
 
@@ -102,7 +102,7 @@ namespace sl
 		const size_t stage_index = m_graph.size() - 1;
 		const auto node_itr = m_graph[stage_index].find(job_index);
 		if (node_itr == m_graph[stage_index].end()) {
-			SL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
+			SL_INTERNAL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
 			return 0;
 		}
 

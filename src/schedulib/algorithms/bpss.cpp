@@ -189,7 +189,7 @@ namespace sl
 			const index_t selected_job_index = job_indicies[i];
 			StageScheduler::ScheduleResult schedule_result = stage_scheduler.schedule_job(selected_job_index, bottleneck_release[selected_job_index]);
 			if (schedule_result.machine == null_index) {
-				SL_ERROR("BPSS: machine index null after schedule. Aborting");
+				SL_INTERNAL_ERROR("BPSS: machine index null after schedule. Aborting");
 				return Schedule{ m_prod_line, m_jobs, job_indicies };
 			}
 		}
