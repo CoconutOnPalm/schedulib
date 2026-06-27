@@ -26,7 +26,7 @@ namespace sl::_internal
 		StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>& jobs);
 	
 		struct ScheduleResult { index_t machine{}; index_t predecessor{}; };
-		ScheduleResult schedule_job(const index_t job_index, const time_t release_date);
+		auto schedule_job(const index_t job_index, const time_t release_date) -> std::expected<ScheduleResult, ::sl::Error>;
 
 		index_t next_available() const;
 		inline time_t current_time() const { return m_current_time; }

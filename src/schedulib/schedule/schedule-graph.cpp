@@ -1,6 +1,9 @@
 #include <schedulib/schedule/schedule-graph.hpp>
 
+#include <expected>
+
 #include <schedulib/util/macros.hpp>
+#include <schedulib/util/error.hpp>
 
 
 namespace sl
@@ -81,29 +84,45 @@ namespace sl
 	}
 
 
-	time_t ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const
+	std::expected<time_t, Error> ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const
 	{
+		// if (stage_index < m_graph.size()) { 
+		// 	return std::unexpected<Error>(Error(
+		// 		ErrorCode::DOMAIN_ERROR, 
+		// 		std::format("stage_index '{}' out of bounds [0,{}]", stage_index, m_graph.size())
+		// 	));
+		// }
+		// if (job_index < m_jobs.size()) { 
+		// 	return std::unexpected<Error>(Error(
+		// 		ErrorCode::DOMAIN_ERROR, 
+		// 		std::format("stage index '{}' out of bounds [0,{}]", job_index, m_jobs.size())
+		// 	));
+		// }
 		SL_ASSERT(stage_index < m_graph.size());
 		SL_ASSERT(job_index < m_jobs.size());
+
 		const auto node_itr = m_graph[stage_index].find(job_index);
+		
 		if (node_itr == m_graph[stage_index].end()) {
-			SL_INTERNAL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
-			return 0;
+			const std::string err_message = std::format("job '{}' not found at stage '{}'", job_index, stage_index);
+			SL_INTERNAL_ERROR("{}", err_message);
+			return std::unexpected<Error>(Error(ErrorCode::DOMAIN_ERROR, err_message));
 		}
 
 		const SGNode& node = node_itr->second;
 		return node.data.finish;
 	}
 
-	time_t ScheduleGraph::tardiness_at(const index_t job_index) const
+	std::expected<time_t, Error> ScheduleGraph::tardiness_at(const index_t job_index) const
 	{
 		SL_ASSERT(!m_graph.empty());
 		SL_ASSERT(job_index < m_jobs.size());
 		const size_t stage_index = m_graph.size() - 1;
 		const auto node_itr = m_graph[stage_index].find(job_index);
 		if (node_itr == m_graph[stage_index].end()) {
-			SL_INTERNAL_ERROR("job '{}' not found at stage '{}'", job_index, stage_index);
-			return 0;
+			const std::string err_message = std::format("job '{}' not found at stage '{}'", job_index, stage_index);
+			SL_INTERNAL_ERROR("{}", err_message);
+			return std::unexpected<Error>(Error(ErrorCode::DOMAIN_ERROR, err_message));;
 		}
 
 		const SGNode& node = node_itr->second;

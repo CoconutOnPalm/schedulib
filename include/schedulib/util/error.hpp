@@ -1,0 +1,66 @@
+#pragma once
+
+#include <format>
+
+namespace sl
+{
+	enum class ErrorCode
+	{
+		NULL_INDEX,
+		DOMAIN_ERROR,
+	};
+} // namespace sl
+
+template <typename char_T>
+struct std::formatter<sl::ErrorCode, char_T> : std::formatter<std::string>
+{
+	auto format(const sl::ErrorCode err_code, std::format_context& ctx) const
+	{
+		static auto convert_to_string = [](const sl::ErrorCode err_code) {
+			switch (err_code)
+			{
+				case sl::ErrorCode::NULL_INDEX: return "NULLINDEX";
+				case sl::ErrorCode::DOMAIN_ERROR: return "DOMAINERROR";
+				default: return "UNDEFINED";
+			}
+		};
+		const std::string str = convert_to_string(err_code);
+		return std::formatter<std::string>::format(std::format("{}", str), ctx);
+	}
+};
+
+namespace sl 
+{
+	class Error final
+	{
+	private:
+
+		const ErrorCode m_code;
+		const std::string m_message;
+
+	public:
+
+		Error(const ErrorCode error_code, const std::string_view message = "")
+			: m_code(error_code), m_message(message)
+		{}
+		~Error() = default;
+
+		inline ErrorCode code() const { return m_code; }
+		inline std::string message() const { return m_message; }
+
+		inline std::string debug_string() const {
+			return std::format("({}) {}", code(), message());
+		}
+	};
+	
+} // namespace sl
+
+
+template <typename char_T>
+struct std::formatter<sl::Error, char_T> : std::formatter<std::string>
+{
+	auto format(const sl::Error err, std::format_context& ctx) const
+	{
+		return std::formatter<std::string>::format(std::format("{}", err.debug_string()), ctx);
+	}
+};

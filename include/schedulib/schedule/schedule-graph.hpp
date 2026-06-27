@@ -4,10 +4,12 @@
 #include <unordered_map>
 #include <ostream>
 #include <memory>
+#include <expected>
 
 #include <toml++/toml.hpp>
 
 #include "../global.hpp"
+#include "../util/error.hpp"
 #include "../job/job.hpp"
 
 
@@ -48,8 +50,8 @@ namespace sl
 
 		time_t add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p);
 
-		time_t makespan_at(const index_t stage_index, const index_t job_index) const;
-		time_t tardiness_at(const index_t job_index) const;
+		auto makespan_at(const index_t stage_index, const index_t job_index) const -> std::expected<time_t, Error>;
+		auto tardiness_at(const index_t job_index) const -> std::expected<time_t, Error>;
 
 		toml::table dump(const std::shared_ptr<const ProductionLine>& prod_line) const;
 

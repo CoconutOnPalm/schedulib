@@ -92,7 +92,7 @@ namespace sl
 
 		time_t sum = 0;
 		for (index_t i : m_schedule) {
-			sum += m_schedule_graph.tardiness_at(i);
+			sum += m_schedule_graph.tardiness_at(i).value_or(0);
 		}
 		m_tardiness = sum;
 	}
@@ -108,7 +108,7 @@ namespace sl
 		// last stage may contain multiple machines - search the entire stage
 		time_t Cmax = std::numeric_limits<time_t>::min();
 		for (const index_t job_index : m_schedule) {
-			Cmax = std::max(Cmax, m_schedule_graph.makespan_at(last_stage, job_index));
+			Cmax = std::max(Cmax, m_schedule_graph.makespan_at(last_stage, job_index).value_or(Cmax));
 		}
 
 		m_makespan = Cmax;
@@ -127,7 +127,12 @@ namespace sl
 			StageScheduler stage_scheduler(m_prod_line->at(s), s, m_jobs);
 			for (const size_t job_index : m_schedule) {
 				const Job& job = m_jobs[job_index];
-				const auto [m, pred] = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
+				const auto schedule_result = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
+				if (!schedule_result) {
+					SL_INTERNAL_ERROR("Invalid schedule result: {}. Aborting graph makespan graph construction", schedule_result.error());
+					return;
+				}
+				const auto [m, pred] = schedule_result.value();
 				const float normalized_p = job.task(s).processing_time() / m_prod_line->at(s).machine(m).speed();
 				const time_t finish = m_schedule_graph.add_task(s, job_index, pred, m, normalized_p);
 				stage_release_dates[job_index] = finish;

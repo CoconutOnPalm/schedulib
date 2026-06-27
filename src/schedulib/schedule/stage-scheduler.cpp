@@ -16,20 +16,21 @@ namespace sl::_internal
 		}
 	}
 	
-	StageScheduler::ScheduleResult StageScheduler::schedule_job(const index_t job_index, const time_t release_date)
+	auto StageScheduler::schedule_job(const index_t job_index, const time_t release_date) -> std::expected<ScheduleResult, ::sl::Error>
 	{
 		SL_ASSERT(job_index < m_jobs.size());
 		// use machine assigner instead of next_available()
-		// const index_t machine = next_available();
-		// const time_t t = std::max(m_current_time, release_date);
 		const index_t machine = m_machine_assigner.assign(m_current_time, job_index, m_machine_schedule);
 		if (machine >= m_machine_schedule.size()) {
-			std::string reason = machine == _internal::null_index ? "machine is null" : "machine index out of range";
-			SL_INTERNAL_ERROR("Could not schedule job [{}]: {}", job_index, reason);
-			return StageScheduler::ScheduleResult {
-				.machine = _internal::null_index,
-				.predecessor = _internal::null_index,
-			};
+			if (machine == null_index) {
+				const std::string err_message = std::format("machine index [{}] is null", machine);
+				SL_INTERNAL_ERROR("{}", err_message);
+				return std::unexpected<::sl::Error>(::sl::Error(ErrorCode::NULL_INDEX, err_message));
+			} else {
+				const std::string err_message = std::format("machine index [{}] out of bounds [0,{}]", machine, m_machine_schedule.size());
+				SL_INTERNAL_ERROR("{}", err_message);
+				return std::unexpected<::sl::Error>(::sl::Error(ErrorCode::DOMAIN_ERROR, err_message));
+			}
 		}
 		const index_t predecessor = m_machine_schedule[machine].last_scheduled();
 		m_machine_schedule[machine].push_task(job_index, release_date);

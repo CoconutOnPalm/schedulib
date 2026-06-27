@@ -2,7 +2,9 @@
 
 #include <vector>
 #include <unordered_map>
+#include <expected>
 
+#include "../util/error.hpp"
 #include "machine-internal-schedule.hpp"
 #include "../job/job.hpp"
 
