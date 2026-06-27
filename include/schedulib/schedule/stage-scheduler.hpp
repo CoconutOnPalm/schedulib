@@ -17,6 +17,7 @@ namespace sl::_internal
 
 		// lives only inside an object owning std::vector<const Job>
 		std::vector<MachineInternalSchedule> m_machine_schedule;
+		const std::vector<Job>& m_jobs;
 		index_t m_last_scheduled_job_index { _internal::null_index };
 		time_t m_current_time {0};
 

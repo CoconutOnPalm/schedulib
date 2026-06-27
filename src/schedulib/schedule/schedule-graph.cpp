@@ -47,23 +47,22 @@ namespace sl
 			(predecessor_job_index != _internal::null_index)
 			? Job::setup_time(m_jobs[predecessor_job_index], job, stage_index)
 			: Job::setup_time(job, stage_index);
-		// : job.task(stage_index).setup_time();
 
 		const time_t gap =
 			(predecessor_job_index != _internal::null_index)
 			? r - (stage[predecessor_job_index].data.finish)
 			: 0; // TODO: start setup at t=0
 
-		s = std::max(s - gap, static_cast<time_t>(0)); // we setup the next job while waiting it
-
-		// TODO: fix setup not displayed when cancelled by gap (put it but earlier)
+		// purely for visual purposes
+		// while generating data, set release earlier (to start early setup) 
+		const time_t remaining_s = std::max(s - gap, static_cast<time_t>(0)); // we setup the next job while waiting
 
 		// makespan
 		const time_t cmax_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].makespan : 0;
 		const time_t cmax_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].makespan : 0;
-		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date()) + s + p;
+		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date()) + remaining_s + p;
 
-		const time_t finish = r + s + p;
+		const time_t finish = r + remaining_s + p;
 
 		stage.emplace(job_index, SGNode{
 			.job_index = job_index,
@@ -73,7 +72,7 @@ namespace sl
 			.data = JobData {
 				.p = p,
 				.setup = s,
-				.start = r,
+				.start = r - (s - remaining_s),
 				.finish = finish,
 			},
 		});

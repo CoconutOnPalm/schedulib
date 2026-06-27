@@ -21,7 +21,8 @@ namespace sl
 		struct JobData 
 		{
 			time_t p {}; // processing time (accounted for machine speed)
-			time_t setup {}; // setup time (accounted for )
+			time_t setup {}; // setup time (accounted for after gap)
+			time_t pre_setup {}; // setup with gap
 			time_t start { 0 };
 			time_t finish { 0 };
 		};

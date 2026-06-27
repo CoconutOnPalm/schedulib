@@ -8,6 +8,7 @@ namespace sl::_internal
 	
 	StageScheduler::StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>& jobs)
 		: m_machine_assigner(stage_index, stage.machines(), jobs)
+		, m_jobs(jobs)
 	{
 		m_machine_schedule.reserve(stage.machine_count());
 		for (const Machine& m : stage.machines()) {
@@ -17,8 +18,10 @@ namespace sl::_internal
 	
 	StageScheduler::ScheduleResult StageScheduler::schedule_job(const index_t job_index, const time_t release_date)
 	{
+		SL_ASSERT(job_index < m_jobs.size());
 		// use machine assigner instead of next_available()
 		// const index_t machine = next_available();
+		// const time_t t = std::max(m_current_time, release_date);
 		const index_t machine = m_machine_assigner.assign(m_current_time, job_index, m_machine_schedule);
 		if (machine >= m_machine_schedule.size()) {
 			std::string reason = machine == _internal::null_index ? "machine is null" : "machine index out of range";

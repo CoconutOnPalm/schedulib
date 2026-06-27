@@ -85,7 +85,8 @@ namespace sl
 		// return 0;
 
 		// my model
-		return this_job[stage_index].setup_time();
+		// return this_job[stage_index].setup_time();
+		return {0.0};
 	}
 
 
