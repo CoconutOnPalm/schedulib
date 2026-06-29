@@ -20,7 +20,7 @@ protected:
 
 
 	MachineInternalScheduleTest()
-		: stages_0({ sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 2.f)}) })
+		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
 		, prod_line_0(std::move(stages_0))
 		, jobs_0(std::vector<sl::Job>{
 			sl::Job(prod_line_0, "J0", 5,  0, {sl::Task{0, 00, 00, 0}}),
