@@ -53,5 +53,10 @@ target_include_directories(gtests PRIVATE include)
 target_link_libraries(gtests PRIVATE GTest::gtest_main GTest::gmock schedulib_dbg tomlplusplus::tomlplusplus)
 set_target_properties(gtests PROPERTIES CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/test/bin)
 
+
 include(GoogleTest)
 gtest_discover_tests(gtests)
+
+add_test(NAME gtests COMMAND ./build/gtests WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/build)
+
+enable_testing()
