@@ -21,6 +21,7 @@ namespace sl
 	{
 		if (m_jobs.size() != m_schedule.size()) {
 			SL_INTERNAL_ERROR("Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
+			return;
 		}
 
 		construct_graph();
@@ -72,7 +73,7 @@ namespace sl
 			{FileType::JSON, json_formatter},
 		};
 
-		toml::table table = m_schedule_graph.dump(m_prod_line);
+		toml::table table = m_schedule_graph.dump(m_prod_line).value_or(toml::table{});
 
 		auto it = formatter_map.find(file_type);
 		if (it == formatter_map.end()) {
@@ -134,7 +135,7 @@ namespace sl
 				}
 				const auto [m, pred] = schedule_result.value();
 				const float normalized_p = job.task(s).processing_time() / m_prod_line->at(s).machine(m).speed();
-				const time_t finish = m_schedule_graph.add_task(s, job_index, pred, m, normalized_p);
+				const time_t finish = m_schedule_graph.add_task(s, job_index, pred, m, normalized_p).value_or(0);
 				stage_release_dates[job_index] = finish;
 			}
 		}

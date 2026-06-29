@@ -16,8 +16,7 @@ namespace sl::_internal
 			(m_last_scheduled_job_index != _internal::null_index)
 			? Job::setup_time(m_jobs[m_last_scheduled_job_index], m_jobs[job_index], m_stage_index)
 			: Job::setup_time(m_jobs[job_index], m_stage_index);
-			// : m_jobs->at(job_index).task(m_stage_index).setup_time();
-
+			
 		// we can setup the next job while waiting for the next one
 		const time_t gap = 
 			(m_last_scheduled_job_index != _internal::null_index)

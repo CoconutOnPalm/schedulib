@@ -48,12 +48,12 @@ namespace sl
 		ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs);
 		~ScheduleGraph() = default;
 
-		time_t add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p);
+		auto add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error>;
 
 		auto makespan_at(const index_t stage_index, const index_t job_index) const -> std::expected<time_t, Error>;
 		auto tardiness_at(const index_t job_index) const -> std::expected<time_t, Error>;
 
-		toml::table dump(const std::shared_ptr<const ProductionLine>& prod_line) const;
+		auto dump(const std::shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
 
 	};
 

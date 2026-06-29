@@ -38,25 +38,25 @@ protected:
 		, prod_line_1(std::move(stages_1))
 		, prod_line_2(std::move(stages_2))
 		, jobs_0(std::vector<sl::Job>{
-			sl::Job(prod_line_0, "J0", 5,  0, {sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_0, "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
 			sl::Job(prod_line_0, "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
 			sl::Job(prod_line_0, "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
 			sl::Job(prod_line_0, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
 			sl::Job(prod_line_0, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_1(std::vector<sl::Job>{
-			sl::Job(prod_line_0, "J0", 5,  0, {sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_0, "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_0, "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_0, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_0, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_1, "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_1, "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_1, "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_1, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_1, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_2(std::vector<sl::Job>{
-			sl::Job(prod_line_0, "J0", 5,  0, {sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_0, "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_0, "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_0, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_0, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_2, "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_2, "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_2, "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_2, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_2, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_empty(std::vector<sl::Job>{
 			sl::Job(prod_line_0, "JEmpty", 1, 1, {sl::Task{1, 1, 1, 1}})

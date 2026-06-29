@@ -18,9 +18,9 @@ protected:
 
 	JobTest()
 		: stages({
-			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 4.f)}),
-			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M2", 1.f), sl::Machine("M3", 1.f)}),
-			sl::Stage("Stage 3", std::vector<sl::Machine>{sl::Machine("M4", 4.f)})
+			sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 4.f)}),
+			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 1.f), sl::Machine("M1", 1.f)}),
+			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M3", 4.f)})
 		})
 		, prod_line_0(std::move(stages))
 		, t_j0(prod_line_0, "J0", 1.f, 30.f, 2.f)

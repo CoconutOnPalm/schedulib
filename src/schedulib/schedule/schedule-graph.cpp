@@ -15,30 +15,50 @@ namespace sl
 	}
 
 	// @return task finish time
-	time_t ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p)
+	auto ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error>
 	{
-		if (m_graph.empty()) {
-			return 0;
-		}
+		// SL_QUIET_ASSERT(!m_graph.empty(), ErrorCode::TARGET_EMPTY)
+		// if (m_graph.empty()) {
 
-		if (job_index == _internal::null_index) {
-			SL_INTERNAL_ERROR("job index is null");
-			return 0;
-		}
+		// 	return std::unexpected(Error(ErrorCode::TARGET_EMPTY, "schedule graph is empty"));
+		// }
 
-		SL_ASSERT(stage_index < m_graph.size());
+		// if (job_index == _internal::null_index) {
+		// 	const std::string err_msg = "job index is null";
+		// 	SL_INTERNAL_ERROR("{}", err_msg);
+		// 	return std::unexpected(Error(ErrorCode::NULL_INDEX, err_msg));
+		// }
+
+		// SL_ASSERT(stage_index < m_graph.size());
+		// SL_ASSERT(job_index < m_jobs.size());
+		SL_SOFT_ASSERT(job_index != _internal::null_index, ErrorCode::NULL_INDEX, "job index is null");
+		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
+		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 
 		auto& stage = m_graph[stage_index];
-		const Job& job = m_jobs[job_index];
 
-		if (predecessor_job_index != _internal::null_index && !stage.contains(predecessor_job_index)) {
-			SL_INTERNAL_ERROR("job index [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index);
-			return false;
+		SL_SOFT_ASSERT(predecessor_job_index == _internal::null_index || stage.contains(predecessor_job_index), 
+			ErrorCode::DOMAIN_ERROR, 
+			"job [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index
+		);
+		if (stage_index > 0) {
+			SL_SOFT_ASSERT(m_graph[stage_index - 1].contains(job_index), 
+				ErrorCode::DOMAIN_ERROR, 
+				"job [{}] parent not present in Schedule Graph at stage '{}'", job_index, stage_index - 1
+			);
 		}
-		if (stage_index > 0 && !m_graph[stage_index - 1].contains(job_index)) {
-			SL_INTERNAL_ERROR("job index '{}' parent not present in Schedule Graph at stage '{}'", job_index, stage_index - 1);
-			return false;
-		}
+		// if (predecessor_job_index != _internal::null_index && !stage.contains(predecessor_job_index)) {
+		// 	const std::string err_msg = std::format("job index [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index);
+		// 	SL_INTERNAL_ERROR("{}", err_msg);
+		// 	return std::unexpected(Error(ErrorCode::DOMAIN_ERROR, err_msg));
+		// }
+		// if (stage_index > 0 && !m_graph[stage_index - 1].contains(job_index)) {
+		// 	const std::string err_msg = std::format("job index '{}' parent not present in Schedule Graph at stage '{}'", job_index, stage_index - 1);
+		// 	SL_INTERNAL_ERROR("{}", err_msg);
+		// 	return std::unexpected(Error(ErrorCode::DOMAIN_ERROR, err_msg));
+		// }
+
+		const Job& job = m_jobs[job_index];
 
 		// release date
 		const time_t r_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].data.finish : 0;
@@ -86,28 +106,19 @@ namespace sl
 
 	std::expected<time_t, Error> ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const
 	{
-		// if (stage_index < m_graph.size()) { 
-		// 	return std::unexpected<Error>(Error(
-		// 		ErrorCode::DOMAIN_ERROR, 
-		// 		std::format("stage_index '{}' out of bounds [0,{}]", stage_index, m_graph.size())
-		// 	));
-		// }
-		// if (job_index < m_jobs.size()) { 
-		// 	return std::unexpected<Error>(Error(
-		// 		ErrorCode::DOMAIN_ERROR, 
-		// 		std::format("stage index '{}' out of bounds [0,{}]", job_index, m_jobs.size())
-		// 	));
-		// }
-		SL_ASSERT(stage_index < m_graph.size());
-		SL_ASSERT(job_index < m_jobs.size());
+		// SL_ASSERT(stage_index < m_graph.size());
+		// SL_ASSERT(job_index < m_jobs.size());
+		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
+		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 
 		const auto node_itr = m_graph[stage_index].find(job_index);
 		
-		if (node_itr == m_graph[stage_index].end()) {
-			const std::string err_message = std::format("job '{}' not found at stage '{}'", job_index, stage_index);
-			SL_INTERNAL_ERROR("{}", err_message);
-			return std::unexpected<Error>(Error(ErrorCode::DOMAIN_ERROR, err_message));
-		}
+		SL_SOFT_ASSERT(node_itr != m_graph[stage_index].end(), ErrorCode::DOMAIN_ERROR, "job [{}] not found at stage [{}]", job_index, stage_index);
+		// if (node_itr == m_graph[stage_index].end()) {
+		// 	const std::string err_message = std::format("job '{}' not found at stage '{}'", job_index, stage_index);
+		// 	SL_INTERNAL_ERROR("{}", err_message);
+		// 	return std::unexpected<Error>(Error(ErrorCode::DOMAIN_ERROR, err_message));
+		// }
 
 		const SGNode& node = node_itr->second;
 		return node.data.finish;
@@ -115,8 +126,10 @@ namespace sl
 
 	std::expected<time_t, Error> ScheduleGraph::tardiness_at(const index_t job_index) const
 	{
-		SL_ASSERT(!m_graph.empty());
-		SL_ASSERT(job_index < m_jobs.size());
+		SL_SOFT_ASSERT(!m_graph.empty(), ErrorCode::TARGET_EMPTY, "schedule graph is empty");
+		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
+		// SL_ASSERT(!m_graph.empty());
+		// SL_ASSERT(job_index < m_jobs.size());
 		const size_t stage_index = m_graph.size() - 1;
 		const auto node_itr = m_graph[stage_index].find(job_index);
 		if (node_itr == m_graph[stage_index].end()) {
@@ -130,13 +143,7 @@ namespace sl
 	}
 
 
-	// Helper
-	std::string indent(const uint32_t depth)
-	{
-		return std::string(depth, '\t');
-	}
-
-	toml::table ScheduleGraph::dump(const std::shared_ptr<const ProductionLine>& prod_line) const
+	auto ScheduleGraph::dump(const std::shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>
 	{
 		toml::array t_stages;
 		for (size_t i = 0; i < prod_line->stage_count(); i++) {
@@ -181,6 +188,7 @@ namespace sl
 			const Stage& stage = prod_line->at(i);
 			toml::array t_stage_schedule;
 			for (const auto& [j, node] : m_graph[i]) {
+				SL_SOFT_ASSERT(node.machine_index < stage.machine_count(), ErrorCode::DOMAIN_ERROR, "machine [{}] out of bounds [0,{})", node.machine_index, stage.machine_count());
 				toml::table t_task = toml::table{
 					{"name", m_jobs[node.job_index].name()},
 					{"index", static_cast<int64_t>(node.job_index)},
