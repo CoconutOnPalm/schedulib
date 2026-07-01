@@ -17,10 +17,14 @@ namespace sl
 		: m_prod_line(prod_line)
 		, m_jobs(jobs.begin(), jobs.end()) // copy
 		, m_schedule(job_order)
-		, m_schedule_graph(prod_line->stage_count(), m_jobs)
+		, m_schedule_graph(prod_line ? prod_line->stage_count() : 0, m_jobs)
 	{
+		if (!prod_line) {
+			SL_ERROR("Schedule: production line is null");
+			return;
+		}
 		if (m_jobs.size() != m_schedule.size()) {
-			SL_INTERNAL_ERROR("Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
+			SL_ERROR("Schedule: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
 			return;
 		}
 

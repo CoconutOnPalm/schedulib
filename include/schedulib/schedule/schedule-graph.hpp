@@ -13,7 +13,7 @@
 #include "../job/job.hpp"
 
 
-namespace sl
+namespace sl::_internal
 {
 
 	class ScheduleGraph
@@ -57,4 +57,4 @@ namespace sl
 
 	};
 
-} // namespace sl
+} // namespace sl::_internal

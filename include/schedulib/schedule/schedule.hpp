@@ -28,7 +28,7 @@ namespace sl
 		const std::vector<Job> m_jobs;
 
 		std::vector<index_t> m_schedule; // indicies of m_jobs
-		ScheduleGraph m_schedule_graph;
+		_internal::ScheduleGraph m_schedule_graph;
 
 		// cache important data
 		time_t m_tardiness {};

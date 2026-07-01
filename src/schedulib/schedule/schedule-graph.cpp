@@ -6,7 +6,7 @@
 #include <schedulib/util/error.hpp>
 
 
-namespace sl
+namespace sl::_internal
 {
 
 	ScheduleGraph::ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs)
@@ -23,7 +23,7 @@ namespace sl
 		// 	return std::unexpected(Error(ErrorCode::TARGET_EMPTY, "schedule graph is empty"));
 		// }
 
-		// if (job_index == _internal::null_index) {
+		// if (job_index == null_index) {
 		// 	const std::string err_msg = "job index is null";
 		// 	SL_INTERNAL_ERROR("{}", err_msg);
 		// 	return std::unexpected(Error(ErrorCode::NULL_INDEX, err_msg));
@@ -31,23 +31,23 @@ namespace sl
 
 		// SL_ASSERT(stage_index < m_graph.size());
 		// SL_ASSERT(job_index < m_jobs.size());
-		SL_SOFT_ASSERT(job_index != _internal::null_index, ErrorCode::NULL_INDEX, "job index is null");
+		SL_SOFT_ASSERT(job_index != null_index, ErrorCode::NULL_INDEX, "job index is null");
 		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 
 		auto& stage = m_graph[stage_index];
 
-		SL_SOFT_ASSERT(predecessor_job_index == _internal::null_index || stage.contains(predecessor_job_index), 
+		SL_SOFT_ASSERT(predecessor_job_index == null_index || stage.contains(predecessor_job_index), 
 			ErrorCode::DOMAIN_ERROR, 
 			"job [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index
 		);
 		if (stage_index > 0) {
-			SL_SOFT_ASSERT(m_graph[stage_index - 1].contains(job_index), 
+			SL_SOFT_ASSERT(stage_index == 0 || m_graph[stage_index - 1].contains(job_index), 
 				ErrorCode::DOMAIN_ERROR, 
 				"job [{}] parent not present in Schedule Graph at stage '{}'", job_index, stage_index - 1
 			);
 		}
-		// if (predecessor_job_index != _internal::null_index && !stage.contains(predecessor_job_index)) {
+		// if (predecessor_job_index != null_index && !stage.contains(predecessor_job_index)) {
 		// 	const std::string err_msg = std::format("job index [{}] not present in Schedule Graph at stage [{}] (predecessor of [{}])", predecessor_job_index, stage_index, job_index);
 		// 	SL_INTERNAL_ERROR("{}", err_msg);
 		// 	return std::unexpected(Error(ErrorCode::DOMAIN_ERROR, err_msg));
@@ -62,17 +62,17 @@ namespace sl
 
 		// release date
 		const time_t r_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].data.finish : 0;
-		const time_t r_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].data.finish : 0;
+		const time_t r_pred = (predecessor_job_index != null_index) ? stage[predecessor_job_index].data.finish : 0;
 		const time_t r = std::max(std::max(r_up, r_pred), job.release_date());
 
 		// setup time
 		time_t s =
-			(predecessor_job_index != _internal::null_index)
+			(predecessor_job_index != null_index)
 			? Job::setup_time(m_jobs[predecessor_job_index], job, stage_index)
 			: Job::setup_time(job, stage_index);
 
 		const time_t gap =
-			(predecessor_job_index != _internal::null_index)
+			(predecessor_job_index != null_index)
 			? r - (stage[predecessor_job_index].data.finish)
 			: 0; // TODO: start setup at t=0
 
@@ -82,7 +82,7 @@ namespace sl
 
 		// makespan
 		const time_t cmax_up = (stage_index > 0) ? m_graph[stage_index - 1][job_index].makespan : 0;
-		const time_t cmax_pred = (predecessor_job_index != _internal::null_index) ? stage[predecessor_job_index].makespan : 0;
+		const time_t cmax_pred = (predecessor_job_index != null_index) ? stage[predecessor_job_index].makespan : 0;
 		const time_t makespan = std::max(std::max(cmax_up, cmax_pred), job.release_date()) + remaining_s + p;
 
 		const time_t finish = r + remaining_s + p;
@@ -145,6 +145,7 @@ namespace sl
 
 	auto ScheduleGraph::dump(const std::shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>
 	{
+		SL_SOFT_ASSERT(prod_line, ErrorCode::NULL_VARIABLE, "production line is null");
 		toml::array t_stages;
 		for (size_t i = 0; i < prod_line->stage_count(); i++) {
 			const Stage& stage = prod_line->at(i);
@@ -214,4 +215,4 @@ namespace sl
 	}
 
 
-} // namespace sl
+} // namespace sl::_internal
