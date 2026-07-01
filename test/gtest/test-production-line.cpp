@@ -3,7 +3,7 @@
 #include <schedulib/production-line/production-line.hpp>
 
 
-class ProductionLineTest : public testing::Test
+class TestProductionLine : public testing::Test
 {
 protected:
 
@@ -20,7 +20,7 @@ protected:
 
 	constexpr static size_t big_line = 100'000;
 
-	ProductionLineTest()
+	TestProductionLine()
 		: stages({
 			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 4.f)}),
 			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M2", 1.f), sl::Machine("M3", 1.f)}),
@@ -45,7 +45,7 @@ protected:
 };
 
 
-TEST_F(ProductionLineTest, TestSetup) {
+TEST_F(TestProductionLine, SetupTest) {
 	// == operator is transitive
 	ASSERT_EQ(t_prod_line_0.stage_count(), stages.size()) << "invalid stage count";
 	ASSERT_EQ(t_prod_line_1.stage_count(), stages.size()) << "invalid stage count";
@@ -73,7 +73,7 @@ TEST_F(ProductionLineTest, TestSetup) {
 
 
 
-TEST_F(ProductionLineTest, TestFormat) {
+TEST_F(TestProductionLine, FormatTest) {
 	const std::string prod_line_0_str = 
 		"ProductionLine{#machines=4, stages=["
 			"Stage{name='Stage 1', machines=[Machine{name='M1', v=4}]}, "

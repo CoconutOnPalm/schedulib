@@ -5,7 +5,7 @@
 #include <schedulib/schedule/schedule-graph.hpp>
 
 
-class ScheduleGraphTest : public testing::Test
+class TestScheduleGraph : public testing::Test
 {
 protected:
 
@@ -29,7 +29,7 @@ protected:
 	sl::_internal::ScheduleGraph graph_empty;
 
 
-	ScheduleGraphTest()
+	TestScheduleGraph()
 		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
 		, stages_1({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 1.f), sl::Machine("M1", 2.f)}) })
 		, stages_2({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f), sl::Machine("M1", 2.f)}) })
@@ -65,13 +65,13 @@ protected:
 
 
 
-TEST_F(ScheduleGraphTest, TestSetup)
+TEST_F(TestScheduleGraph, SetupTest)
 {
 	
 }
 
 
-TEST_F(ScheduleGraphTest, FunctionalityTest)
+TEST_F(TestScheduleGraph, FuncTest)
 {
 	EXPECT_FLOAT_EQ(graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time()).value_or(0), 9);
 	EXPECT_FLOAT_EQ(graph_1.makespan_at(0, 0).value_or(0), 9.f);
@@ -89,7 +89,7 @@ TEST_F(ScheduleGraphTest, FunctionalityTest)
 }
 
 
-TEST_F(ScheduleGraphTest, IOTest)
+TEST_F(TestScheduleGraph, IOTest)
 {
 	EXPECT_FLOAT_EQ(graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time()).value_or(0), 9);
 	const std::string expected_1_toml = 

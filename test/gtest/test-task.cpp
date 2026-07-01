@@ -21,7 +21,7 @@ protected:
 };
 
 
-TEST_F(TestTask, TestSetup)
+TEST_F(TestTask, SetupTest)
 {
 	ASSERT_EQ(t_task_0.stage_index(), 0);
 	ASSERT_EQ(t_task_0.setup_time(), 10);
@@ -35,7 +35,7 @@ TEST_F(TestTask, TestSetup)
 }
 
 
-TEST_F(TestTask, TestFormat)
+TEST_F(TestTask, FormatTest)
 {
 	EXPECT_EQ(std::format("{}", t_task_0), "Task{stage=0, s=10, p=20, f=0}");
 	EXPECT_EQ(std::format("{}", t_task_fam), "Task{stage=1, s=10, p=10, f=1234567890}");

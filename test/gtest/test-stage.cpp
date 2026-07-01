@@ -3,7 +3,7 @@
 #include <schedulib/production-line/stage.hpp>
 
 
-class StageTest : public testing::Test
+class TestStage : public testing::Test
 {
 protected:
 
@@ -19,7 +19,7 @@ protected:
 
 	constexpr static size_t big_stage = 100'000;
 
-	StageTest()
+	TestStage()
 		: machines({sl::Machine("M0"), sl::Machine("M1", 2.f), sl::Machine("M2", 4.f)})
 		, t_stage_0("S0", std::move(std::vector<sl::Machine>(machines)))
 		, t_stage_0_a(t_stage_0)
@@ -44,7 +44,7 @@ protected:
 };
 
 
-TEST_F(StageTest, TestSetup) {
+TEST_F(TestStage, SetupTest) {
 	// == operator is transitive
 	ASSERT_EQ(t_stage_0.machine_count(), machines.size()) << "invalid stage count";
 	ASSERT_EQ(t_stage_1.machine_count(), machines.size()) << "invalid stage count";
@@ -66,7 +66,7 @@ TEST_F(StageTest, TestSetup) {
 }
 
 
-TEST_F(StageTest, TestThroughputCalculation)
+TEST_F(TestStage, TestThroughputCalculation)
 {
 	EXPECT_FLOAT_EQ(t_stage_0.machine_speed(), (1.f + 2.f + 4.f));
 	EXPECT_FLOAT_EQ(t_stage_0.avg_machine_speed(), (1.f + 2.f + 4.f) / 3.f);
@@ -80,7 +80,7 @@ TEST_F(StageTest, TestThroughputCalculation)
 
 
 
-TEST_F(StageTest, TestFormat) {
+TEST_F(TestStage, FormatTest) {
 	const std::string stage_0_str = "Stage{name='S0', machines=[Machine{name='M0', v=1}, Machine{name='M1', v=2}, Machine{name='M2', v=4}]}";
 	const std::string stage_big_str = std::format("Stage{{name='big', machines=[Machine{{name='M0', v=1}}, Machine{{name='M1', v=1}}, Machine{{name='M2', v=1}}, "
 		"and {} more ...]}}"

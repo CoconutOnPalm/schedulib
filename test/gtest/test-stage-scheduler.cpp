@@ -5,7 +5,7 @@
 #include <schedulib/schedule/stage-scheduler.hpp>
 
 
-class StageSchedulerTest : public testing::Test
+class TestStageScheduler : public testing::Test
 {
 protected:
 
@@ -29,7 +29,7 @@ protected:
 	sl::_internal::StageScheduler stage_scheduler_empty;
 
 
-	StageSchedulerTest()
+	TestStageScheduler()
 		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
 		, stages_1({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 1.f), sl::Machine("M1", 2.f)}) })
 		, stages_2({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f), sl::Machine("M1", 2.f)}) })
@@ -69,7 +69,7 @@ protected:
 };
 
 
-TEST_F(StageSchedulerTest, TestSetup)
+TEST_F(TestStageScheduler, SetupTest)
 {
 	EXPECT_EQ(stage_scheduler_0.current_time(), 0);
 	EXPECT_EQ(stage_scheduler_0.last_scheduled(), sl::_internal::null_index);
@@ -83,7 +83,7 @@ TEST_F(StageSchedulerTest, TestSetup)
 }
 
 
-TEST_F(StageSchedulerTest, FunctionalityTest)
+TEST_F(TestStageScheduler, FuncTest)
 {
 	// subject to change as setup model changes
 	// be aware of setup gaps

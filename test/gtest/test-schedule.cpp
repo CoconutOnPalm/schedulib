@@ -4,7 +4,7 @@
 #include <schedulib/schedulib.hpp>
 
 
-class ScheduleTest : public testing::Test
+class TestSchedule : public testing::Test
 {
 protected:
 
@@ -21,7 +21,7 @@ protected:
 	sl::Schedule schedule_empty;
 
 
-	ScheduleTest()
+	TestSchedule()
 		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M1", 2.f), sl::Machine("M0", 1.f)}) })
 		, stages_empty({ sl::Stage("Stage empty", std::vector<sl::Machine>{}) })
 		, prod_line_0(std::make_unique<sl::ProductionLine>(std::move(stages_0)))
@@ -38,14 +38,14 @@ protected:
 };
 
 
-TEST_F(ScheduleTest, TestSetup)
+TEST_F(TestSchedule, SetupTest)
 {
 	EXPECT_NO_FATAL_FAILURE(sl::Schedule(nullptr, {}, {1, 0, 3}));
 	EXPECT_NO_FATAL_FAILURE(sl::Schedule(prod_line_0, {}, {1, 0, 3}));
 	EXPECT_NO_FATAL_FAILURE(sl::Schedule(prod_line_0, jobs_0, {1, 0, 3, 7}));
 }
 
-TEST_F(ScheduleTest, FunctionalityTest)
+TEST_F(TestSchedule, FuncTest)
 {
 	EXPECT_FLOAT_EQ(schedule_0.makespan(), 105);
 	EXPECT_FLOAT_EQ(schedule_0.tardiness(), 255);
@@ -54,7 +54,7 @@ TEST_F(ScheduleTest, FunctionalityTest)
 	EXPECT_FLOAT_EQ(schedule_empty.tardiness(), 0);
 }
 
-TEST_F(ScheduleTest, IOTest)
+TEST_F(TestSchedule, IOTest)
 {
 	std::stringstream schedule_empty_ss;
 	ASSERT_NO_FATAL_FAILURE(schedule_empty.dump_to_stream(schedule_empty_ss, sl::FileType::YAML));

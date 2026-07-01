@@ -5,7 +5,7 @@
 #include <schedulib/schedule/machine-internal-schedule.hpp>
 
 
-class MachineInternalScheduleTest : public testing::Test
+class TestMachineInternalSchedule : public testing::Test
 {
 protected:
 
@@ -19,7 +19,7 @@ protected:
 	sl::_internal::MachineInternalSchedule machine_schedule_empty;
 
 
-	MachineInternalScheduleTest()
+	TestMachineInternalSchedule()
 		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
 		, prod_line_0(std::move(stages_0))
 		, jobs_0(std::vector<sl::Job>{
@@ -35,7 +35,7 @@ protected:
 };
 
 
-TEST_F(MachineInternalScheduleTest, TestSetup)
+TEST_F(TestMachineInternalSchedule, SetupTest)
 {
 	EXPECT_EQ(machine_schedule_0.current_time(), 0);
 	EXPECT_EQ(machine_schedule_0.last_scheduled(), sl::_internal::null_index);
@@ -47,7 +47,7 @@ TEST_F(MachineInternalScheduleTest, TestSetup)
 }
 
 
-TEST_F(MachineInternalScheduleTest, FunctionalityTest)
+TEST_F(TestMachineInternalSchedule, FuncTest)
 {
 	// take gaps into account
 	EXPECT_NO_THROW(machine_schedule_0.push_task(0, jobs_0[0].release_date()));

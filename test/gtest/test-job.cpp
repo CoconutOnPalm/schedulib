@@ -3,7 +3,7 @@
 #include <schedulib/schedulib.hpp>
 
 
-class JobTest : public testing::Test
+class TestJob : public testing::Test
 {
 protected:
 
@@ -16,7 +16,7 @@ protected:
 	sl::Job t_j0;
 	sl::Job t_j_empty;
 
-	JobTest()
+	TestJob()
 		: stages({
 			sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 4.f)}),
 			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 1.f), sl::Machine("M1", 1.f)}),
@@ -31,7 +31,7 @@ protected:
 };
 
 
-TEST_F(JobTest, TestSetup)
+TEST_F(TestJob, SetupTest)
 {
 	ASSERT_EQ(t_j0.name(), "J0");
 	ASSERT_FLOAT_EQ(t_j0.release_date(), 1.f);
@@ -51,7 +51,7 @@ TEST_F(JobTest, TestSetup)
 }
 
 
-TEST_F(JobTest, TestFormat)
+TEST_F(TestJob, FormatTest)
 {
 	EXPECT_EQ(std::format("{}", t_j0), "Job{name='J0', r=1, d=30, w=2}");
 	EXPECT_EQ(std::format("{}", t_j_empty), "Job{name='', r=0, d=0, w=1}");
