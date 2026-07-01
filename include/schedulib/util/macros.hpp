@@ -26,9 +26,9 @@ namespace sl::_internal
 		if constexpr (is_debug) {
 			if (!result) {
 				GlobalLogger::fatal(1, 
-					"ASSERTION FAILED: {}\n"
-					"   | {}:{}", 
-					expression, file, line);
+					"\033[2m| {}:{}\033[0m", // faint
+					"ASSERTION FAILED: {}\n",
+					file, line, expression);
 				std::abort();
 			}
 		}
