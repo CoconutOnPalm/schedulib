@@ -44,3 +44,6 @@
 build/
 .vscode/
 dev/
+
+# gtest binary
+test/gtests
