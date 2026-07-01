@@ -53,3 +53,14 @@ TEST_F(ScheduleTest, FunctionalityTest)
 	EXPECT_FLOAT_EQ(schedule_empty.makespan(), 0);
 	EXPECT_FLOAT_EQ(schedule_empty.tardiness(), 0);
 }
+
+TEST_F(ScheduleTest, IOTest)
+{
+	std::stringstream schedule_empty_ss;
+	ASSERT_NO_FATAL_FAILURE(schedule_empty.dump_to_stream(schedule_empty_ss, sl::FileType::YAML));
+	ASSERT_EQ(schedule_empty_ss.str(), "");
+	ASSERT_NO_FATAL_FAILURE(schedule_empty.dump_to_stream(schedule_empty_ss, sl::FileType::TOML));
+	ASSERT_EQ(schedule_empty_ss.str(), "");
+	ASSERT_NO_FATAL_FAILURE(schedule_empty.dump_to_stream(schedule_empty_ss, sl::FileType::JSON));
+	ASSERT_EQ(schedule_empty_ss.str(), "");
+}

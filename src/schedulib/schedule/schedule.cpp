@@ -77,7 +77,13 @@ namespace sl
 			{FileType::JSON, json_formatter},
 		};
 
-		toml::table table = m_schedule_graph.dump(m_prod_line).value_or(toml::table{});
+		auto dump_table = m_schedule_graph.dump(m_prod_line);
+		if (!dump_table.has_value()) {
+			SL_ERROR("Could not write schedule graph. Reason: {}", dump_table.error());
+			return;
+		}
+
+		toml::table table = dump_table.value();
 
 		auto it = formatter_map.find(file_type);
 		if (it == formatter_map.end()) {
