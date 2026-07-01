@@ -7,6 +7,7 @@ namespace sl
 	enum class ErrorCode
 	{
 		NULL_INDEX,
+		NULL_VARIABLE,
 		DOMAIN_ERROR,
 		TARGET_EMPTY,
 	};
@@ -21,6 +22,7 @@ struct std::formatter<sl::ErrorCode, char_T> : std::formatter<std::string>
 			switch (err_code)
 			{
 				case sl::ErrorCode::NULL_INDEX: return "NULL-INDEX";
+				case sl::ErrorCode::NULL_VARIABLE: return "NULL-VAR";
 				case sl::ErrorCode::DOMAIN_ERROR: return "DOMAIN-ERROR";
 				case sl::ErrorCode::TARGET_EMPTY: return "TARGET-EMPTY-ERROR";
 				default: return "UNDEFINED";

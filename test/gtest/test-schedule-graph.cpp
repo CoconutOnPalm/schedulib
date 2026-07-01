@@ -23,10 +23,10 @@ protected:
 	const std::vector<sl::Job> jobs_2;
 	const std::vector<sl::Job> jobs_empty;
 
-	sl::ScheduleGraph graph_0;
-	sl::ScheduleGraph graph_1;
-	sl::ScheduleGraph graph_2;
-	sl::ScheduleGraph graph_empty;
+	sl::_internal::ScheduleGraph graph_0;
+	sl::_internal::ScheduleGraph graph_1;
+	sl::_internal::ScheduleGraph graph_2;
+	sl::_internal::ScheduleGraph graph_empty;
 
 
 	ScheduleGraphTest()
@@ -54,9 +54,6 @@ protected:
 			sl::Job(prod_line_2, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
 			sl::Job(prod_line_2, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
 		})
-		// , jobs_empty(std::vector<sl::Job>{
-		// 	sl::Job(prod_line_0, "JEmpty", 1, 1, {sl::Task{1, 1, 1, 1}})
-		// })
 		, graph_0(stages_0.size(), jobs_0)
 		, graph_1(stages_1.size(), jobs_1)
 		, graph_2(stages_2.size(), jobs_2)
@@ -226,4 +223,83 @@ R"""({
 	EXPECT_EQ(graph_1_toml.str(), expected_1_toml);
 	EXPECT_EQ(graph_1_yaml.str(), expected_1_yaml);
 	EXPECT_EQ(graph_1_json.str(), expected_1_json);
+
+	const std::string expected_empty_toml = 
+R"""(schedule = []
+
+[environment]
+job-count = 0
+jobs = []
+stage-count = 1
+
+    [[environment.stages]]
+    index = 0
+    name = 'Stage 0'
+
+        [[environment.stages.machines]]
+        index = 0
+        name = 'M0'
+        v = 1.0
+
+        [[environment.stages.machines]]
+        index = 1
+        name = 'M1'
+        v = 2.0)""";
+
+	const std::string expected_empty_yaml = 
+R"""(environment: 
+  job-count: 0
+  jobs: []
+  stage-count: 1
+  stages: 
+    - index: 0
+      machines: 
+        - index: 0
+          name: M0
+          v: 1.0
+        - index: 1
+          name: M1
+          v: 2.0
+      name: 'Stage 0'
+schedule: [])""";
+
+	const std::string expected_empty_json = 
+R"""({
+    "environment" : {
+        "job-count" : 0,
+        "jobs" : [],
+        "stage-count" : 1,
+        "stages" : [
+            {
+                "index" : 0,
+                "machines" : [
+                    {
+                        "index" : 0,
+                        "name" : "M0",
+                        "v" : 1.0
+                    },
+                    {
+                        "index" : 1,
+                        "name" : "M1",
+                        "v" : 2.0
+                    }
+                ],
+                "name" : "Stage 0"
+            }
+        ]
+    },
+    "schedule" : []
+})""";
+
+	std::stringstream graph_empty_toml;
+	std::stringstream graph_empty_yaml;
+	std::stringstream graph_empty_json;
+	ASSERT_FALSE(graph_empty.dump(nullptr).has_value());
+	toml::table graph_empty_table = graph_empty.dump(std::make_shared<sl::ProductionLine>(prod_line_1)).value_or(toml::table{});
+	graph_empty_toml << toml::toml_formatter{graph_empty_table};
+	graph_empty_yaml << toml::yaml_formatter{graph_empty_table};
+	graph_empty_json << toml::json_formatter{graph_empty_table};
+	EXPECT_EQ(graph_empty_toml.str(), expected_empty_toml);
+	EXPECT_EQ(graph_empty_yaml.str(), expected_empty_yaml);
+	EXPECT_EQ(graph_empty_json.str(), expected_empty_json);
 }

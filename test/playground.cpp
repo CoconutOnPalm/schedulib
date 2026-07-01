@@ -76,4 +76,8 @@ int main()
 	// std::cout << toml::toml_formatter{table} << std::endl;
 	// std::cout << toml::yaml_formatter{table} << std::endl;
 	// std::cout << toml::json_formatter{table} << std::endl;
+
+	sl::Schedule s(nullptr, {}, {});
+	s.dump_to_stream(std::cout, sl::FileType::JSON);
+
 }
