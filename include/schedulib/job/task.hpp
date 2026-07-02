@@ -1,6 +1,8 @@
 #pragma once
 
-#include "../global.hpp"
+#include <memory>
+
+#include "setup-policy.hpp"
 
 
 namespace sl
@@ -14,13 +16,25 @@ namespace sl
 		time_t m_setup_time {};			// const
 		time_t m_processing_time {};	// const
 		uint64_t m_family_uuid {0};		// const
+
+		std::unique_ptr<setup_policy::SetupPolicyBase> m_setup_policy;
 		
 	public:
 
 		Task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const uint64_t family_uuid = 0)
-			: m_stage_index(stage_index), m_setup_time(setup_time), m_processing_time(processing_time), m_family_uuid{family_uuid}
+			: m_stage_index(stage_index)
+			, m_setup_time(setup_time)
+			, m_processing_time(processing_time)
+			, m_family_uuid{family_uuid}
+			, m_setup_policy(std::make_unique<setup_policy::Default>())
 		{}
-		Task(const Task&) = default;
+		Task(const Task& other)
+			: m_stage_index(other.m_stage_index)
+			, m_setup_time(other.m_setup_time)
+			, m_processing_time(other.m_processing_time)
+			, m_family_uuid(other.m_family_uuid)
+			, m_setup_policy(other.m_setup_policy->clone())
+		{}
 		Task(Task&&) = default;
 		~Task() = default;
 
@@ -37,6 +51,13 @@ namespace sl
 		inline time_t setup_time() const { return m_setup_time; }
 		inline time_t processing_time() const { return m_processing_time; }
 		inline uint64_t family_uuid() const { return m_family_uuid; }
+
+		template <typename SetupPolicy_T> requires setup_policy::IsSetupPolicy<SetupPolicy_T>
+		Task& setup_policy()
+		{
+			m_setup_policy = std::make_unique<SetupPolicy_T>();
+			return *this; // make into builder
+		}
 
 		friend bool operator==(const Task& left, const Task& right) 
 		{ 

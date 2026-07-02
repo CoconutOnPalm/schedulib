@@ -79,5 +79,6 @@ int main()
 
 	sl::Schedule s(nullptr, {}, {});
 	s.dump_to_stream(std::cout, sl::FileType::JSON);
+	SL_INFO("hash={}", std::hash<std::string_view>{}(""));
 
 }

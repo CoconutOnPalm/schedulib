@@ -61,6 +61,8 @@ namespace sl
 
 	time_t Job::setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index)
 	{
+		SL_RECOVERABLE_ASSERT(stage_index < prev_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, prev_job.available_stages());
+		SL_RECOVERABLE_ASSERT(stage_index < this_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, this_job.available_stages());
 		// M.L.Pinedo model
 		// return std::abs(this_job[stage_index].setup_time() - prev_job[stage_index].setup_time());
 
@@ -81,6 +83,8 @@ namespace sl
 
 	time_t Job::setup_time(const Job& this_job, const index_t stage_index)
 	{
+		SL_RECOVERABLE_ASSERT(stage_index < this_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, this_job.available_stages());
+
 		// M.L.Pinedo model
 		// return 0;
 
