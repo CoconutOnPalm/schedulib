@@ -23,7 +23,7 @@ namespace sl
 
 		FlexibleFlowShop(const ProductionLine& production_line);
 		FlexibleFlowShop(ProductionLine&& production_line);
-		FlexibleFlowShop(const std::shared_ptr<ProductionLine> production_line);
+		FlexibleFlowShop(const std::shared_ptr<const ProductionLine> production_line);
 		~FlexibleFlowShop() = default;
 
 		const ProductionLine& production_line() const;

@@ -14,7 +14,7 @@ namespace sl
 		: m_prod_line(std::make_shared<ProductionLine>(std::move(production_line)))
 	{}
 
-    FlexibleFlowShop::FlexibleFlowShop(const std::shared_ptr<ProductionLine> production_line)
+    FlexibleFlowShop::FlexibleFlowShop(const std::shared_ptr<const ProductionLine> production_line)
 		: m_prod_line(production_line)
     {}
 
