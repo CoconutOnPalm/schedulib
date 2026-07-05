@@ -45,7 +45,7 @@ namespace sl
 		const uint64_t family_uuid = 
 			!family.empty()
 			? std::hash<std::string_view>{}(family)
-			: 0;
+			: _internal::null_index; // null index explicitly on empty
 
 		m_tasks[stage_index] = Task(stage_index, processing_time, setup_time, family_uuid);
 		return true;
@@ -63,34 +63,34 @@ namespace sl
 	{
 		SL_RECOVERABLE_ASSERT(stage_index < prev_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, prev_job.available_stages());
 		SL_RECOVERABLE_ASSERT(stage_index < this_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, this_job.available_stages());
-		// M.L.Pinedo model
-		// return std::abs(this_job[stage_index].setup_time() - prev_job[stage_index].setup_time());
+
+		const Task& prev_task = prev_job[stage_index];
+		const Task& this_task = this_job[stage_index];
+
+		const time_t prev_s = prev_task.setup_time();
+		const time_t this_s = this_task.setup_time();
+
+		const auto* this_policy = this_task.setup_policy();
 
 		// check if prev and this jobs are the same jobs or their tasks are from the same family
-		if (prev_job[stage_index].family_uuid() == 0  || prev_job[stage_index].family_uuid() == 0) {
-			if (prev_job.name() == this_job.name()) {
-				return static_cast<time_t>(0);
+		if (prev_task.family_uuid() == _internal::null_index && this_task.family_uuid() == _internal::null_index) {
+			if (prev_job.name() == this_job.name()) /* same name = same job = same family */ {
+				return this_policy->on_same_family(prev_s, this_s);
 			} else {
-				return this_job[stage_index].setup_time();
+				return this_policy->on_default(prev_s, this_s);
 			}
 		}
-		if (prev_job[stage_index].family_uuid() == this_job[stage_index].family_uuid()) {
-			return static_cast<time_t>(0);
+		if (prev_task.family_uuid() == this_task.family_uuid()) {
+			return this_policy->on_same_family(prev_s, this_s);
+		} else {
+			return this_policy->on_default(prev_s, this_s);
 		}
-		// my model
-		return this_job[stage_index].setup_time();
 	}
 
 	time_t Job::setup_time(const Job& this_job, const index_t stage_index)
 	{
 		SL_RECOVERABLE_ASSERT(stage_index < this_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, this_job.available_stages());
-
-		// M.L.Pinedo model
-		// return 0;
-
-		// my model
-		// return this_job[stage_index].setup_time();
-		return {0.0};
+		return this_job[stage_index].setup_policy()->on_first(this_job[stage_index].setup_time());
 	}
 
 

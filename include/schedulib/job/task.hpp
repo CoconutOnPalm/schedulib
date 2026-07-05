@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "setup-policy.hpp"
+#include "../util/macros.hpp"
 
 
 namespace sl
@@ -53,10 +54,16 @@ namespace sl
 		inline uint64_t family_uuid() const { return m_family_uuid; }
 
 		template <typename SetupPolicy_T> requires setup_policy::IsSetupPolicy<SetupPolicy_T>
-		Task& setup_policy()
+		Task& set_setup_policy()
 		{
 			m_setup_policy = std::make_unique<SetupPolicy_T>();
 			return *this; // make into builder
+		}
+
+		setup_policy::SetupPolicyBase* setup_policy() const
+		{
+			SL_ASSERT(m_setup_policy != nullptr);
+			return m_setup_policy.get();
 		}
 
 		friend bool operator==(const Task& left, const Task& right) 

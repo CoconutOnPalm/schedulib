@@ -38,6 +38,13 @@ namespace sl::setup_policy
 		virtual SetupPolicyBase* clone_impl() const = 0;
 	};
 
+	/**
+	 * @brief Use this macro to automatically generate all _impl methods for your setup policy class
+	 * @example For policy MyPolicy: `SL_SETUP_POLICY_GEN(MyPolicy)
+	 */
+	#define SL_SETUP_POLICY_GEN(type) \
+		type* clone_impl() const override { return new type(*this); }
+
 
 	template <typename Policy_T>
 	concept IsSetupPolicy = requires (Policy_T policy) {
@@ -58,7 +65,7 @@ namespace sl::setup_policy
 		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.f); }
 	
 	protected:
-		Default* clone_impl() const override { return new Default(*this); }
+		SL_SETUP_POLICY_GEN(Default)
 	};
 
 	/**
@@ -71,7 +78,7 @@ namespace sl::setup_policy
 		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.f); }
 	
 	protected:
-		Pinedo* clone_impl() const override { return new Pinedo(*this); }
+		SL_SETUP_POLICY_GEN(Pinedo)
 	};
 
 
