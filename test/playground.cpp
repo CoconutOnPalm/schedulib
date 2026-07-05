@@ -31,31 +31,29 @@ int main()
 		{ 2, 3, 3, 3 },
 	};
 
-	sl::FlexibleFlowShop ffshop(sl::ProductionLine(std::vector<sl::Stage>{
+	sl::ProductionLine prod_line = sl::ProductionLine(std::vector<sl::Stage>{
 		sl::Stage("Stage 1", std::vector<sl::Machine>{
 			sl::Machine("M1", 4.f)
-		}
-		),
-			sl::Stage("Stage 2", std::vector<sl::Machine>{
+		}),
+		sl::Stage("Stage 2", std::vector<sl::Machine>{
 			sl::Machine("M2", 1.f),
 				sl::Machine("M3", 1.f)
-		}
-			),
-			sl::Stage("Stage 3", std::vector<sl::Machine>{
+		}),
+		sl::Stage("Stage 3", std::vector<sl::Machine>{
 			sl::Machine("M4", 4.f)
-		}
-			),
-	}));
+		}),
+	});
 
+	sl::JobBuffer job_buffer(prod_line);
 	for (size_t i = 0; i < test_input.size(); i++)
 	{
-		sl::Job job(ffshop.production_line(), std::format("Job {}", i), test_input[i].r, test_input[i].d, test_input[i].w);
-		for (size_t stage = 0; stage < ffshop.stage_count(); stage++) {
+		sl::Job& job = job_buffer.push(std::format("Job {}", i), test_input[i].r, test_input[i].d, test_input[i].w);
+		for (size_t stage = 0; stage < prod_line.stage_count(); stage++) {
 			job.add_task(stage, test_input[i].p, setup_times[i][stage]);
 		}
-
-		ffshop.add_job(std::move(job));
 	}
+
+	sl::FlexibleFlowShop ffshop(std::move(prod_line), std::move(job_buffer));
 
 	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f, 0.7f);
 	std::println("Cmax={}", schedule.makespan());

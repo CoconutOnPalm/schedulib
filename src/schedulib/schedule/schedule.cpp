@@ -144,7 +144,7 @@ namespace sl
 					return;
 				}
 				const auto [m, pred] = schedule_result.value();
-				const float normalized_p = job.task(s).processing_time() / m_prod_line->at(s).machine(m).speed();
+				const float normalized_p = job.task_at(s).processing_time() / m_prod_line->at(s).machine(m).speed();
 				const time_t finish = m_schedule_graph.add_task(s, job_index, pred, m, normalized_p).value_or(0);
 				stage_release_dates[job_index] = finish;
 			}

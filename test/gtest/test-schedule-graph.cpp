@@ -38,21 +38,21 @@ protected:
 		, prod_line_1(std::move(stages_1))
 		, prod_line_2(std::move(stages_2))
 		, jobs_0(std::vector<sl::Job>{
-			sl::Job(prod_line_0, "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_0, "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_0, "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_0, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_0, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_0.stage_count(), "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_0.stage_count(), "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_0.stage_count(), "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_1(std::vector<sl::Job>{
-			sl::Job(prod_line_1, "J0", 5, 6, {sl::Task{0, 4, 1, 0}}, 2), // machine speed not affecting p
+			sl::Job(prod_line_1.stage_count(), "J0", 5, 6, {sl::Task{0, 4, 1, 0}}, 2), // machine speed not affecting p
 		})
 		, jobs_2(std::vector<sl::Job>{
-			sl::Job(prod_line_2, "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_2, "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_2, "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_2, "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_2, "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_2.stage_count(), "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_2.stage_count(), "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_2.stage_count(), "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_2.stage_count(), "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_2.stage_count(), "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
 		})
 		, graph_0(stages_0.size(), jobs_0)
 		, graph_1(stages_1.size(), jobs_1)

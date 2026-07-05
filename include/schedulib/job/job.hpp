@@ -25,9 +25,9 @@ namespace sl
 
 	public:
 
-		Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, const float weight = 1.f);
-		Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight = 1.f);
-		Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task>& tasks, const float weight = 1.f);
+		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const float weight = 1.f);
+		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight = 1.f);
+		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const float weight = 1.f);
 
 		bool add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family = "");
 
@@ -36,8 +36,8 @@ namespace sl
 		inline time_t due_date() const { return m_due_date; }
 		inline float weight() const { return m_weight; }
 
-		const Task& task(const index_t stage_index) const;
-		const Task& operator[](const index_t stage_index) const { return task(stage_index); }
+		const Task& task_at(const index_t stage_index) const;
+		const Task& operator[](const index_t stage_index) const { return task_at(stage_index); }
 
 		const std::vector<Task>& tasks() const { return m_tasks; }
 		inline size_t available_stages() const { return m_stage_count; }

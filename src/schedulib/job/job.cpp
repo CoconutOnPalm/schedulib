@@ -6,31 +6,31 @@
 namespace sl
 {
 	
-	Job::Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, const float weight)
+	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const float weight)
 		: m_name(name)
 		, m_release_date(release_date)
 		, m_due_date(due_date)
 		, m_weight(weight)
-		, m_stage_count(production_line.stage_count())
+		, m_stage_count(stage_count)
 	{
 		preload_tasks();
 	}
 
-	Job::Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight)
+	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight)
 		: m_name(name)
 		, m_release_date(release_date)
 		, m_due_date(due_date)
 		, m_weight(weight)
-		, m_stage_count(production_line.stage_count())
+		, m_stage_count(stage_count)
 		, m_tasks(std::move(tasks))
 	{}
 
-	Job::Job(const ProductionLine& production_line, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task>& tasks, const float weight)
+	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const float weight)
 		: m_name(name)
 		, m_release_date(release_date)
 		, m_due_date(due_date)
 		, m_weight(weight)
-		, m_stage_count(production_line.stage_count())
+		, m_stage_count(stage_count)
 		, m_tasks(tasks.begin(), tasks.end())
 	{}
 	
@@ -52,7 +52,7 @@ namespace sl
 	}
 	
 
-    const Task& Job::task(const index_t stage_index) const
+    const Task& Job::task_at(const index_t stage_index) const
     {
 		SL_ASSERT(stage_index < m_stage_count);
 		return m_tasks.at(stage_index);

@@ -23,7 +23,7 @@ namespace sl::_internal
 			return machines[left].speed() < machines[right].speed();
 			});
 		std::ranges::stable_sort(m_job_order, [&jobs, stage_index](const index_t left, const index_t right) -> bool {
-			return jobs[left].task(stage_index).processing_time() < jobs[right].task(stage_index).processing_time();
+			return jobs[left].task_at(stage_index).processing_time() < jobs[right].task_at(stage_index).processing_time();
 			});
 
 		float total_machine_speed = 0;
@@ -32,7 +32,7 @@ namespace sl::_internal
 		}
 		float total_processing_time = 0;
 		for (const Job& j : jobs) {
-			total_processing_time += j.task(stage_index).processing_time();
+			total_processing_time += j.task_at(stage_index).processing_time();
 		}
 
 		float mlowb = 0; // machine lower bound
@@ -46,7 +46,7 @@ namespace sl::_internal
 		float jlowb = 0; // job lower bound
 		for (const index_t m : m_job_order) {
 			const float a = jlowb;
-			const float b = jlowb + jobs[m].task(stage_index).processing_time() / total_processing_time;
+			const float b = jlowb + jobs[m].task_at(stage_index).processing_time() / total_processing_time;
 			m_job_proc_times[m] = { a, b };
 			jlowb = b;
 		}
