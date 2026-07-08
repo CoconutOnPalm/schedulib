@@ -7,21 +7,23 @@ namespace sl
 {
 
 	FlexibleFlowShop::FlexibleFlowShop(const ProductionLine& production_line, JobBuffer&& job_buffer)
-		: m_prod_line(std::make_shared<ProductionLine>(production_line)), m_jobs(std::forward<std::vector<Job>>(job_buffer.move_jobs()))
+		: m_prod_line(std::make_shared<ProductionLine>(production_line))
+		, m_jobs(std::make_shared<std::vector<Job>>(std::forward<std::vector<Job>>(job_buffer.move_jobs())))
 	{}
 
 	FlexibleFlowShop::FlexibleFlowShop(ProductionLine&& production_line, JobBuffer&& job_buffer)
-		: m_prod_line(std::make_shared<ProductionLine>(std::move(production_line))), m_jobs(std::forward<std::vector<Job>>(job_buffer.move_jobs()))
+		: m_prod_line(std::make_shared<ProductionLine>(std::move(production_line)))
+		, m_jobs(std::make_shared<std::vector<Job>>(std::forward<std::vector<Job>>(job_buffer.move_jobs())))
 	{}
 
     FlexibleFlowShop::FlexibleFlowShop(const std::shared_ptr<const ProductionLine> production_line, JobBuffer&& job_buffer)
-		: m_prod_line(production_line), m_jobs(std::forward<std::vector<Job>>(job_buffer.move_jobs()))
+		: m_prod_line(production_line)
+		, m_jobs(std::make_shared<std::vector<Job>>(std::forward<std::vector<Job>>(job_buffer.move_jobs())))
     {}
 
 
     const ProductionLine& FlexibleFlowShop::production_line() const
     {
-		SL_ASSERT(m_prod_line != nullptr);
 		return *m_prod_line;
 	}
 

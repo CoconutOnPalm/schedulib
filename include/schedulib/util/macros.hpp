@@ -25,10 +25,8 @@ namespace sl::_internal
 	{
 		if constexpr (is_debug) {
 			if (!result) {
-				GlobalLogger::fatal(1, 
-					"\033[2m| {}:{}\033[0m", // faint
-					"ASSERTION FAILED: {}\n",
-					file, line, expression);
+				std::println(std::cerr, "\033[2m| {}:{}\033[0m", file, line);
+				GlobalLogger::fatal(1, "ASSERTION FAILED: {}", expression);
 				std::abort();
 			}
 		}
@@ -36,7 +34,7 @@ namespace sl::_internal
 }
 
 
-#define SL_ASSERT(expression) ::sl::_internal::_assert(expression, #expression, __FILE__, __LINE__)
+#define SL_ASSERT(expression) ::sl::_internal::_assert(static_cast<bool>(expression), #expression, __FILE__, __LINE__)
 
 #define SL_SOFT_ASSERT(expression, error_code, msg, ...) if (!(expression)) { SL_INTERNAL_ERROR(msg, ## __VA_ARGS__); return std::unexpected(::sl::Error(error_code, std::format(msg, ## __VA_ARGS__))); }
 

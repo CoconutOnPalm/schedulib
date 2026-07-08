@@ -75,8 +75,5 @@ int main()
 	// std::cout << toml::yaml_formatter{table} << std::endl;
 	// std::cout << toml::json_formatter{table} << std::endl;
 
-	sl::Schedule s(nullptr, {}, {});
-	s.dump_to_stream(std::cout, sl::FileType::JSON);
-	SL_INFO("hash={}", std::hash<std::string_view>{}(""));
-
+	sl::nnull_shared_ptr<int> ptr = std::make_shared<int>(53);
 }

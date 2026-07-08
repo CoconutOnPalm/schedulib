@@ -45,6 +45,7 @@ namespace sl
 			m_setup_time = other.m_setup_time; 
 			m_processing_time = other.m_processing_time; 
 			m_family_uuid = other.m_family_uuid;
+			m_setup_policy = other.m_setup_policy->clone();
 			return *this; 
 		}
 	
@@ -62,7 +63,7 @@ namespace sl
 
 		setup_policy::SetupPolicyBase* setup_policy() const
 		{
-			SL_ASSERT(m_setup_policy != nullptr);
+			SL_ASSERT(m_setup_policy);
 			return m_setup_policy.get();
 		}
 

@@ -13,18 +13,22 @@
 namespace sl
 {
 	
-	Schedule::Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::span<const Job> jobs, const std::vector<index_t> job_order)
+	Schedule::Schedule(const nnull_shared_ptr<const ProductionLine>& prod_line, const nnull_shared_ptr<const std::vector<Job>> jobs, const std::span<const index_t> job_order)
 		: m_prod_line(prod_line)
-		, m_jobs(jobs.begin(), jobs.end()) // copy
-		, m_schedule(job_order)
-		, m_schedule_graph(prod_line ? prod_line->stage_count() : 0, m_jobs)
+		, m_jobs(jobs)
+		, m_schedule(job_order.begin(), job_order.end())
+		, m_schedule_graph(prod_line ? prod_line->stage_count() : 0, *jobs)
 	{
 		if (!prod_line) {
-			SL_ERROR("Schedule: production line is null");
+			SL_INTERNAL_ERROR("production line is null");
 			return;
 		}
-		if (m_jobs.size() != m_schedule.size()) {
-			SL_ERROR("Schedule: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs.size(), m_schedule.size());
+		if (!m_jobs) {
+			SL_INTERNAL_ERROR("jobs vector is null");
+			return;
+		}
+		if (m_jobs->size() != m_schedule.size()) {
+			SL_INTERNAL_ERROR("Schedule: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs->size(), m_schedule.size());
 			return;
 		}
 
@@ -128,16 +132,18 @@ namespace sl
 
 	void Schedule::construct_graph()
 	{
+		const std::vector<Job>& jobs = *m_jobs;
+
 		using namespace _internal;
 		std::vector<time_t> stage_release_dates(m_schedule.size(), 0);
 		for (const size_t job_index: m_schedule) {
-			stage_release_dates[job_index] = m_jobs[job_index].release_date();
+			stage_release_dates[job_index] = jobs[job_index].release_date();
 		}
 				
 		for (size_t s /*stage*/ = 0; s < m_prod_line->stage_count(); s++) {
-			StageScheduler stage_scheduler(m_prod_line->at(s), s, m_jobs);
+			StageScheduler stage_scheduler(m_prod_line->at(s), s, jobs);
 			for (const size_t job_index : m_schedule) {
-				const Job& job = m_jobs[job_index];
+				const Job& job = jobs[job_index];
 				const auto schedule_result = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
 				if (!schedule_result) {
 					SL_INTERNAL_ERROR("Invalid schedule result: {}. Aborting graph makespan graph construction", schedule_result.error());

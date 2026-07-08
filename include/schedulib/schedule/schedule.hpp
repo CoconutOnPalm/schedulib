@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <memory>
 
+#include "../util/not-null.hpp"
 #include "../production-line/production-line.hpp"
 #include "../job/job.hpp"
 #include "schedule-graph.hpp"
@@ -22,10 +23,8 @@ namespace sl
 	{
 	private:
 
-		const std::shared_ptr<const ProductionLine> m_prod_line;
-		
-		// jobs map can change inside the FlexibleFlowShop class, so copy is unavoidable
-		const std::vector<Job> m_jobs;
+		const nnull_shared_ptr<const ProductionLine> m_prod_line;
+		const nnull_shared_ptr<const std::vector<Job>> m_jobs;
 
 		std::vector<index_t> m_schedule; // indicies of m_jobs
 		_internal::ScheduleGraph m_schedule_graph;
@@ -36,7 +35,7 @@ namespace sl
 
 	public:
 
-		Schedule(const std::shared_ptr<const ProductionLine>& prod_line, const std::span<const Job> jobs, const std::vector<index_t> job_order);
+		Schedule(const Schedule&) = default;
 		~Schedule() = default;
 
 		time_t tardiness() const;
@@ -45,11 +44,17 @@ namespace sl
 		void dump_to_file(const std::string_view path) const;
 		void dump_to_stream(std::ostream& ostream, const FileType file_type) const;
 
+	protected:
+
+		Schedule(const nnull_shared_ptr<const ProductionLine>& prod_line, const nnull_shared_ptr<const std::vector<Job>> jobs, const std::span<const index_t> job_order);
+
 	private:
 
 		void update_tardiness();
 		void update_makespan();
 		void construct_graph();
+
+		friend class FlexibleFlowShop;
 
 	};
 	

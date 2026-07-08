@@ -143,7 +143,7 @@ namespace sl::_internal
 	}
 
 
-	auto ScheduleGraph::dump(const std::shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>
+	auto ScheduleGraph::dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>
 	{
 		SL_SOFT_ASSERT(prod_line, ErrorCode::NULL_VARIABLE, "production line is null");
 		toml::array t_stages;

@@ -99,36 +99,37 @@ namespace sl
 		using namespace _internal;
 
 		const ProductionLine& prod_line = *m_prod_line;
+		const std::vector<Job>& jobs = *m_jobs;
 
 		// these represent the indicies of the jobs vector
-		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs.size()));
+		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), jobs.size()));
 
 		// sort jobs by release dates;
-		std::ranges::stable_sort(job_indicies, [this](const size_t left, const size_t right) -> bool {
-			return m_jobs.at(left).release_date() < m_jobs.at(right).release_date();
+		std::ranges::stable_sort(job_indicies, [&jobs](const size_t left, const size_t right) -> bool {
+			return jobs.at(left).release_date() < jobs.at(right).release_date();
 			});
 
 		// STEP I: bottleneck identification
-		const index_t bottleneck_index = determine_bottleneck(m_jobs, prod_line);
+		const index_t bottleneck_index = determine_bottleneck(jobs, prod_line);
 
 		// STEP II: bottleneck release/due calculation
 		std::vector<time_t> bottleneck_release(job_indicies.size(), 0);
 		std::vector<time_t> bottleneck_due(job_indicies.size(), 0);
 
 		for (const index_t j : job_indicies) {
-			bottleneck_release[j] = m_jobs[j].release_date();
-			bottleneck_due[j] = m_jobs[j].due_date();
+			bottleneck_release[j] = jobs[j].release_date();
+			bottleneck_due[j] = jobs[j].due_date();
 		}
 
 		for (const index_t j : job_indicies) {
 			for (size_t i = 0; i < bottleneck_index; i++) {
-				bottleneck_release[j] += (m_jobs[j][i].processing_time() / m_prod_line->at(i).avg_machine_speed()) * safety_factor;
+				bottleneck_release[j] += (jobs[j][i].processing_time() / m_prod_line->at(i).avg_machine_speed()) * safety_factor;
 			}
 		}
 
 		for (const index_t j : job_indicies) {
 			for (size_t i = stage_count() - 1; i > bottleneck_index && i != static_cast<size_t>(-1); i--) {
-				bottleneck_due[j] -= (m_jobs[j][i].processing_time() / m_prod_line->at(i).avg_machine_speed()) * safety_factor;
+				bottleneck_due[j] -= (jobs[j][i].processing_time() / m_prod_line->at(i).avg_machine_speed()) * safety_factor;
 			}
 		}
 
@@ -138,7 +139,7 @@ namespace sl
 		const Stage& bottleneck_stage = m_prod_line->at(bottleneck_index);
 		const float avg_machine_speed = bottleneck_stage.avg_machine_speed();
 
-		StageScheduler stage_scheduler(bottleneck_stage, bottleneck_index, m_jobs);
+		StageScheduler stage_scheduler(bottleneck_stage, bottleneck_index, jobs);
 		std::vector<float> atcs_values(job_indicies.size(), 0.f); // index relative to job
 
 		for (size_t i = 0; i < job_indicies.size(); i++) {
@@ -148,23 +149,23 @@ namespace sl
 			time_t avg_setup_time = 0.f;
 			time_t avg_processing_time = 0.f;
 			for (size_t j = i; j < job_indicies.size(); j++) {
-				const Job& job = m_jobs[job_indicies[j]];
+				const Job& job = jobs[job_indicies[j]];
 				avg_setup_time += job[bottleneck_index].setup_time();
 				avg_processing_time += job[bottleneck_index].processing_time() / avg_machine_speed;
 			}
 
 			// technically we should also account for the # of jobs in the family
 			// but we do not know the order yet, so we overestimate it 
-			avg_setup_time /= static_cast<time_t>(m_jobs.size() - i);
-			avg_processing_time /= static_cast<time_t>(m_jobs.size() - i);
+			avg_setup_time /= static_cast<time_t>(jobs.size() - i);
+			avg_processing_time /= static_cast<time_t>(jobs.size() - i);
 
 			for (size_t j = i; j < job_indicies.size(); j++) {
 				const index_t job_index = job_indicies[j];
-				const Job& job = m_jobs[job_index];
+				const Job& job = jobs[job_index];
 
 				time_t s = 
 					(stage_scheduler.last_scheduled() != null_index)
-					? Job::setup_time(m_jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index)
+					? Job::setup_time(jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index)
 					: Job::setup_time(job, bottleneck_index);
 					// : job[bottleneck_index].setup_time();
 

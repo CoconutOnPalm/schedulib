@@ -9,6 +9,7 @@
 #include <toml++/toml.hpp>
 
 #include "../global.hpp"
+#include "../util/not-null.hpp"
 #include "../util/error.hpp"
 #include "../job/job.hpp"
 
@@ -53,7 +54,7 @@ namespace sl::_internal
 		auto makespan_at(const index_t stage_index, const index_t job_index) const -> std::expected<time_t, Error>;
 		auto tardiness_at(const index_t job_index) const -> std::expected<time_t, Error>;
 
-		auto dump(const std::shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
+		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
 
 	};
 
