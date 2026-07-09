@@ -7,7 +7,6 @@ class TestJob : public testing::Test
 {
 protected:
 
-	// example 16.4.1 from M.L.Pinedo: Scheduling: Theory, Algorithms, and Systems [4th edition] 
 	const std::vector<sl::Stage> stages;
 
 	sl::ProductionLine prod_line_0;
@@ -39,15 +38,19 @@ TEST_F(TestJob, SetupTest)
 	ASSERT_FLOAT_EQ(t_j0.weight(), 2.f);
 
 	EXPECT_EQ(t_j0.available_stages(), prod_line_0.stage_count());
-	EXPECT_TRUE(t_j0.add_task(0, 1.f, 1.f));
-	EXPECT_TRUE(t_j0.add_task(1, 2.f, 2.f));
-	EXPECT_TRUE(t_j0.add_task(2, 3.f, 3.f));
-	EXPECT_FALSE(t_j0.add_task(3, 4.f, 4.f));
-	EXPECT_FALSE(t_j0.add_task(4, 4.f, 4.f));
+}
+
+TEST_F(TestJob, FuncTest)
+{
+	EXPECT_EQ(t_j0.add_task(0, 1.f, 1.f).tasks().size(), 3);
+	EXPECT_EQ(t_j0.add_task(1, 2.f, 2.f).tasks().size(), 3);
+	EXPECT_EQ(t_j0.add_task(2, 3.f, 3.f).tasks().size(), 3);
+	EXPECT_EQ(t_j0.add_task(3, 4.f, 4.f).tasks().size(), 3);
+	EXPECT_EQ(t_j0.add_task(4, 4.f, 4.f).tasks().size(), 3);
 	
 	EXPECT_EQ(t_j_empty.available_stages(), prod_line_empty.stage_count());
 	EXPECT_EQ(t_j_empty.available_stages(), 0);
-	EXPECT_FALSE(t_j_empty.add_task(0, 0.f, 0.f));
+	EXPECT_EQ(t_j_empty.add_task(0, 0.f, 0.f).tasks().size(), 0);
 }
 
 

@@ -35,11 +35,11 @@ namespace sl
 	{}
 	
 
-    bool Job::add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family)
+    Job& Job::add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family)
     {
 		if (stage_index >= m_stage_count) {
 			SL_ERROR("Job '{}': stage index out of bounds [0, {}) - got '{}'", this->name(), m_stage_count, stage_index);
-			return false;
+			return *this;
 		}
 
 		const uint64_t family_uuid = 
@@ -48,9 +48,19 @@ namespace sl
 			: _internal::null_index; // null index explicitly on empty
 
 		m_tasks[stage_index] = Task(stage_index, processing_time, setup_time, family_uuid);
-		return true;
+		return *this;
 	}
 	
+    Job& Job::add_task(const time_t processing_time, const time_t setup_time, const std::string_view family)
+    {
+		if (m_current_stage_index >= m_stage_count) {
+			SL_ERROR("Job '{}': adding task on stage index outside of bounds [0, {})", this->name(), m_stage_count);
+			return *this;
+		}
+
+		return add_task(m_current_stage_index++, processing_time, setup_time, family);
+	}
+
 
     const Task& Job::task_at(const index_t stage_index) const
     {

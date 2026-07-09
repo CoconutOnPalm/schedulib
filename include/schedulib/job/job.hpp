@@ -10,7 +10,7 @@
 
 namespace sl
 {
-	
+
 	class Job
 	{
 	private:
@@ -23,13 +23,16 @@ namespace sl
 		const size_t m_stage_count;
 		std::vector<Task> m_tasks;
 
+		size_t m_current_stage_index {0};
+
 	public:
 
 		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const float weight = 1.f);
 		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight = 1.f);
 		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const float weight = 1.f);
 
-		bool add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family = "");
+		Job& add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family = "");
+		Job& add_task(const time_t processing_time, const time_t setup_time, const std::string_view family = "");
 
 		inline std::string name() const { return m_name; }
 		inline time_t release_date() const { return m_release_date; }
@@ -45,12 +48,23 @@ namespace sl
 		static time_t setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index);
 		static time_t setup_time(const Job& this_job, const index_t stage_index);
 
+		friend bool operator==(const Job& left, const Job& right)
+		{
+			return (
+				left.name() == right.name() && 
+				left.release_date() == right.release_date() &&
+				left.due_date() == right.due_date() &&
+				left.weight() == right.weight() &&
+				left.tasks() == right.tasks()
+			);
+		}
+
 	private:
 
 		void preload_tasks();
 
 	};
-	
+
 } // namespace sl
 
 
