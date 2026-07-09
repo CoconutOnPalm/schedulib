@@ -21,29 +21,9 @@ namespace sl
 		, m_jobs(std::make_shared<std::vector<Job>>(std::forward<std::vector<Job>>(job_buffer.move_jobs())))
     {}
 
-
     const ProductionLine& FlexibleFlowShop::production_line() const
     {
 		return *m_prod_line;
 	}
-
-
-	// void FlexibleFlowShop::add_job(const Job& job)
-	// {
-	// 	if (job.tasks().size() != stage_count()) {
-	// 		SL_ERROR("job '{}' does not match the production line - invalid number of stages", job.name());
-	// 		return;
-	// 	}
-	// 	m_jobs.emplace_back(job);
-	// }
-
-	// void FlexibleFlowShop::add_job(Job&& job)
-	// {
-	// 	if (job.tasks().size() != stage_count()) {
-	// 		SL_ERROR("job '{}' does not match the production line - invalid number of stages", job.name());
-	// 		return;
-	// 	}
-	// 	m_jobs.emplace_back(std::forward<Job>(job));
-	// }
 
 } // namespace sl

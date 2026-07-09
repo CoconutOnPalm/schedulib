@@ -10,9 +10,8 @@ namespace sl
 #ifdef SL_DEBUG
 
 	/**
-	 * @brief std::shared_ptr wrapper that forbids the pointer from being null.
+	 * @brief Debug-only std::shared_ptr wrapper that forbids the pointer from being null.
 	 */
-
 	template <typename T>
 	class nnull_shared_ptr : public std::shared_ptr<T>
 	{

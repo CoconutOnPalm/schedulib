@@ -19,14 +19,6 @@ namespace sl
 		, m_schedule(job_order.begin(), job_order.end())
 		, m_schedule_graph(prod_line ? prod_line->stage_count() : 0, *jobs)
 	{
-		if (!prod_line) {
-			SL_INTERNAL_ERROR("production line is null");
-			return;
-		}
-		if (!m_jobs) {
-			SL_INTERNAL_ERROR("jobs vector is null");
-			return;
-		}
 		if (m_jobs->size() != m_schedule.size()) {
 			SL_INTERNAL_ERROR("Schedule: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs->size(), m_schedule.size());
 			return;
@@ -146,7 +138,7 @@ namespace sl
 				const Job& job = jobs[job_index];
 				const auto schedule_result = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
 				if (!schedule_result) {
-					SL_INTERNAL_ERROR("Invalid schedule result: {}. Aborting graph makespan graph construction", schedule_result.error());
+					SL_INTERNAL_ERROR("Invalid schedule result: {}. Aborting makespan graph construction", schedule_result.error());
 					return;
 				}
 				const auto [m, pred] = schedule_result.value();

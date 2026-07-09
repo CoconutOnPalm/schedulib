@@ -60,20 +60,6 @@ int main()
 	std::println("TWT={}", schedule.tardiness());
 
 	const std::string filename = "dev/gantt.yaml";
-	SL_INTERNAL_ERROR("test, x={}", 2);
 	SL_INFO("dumping to '{}'", filename);
 	schedule.dump_to_file(filename);
-
-	// const std::vector<sl::Stage> stages_1({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 1.f), sl::Machine("M1", 2.f)}) });
-	// const sl::ProductionLine prod_line_1(std::move(stages_1));
-	// const std::vector<sl::Job> jobs_1(std::vector<sl::Job>{sl::Job(prod_line_1, "J0", 5, 6, {sl::Task{0, 4, 1, 0}}, 2)});
-
-	// sl::ScheduleGraph graph_1(stages_1.size(), jobs_1);
-	// graph_1.add_task(0, 0, sl::_internal::null_index, 0, jobs_1[0][0].processing_time());
-	// toml::table table = graph_1.dump(std::make_shared<sl::ProductionLine>(prod_line_1)).value_or({});
-	// std::cout << toml::toml_formatter{table} << std::endl;
-	// std::cout << toml::yaml_formatter{table} << std::endl;
-	// std::cout << toml::json_formatter{table} << std::endl;
-
-	sl::nnull_shared_ptr<int> ptr = std::make_shared<int>(53);
 }
