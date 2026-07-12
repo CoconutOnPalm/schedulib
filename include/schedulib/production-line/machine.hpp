@@ -17,8 +17,7 @@ namespace sl
 
 	public:
 
-		Machine(const std::string_view name);
-		Machine(const std::string_view name, const float speed);
+		Machine(const std::string_view name, const float speed = 1.f);
 		Machine(const Machine& other) = default;
 		Machine(Machine&& moved) = default;
 		~Machine() = default;

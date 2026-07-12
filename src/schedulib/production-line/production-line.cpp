@@ -7,7 +7,7 @@
 
 namespace sl
 {
-	
+
 	ProductionLine::ProductionLine(const std::span<const Stage> stages)
 		: m_stages(stages.begin(), stages.end())
 	{
@@ -20,18 +20,42 @@ namespace sl
 		recalculate_machine_count();
 	}
 
-    void ProductionLine::add_stage(const Stage& stage)
+
+	Stage& ProductionLine::add_stage(const std::string_view name)
+	{
+		m_machine_count_cached = false;
+		return m_stages.emplace_back(name);
+	}
+
+	Stage& ProductionLine::add_stage(const std::string_view name, const std::span<const Machine> machines)
+	{
+		m_machine_count_cached = false;
+		return m_stages.emplace_back(name, machines);
+	}
+
+	Stage& ProductionLine::add_stage(const std::string_view name, std::vector<Machine>&& machines)
+	{
+		m_machine_count_cached = false;
+		return m_stages.emplace_back(name, std::move(machines));
+	}
+
+    Stage& ProductionLine::add_stage(const Stage& stage)
     {
-		m_machine_count += stage.machine_count();
-		m_stages.emplace_back(stage);
+		m_machine_count_cached = false;
+		return m_stages.emplace_back(stage);
     }
 
-	void ProductionLine::add_stage(Stage&& stage)
+	Stage& ProductionLine::add_stage(Stage&& stage)
 	{
-		m_machine_count += stage.machine_count();
-		m_stages.emplace_back(std::move(stage));
+		m_machine_count_cached = false;
+		return m_stages.emplace_back(std::move(stage));
 	}
 	
+	size_t ProductionLine::machine_count() const 
+	{
+		recalculate_machine_count();
+		return m_machine_count;
+	}
 
     const Stage& ProductionLine::at(const size_t stage_index) const
     {
@@ -39,12 +63,14 @@ namespace sl
 		return m_stages.at(stage_index);
 	}
 
-    void ProductionLine::recalculate_machine_count()
+    void ProductionLine::recalculate_machine_count() const
     {
+		if (m_machine_count_cached) [[likely]] { return; }
 		m_machine_count = 0;
 		for (const Stage& stage : m_stages) {
 			m_machine_count += stage.machine_count();
 		}
+		m_machine_count_cached = true;
 	}
 
 } // namespace sl

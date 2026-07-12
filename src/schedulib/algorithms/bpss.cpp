@@ -98,11 +98,15 @@ namespace sl
 	{
 		using namespace _internal;
 
+		// these represent the indicies of the jobs vector
+		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
+
+		if (m_jobs->empty() || m_prod_line->stage_count() == 0) {
+			return Schedule{ m_prod_line, m_jobs, {} };
+		}
+
 		const ProductionLine& prod_line = *m_prod_line;
 		const std::vector<Job>& jobs = *m_jobs;
-
-		// these represent the indicies of the jobs vector
-		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), jobs.size()));
 
 		// sort jobs by release dates;
 		std::ranges::stable_sort(job_indicies, [&jobs](const size_t left, const size_t right) -> bool {

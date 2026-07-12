@@ -27,10 +27,10 @@ protected:
 			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M3", 4.f)})
 		})
 		, prod_line_0(std::move(stages))
-		, jb_0(prod_line_0, job_count)
+		, jb_0(prod_line_0.stage_count(), job_count)
 		, jb_0_a(jb_0)
-		, jb_1(prod_line_0)
-		, jb_empty(prod_line_empty)
+		, jb_1(prod_line_0.stage_count())
+		, jb_empty(prod_line_empty.stage_count())
 	{}
 };
 

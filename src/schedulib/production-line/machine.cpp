@@ -5,10 +5,6 @@
 namespace sl
 {
 	
-	Machine::Machine(const std::string_view name)
-		: m_name(name), m_speed(1.f)
-	{}
-
     Machine::Machine(const std::string_view name, const float speed)
 		: m_name(name), m_speed(speed)
     {

@@ -44,7 +44,7 @@ int main()
 		}),
 	});
 
-	sl::JobBuffer job_buffer(prod_line);
+	sl::JobBuffer job_buffer(prod_line.stage_count());
 	for (size_t i = 0; i < test_input.size(); i++)
 	{
 		sl::Job& job = job_buffer.push(std::format("Job {}", i), test_input[i].r, test_input[i].d, test_input[i].w);

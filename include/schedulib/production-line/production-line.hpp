@@ -8,13 +8,13 @@
 
 namespace sl
 {
-	
 	class ProductionLine
 	{
 	private:
 
-		size_t m_machine_count {0};
-		std::vector<Stage> m_stages;
+	std::vector<Stage> m_stages;
+	mutable size_t m_machine_count {0};
+	mutable bool m_machine_count_cached {false};
 
 	public:
 
@@ -25,17 +25,14 @@ namespace sl
 		ProductionLine(ProductionLine&&) = default;
 		~ProductionLine() = default;
 
-		template <typename... Args>
-		void add_stage(Args&&... args) requires std::constructible_from<Stage, Args...> {
-			Stage new_stage(std::forward<Args>(args)...);
-			m_machine_count += new_stage.machine_count();
-			m_stages.emplace_back(std::move(new_stage));
-		}
-		void add_stage(const Stage& stage);
-		void add_stage(Stage&& stage);
+		Stage& add_stage(const std::string_view name);
+		Stage& add_stage(const std::string_view name, const std::span<const Machine> machines);
+		Stage& add_stage(const std::string_view name, std::vector<Machine>&& machines);
+		Stage& add_stage(const Stage& stage);
+		Stage& add_stage(Stage&& stage);
 
 		size_t stage_count() const { return m_stages.size(); }
-		size_t machine_count() const { return m_machine_count; }
+		size_t machine_count() const;
 
 		const Stage& at(const size_t stage_index) const;
 		const Stage& operator[](const size_t stage_index) const { return at(stage_index); }
@@ -44,11 +41,15 @@ namespace sl
 		
 	private:
 
-		void recalculate_machine_count();
+		void recalculate_machine_count() const;
 
 	public: // operators
 		
-		friend bool operator==(const ProductionLine& left, const ProductionLine& right) { return left.m_stages == right.m_stages && left.m_machine_count == right.m_machine_count; }
+		friend bool operator==(const ProductionLine& left, const ProductionLine& right) 
+		{ 
+			left.recalculate_machine_count(); right.recalculate_machine_count();
+			return left.m_stages == right.m_stages && left.m_machine_count == right.m_machine_count; 
+		}
 		friend bool operator!=(const ProductionLine& left, const ProductionLine& right) { return !(left == right); }
 		
 	};

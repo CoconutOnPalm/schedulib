@@ -4,9 +4,12 @@
 namespace sl
 {
 
-	JobBuffer::JobBuffer(const sl::ProductionLine& production_line, const size_t predicted_job_count)
-		: m_stage_count(production_line.stage_count())
+	JobBuffer::JobBuffer(const size_t stage_count, const size_t predicted_job_count)
+		: m_stage_count(stage_count)
 	{
+		if (stage_count == 0) {
+			SL_WARNING("stage_count=0 (passing from an uninitialized production line?)");
+		}
 		m_jobs.reserve(predicted_job_count);
 	}
 	

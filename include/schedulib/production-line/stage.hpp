@@ -31,12 +31,9 @@ namespace sl
 		const Machine& machine(const size_t index) const;
 		size_t machine_count() const { return m_machines.size(); }
 
-		template <typename... Args>
-		void add_machine(Args&&... args) requires std::constructible_from<Machine, Args...> {
-			m_machines.emplace_back(std::forward<Args>(args)...);
-		}
-		void add_machine(const Machine& machine);
-		void add_machine(Machine&& machine);
+		Stage& add_machine(const std::string_view name, const float speed = 1.f);
+		Stage& add_machine(const Machine& machine);
+		Stage& add_machine(Machine&& machine);
 
 		time_t machine_speed() const;
 		time_t avg_machine_speed() const;

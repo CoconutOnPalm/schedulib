@@ -15,10 +15,7 @@ namespace sl
 
 	public:
 	
-		// production line ref is to force user to reference an existing production line
-		// instead of just passing an arbitrary value
-		
-		JobBuffer(const sl::ProductionLine& production_line, const size_t predicted_job_count = 0);
+		JobBuffer(const size_t stage_count, const size_t predicted_job_count = 0);
 		JobBuffer(const JobBuffer&) = default;
 		JobBuffer(JobBuffer&&) = default;
 		~JobBuffer() = default;
