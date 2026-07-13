@@ -30,9 +30,14 @@ namespace sl
 		size_t stage_count() const { return m_prod_line->stage_count(); }
 		size_t job_count() const { return m_jobs->size(); }
 
-		Schedule bpss(const float safety_factor, const float K1, const float K2) const;
+		auto get_bottleneck() const -> std::expected<const Stage, Error>;
+
+		Schedule bpss(const float safety_factor, const float K1) const;
 
 	private:
+
+		auto get_bottleneck_index() const -> std::expected<index_t, Error>;
+		void warn_on_empty_input() const;
 
 	};
 	

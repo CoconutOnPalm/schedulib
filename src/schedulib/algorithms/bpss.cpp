@@ -76,7 +76,7 @@ namespace sl
 	// }
 
 
-	float atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float machine_speed, const float avg_p, const float avg_s, const float K1, const float K2)
+	float atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float machine_speed, const float avg_p, const float avg_s, const float K1)
 	{
 		const double wspt = job.weight() / (setup_time + job[stage_index].processing_time() / machine_speed);
 		const double tardiness_cost = 
@@ -94,7 +94,7 @@ namespace sl
 	}
 
 
-	Schedule FlexibleFlowShop::bpss(const float safety_factor, const float K1, const float K2) const
+	Schedule FlexibleFlowShop::bpss(const float safety_factor, const float K1) const
 	{
 		using namespace _internal;
 
@@ -105,7 +105,7 @@ namespace sl
 			return Schedule{ m_prod_line, m_jobs, {} };
 		}
 
-		const ProductionLine& prod_line = *m_prod_line;
+		// const ProductionLine& prod_line = *m_prod_line;
 		const std::vector<Job>& jobs = *m_jobs;
 
 		// sort jobs by release dates;
@@ -114,7 +114,12 @@ namespace sl
 			});
 
 		// STEP I: bottleneck identification
-		const index_t bottleneck_index = determine_bottleneck(jobs, prod_line);
+		const auto _bottleneck_candidate = get_bottleneck_index();
+		if (!_bottleneck_candidate) {
+			SL_INTERNAL_ERROR("BPSS: Failed to determine bottleneck. Aborting: {}", _bottleneck_candidate.error());
+			return Schedule{ m_prod_line, m_jobs, job_indicies };
+		}
+		const index_t bottleneck_index = _bottleneck_candidate.value();
 
 		// STEP II: bottleneck release/due calculation
 		std::vector<time_t> bottleneck_release(job_indicies.size(), 0);
@@ -184,7 +189,7 @@ namespace sl
 					std::max(bottleneck_release[job_index], stage_scheduler.current_time())
 					+ s + job[bottleneck_index].processing_time() / avg_machine_speed;
 
-				atcs_values[job_indicies[j]] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_index], avg_machine_speed, avg_processing_time, avg_setup_time, K1, K2);
+				atcs_values[job_indicies[j]] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_index], avg_machine_speed, avg_processing_time, avg_setup_time, K1);
 			}
 
 			std::sort(job_indicies.begin() + i, job_indicies.end(), [&atcs_values](const index_t left, const index_t right) -> bool {

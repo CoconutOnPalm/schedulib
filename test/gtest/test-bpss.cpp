@@ -56,7 +56,7 @@ TEST_F(TestBPSS, PinedoTest)
 	ASSERT_EQ(ffs.job_count(), 6);
 	ASSERT_EQ(ffs.stage_count(), 3);
 	ASSERT_EQ(ffs.production_line().machine_count(), 4);
-	sl::Schedule schedule = ffs.bpss(2.0f, 2.0f, 0.7f);
+	sl::Schedule schedule = ffs.bpss(2.0f, 2.0f);
 	EXPECT_LT(schedule.makespan(), 110.f); // currently 103.5f
 	EXPECT_LT(schedule.tardiness(), 180.f); // currently 164.5f
 }
@@ -68,8 +68,8 @@ TEST_F(TestBPSS, RepeatedTest)
 	ASSERT_EQ(ffs.stage_count(), 3);
 	ASSERT_EQ(ffs.production_line().machine_count(), 4);
 
-	sl::Schedule schedule1 = ffs.bpss(2.0f, 2.0f, 0.7f);
-	sl::Schedule schedule2 = ffs.bpss(2.0f, 2.0f, 0.7f);
+	sl::Schedule schedule1 = ffs.bpss(2.0f, 2.0f);
+	sl::Schedule schedule2 = ffs.bpss(2.0f, 2.0f);
 	EXPECT_EQ(schedule1.makespan(), schedule2.makespan());
 	EXPECT_EQ(schedule1.tardiness(), schedule2.tardiness());
 }
@@ -82,7 +82,7 @@ TEST_F(TestBPSS, EmptyTest)
 	ASSERT_EQ(ffs.job_count(), 0);
 	ASSERT_EQ(ffs.stage_count(), 0);
 	ASSERT_EQ(ffs.production_line().machine_count(), 0);
-	sl::Schedule schedule = ffs.bpss(2.0f, 2.0f, 0.7f);
+	sl::Schedule schedule = ffs.bpss(2.0f, 2.0f);
 	EXPECT_EQ(schedule.makespan(), 0.f); // currently 103.5f
 	EXPECT_EQ(schedule.tardiness(), 0.f); // currently 164.5f
 }

@@ -55,7 +55,7 @@ int main()
 
 	sl::FlexibleFlowShop ffshop(std::move(prod_line), std::move(job_buffer));
 
-	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f, 0.7f);
+	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f);
 	std::println("Cmax={}", schedule.makespan());
 	std::println("TWT={}", schedule.tardiness());
 
