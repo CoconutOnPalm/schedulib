@@ -2,6 +2,9 @@
 
 #include <print>
 #include <memory>
+#include <random>
+#include <algorithm>
+#include <ranges>
 
 #include "production-line/production-line.hpp"
 #include "job/job-buffer.hpp"
@@ -33,6 +36,19 @@ namespace sl
 		auto get_bottleneck() const -> std::expected<const Stage, Error>;
 
 		Schedule bpss(const float safety_factor, const float K1) const;
+
+		Schedule wspt() const;
+		Schedule wlpt() const;
+		Schedule edd() const;
+		Schedule erd() const;
+
+		template <class RandomEngine_T> 
+		Schedule random(RandomEngine_T&& random_engine) const
+		{
+			std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
+			std::ranges::shuffle(job_indicies, random_engine);
+			return Schedule{ m_prod_line, m_jobs, job_indicies };
+		}
 
 	private:
 

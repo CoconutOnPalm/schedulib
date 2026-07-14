@@ -11,6 +11,19 @@ struct JobTestInput
 };
 
 
+void test(const std::string_view test_name, sl::Schedule&& schedule, const std::string_view filename)
+{
+	std::println("{}: Cmax={}", test_name, schedule.makespan());
+	std::println("{}: TWT={}", test_name, schedule.tardiness());
+	const auto order = schedule.order();
+	for (const sl::Job& job : order) {
+		std::print("{}, ", job.name());
+	}
+	std::println();
+	schedule.dump_to_file(filename);
+}
+
+
 int main()
 {
 	std::vector<JobTestInput> test_input = {
@@ -55,11 +68,9 @@ int main()
 
 	sl::FlexibleFlowShop ffshop(std::move(prod_line), std::move(job_buffer));
 
-	sl::Schedule schedule = ffshop.bpss(2.f, 2.0f);
-	std::println("Cmax={}", schedule.makespan());
-	std::println("TWT={}", schedule.tardiness());
-
-	const std::string filename = "dev/gantt.yaml";
-	SL_INFO("dumping to '{}'", filename);
-	schedule.dump_to_file(filename);
+	test("bpss", ffshop.bpss(2.0f, 2.0f), "dev/bpss.yaml");
+	test("wspt", ffshop.wspt(), "dev/wspt.yaml");
+	test("wlpt", ffshop.wlpt(), "dev/wlpt.yaml");
+	test("edd", ffshop.edd(), "dev/edd.yaml");
+	test("erd", ffshop.erd(), "dev/erd.yaml");
 }

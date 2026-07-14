@@ -101,8 +101,10 @@ namespace sl
 		// these represent the indicies of the jobs vector
 		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
 
-		if (m_jobs->empty() || m_prod_line->stage_count() == 0) {
+		if (m_prod_line->stage_count() == 0) {
 			return Schedule{ m_prod_line, m_jobs, {} };
+		} else if (m_jobs->empty()) {
+			return Schedule{ m_prod_line, m_jobs, job_indicies };
 		}
 
 		// const ProductionLine& prod_line = *m_prod_line;
