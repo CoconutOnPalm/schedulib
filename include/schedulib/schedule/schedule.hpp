@@ -41,6 +41,8 @@ namespace sl
 		time_t tardiness() const;
 		time_t makespan() const;
 
+		std::vector<Job> order() const;
+
 		void dump_to_file(const std::string_view path) const;
 		void dump_to_stream(std::ostream& ostream, const FileType file_type) const;
 

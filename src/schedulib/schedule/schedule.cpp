@@ -38,6 +38,14 @@ namespace sl
 		return m_makespan;
 	}
 
+	std::vector<Job> Schedule::order() const 
+	{
+		std::vector<Job> jobs; jobs.reserve(m_schedule.size());
+		for (const size_t i : m_schedule) {
+			jobs.emplace_back(m_jobs->at(i));
+		}
+		return jobs;
+	}
 
 	void Schedule::dump_to_file(const std::string_view path) const
 	{
