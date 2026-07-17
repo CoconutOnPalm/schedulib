@@ -36,12 +36,12 @@ int main()
 	};
 
 	std::vector<std::vector<time_t>> setup_times = {
-		{ 4, 3, 3, 2 },
-		{ 2, 4, 4, 2 },
-		{ 3, 1, 1, 4 },
-		{ 1, 3, 3, 1 },
-		{ 4, 1, 1, 2 },
-		{ 2, 3, 3, 3 },
+		{ 4, 3, 2 },
+		{ 2, 4, 2 },
+		{ 3, 1, 4 },
+		{ 1, 3, 1 },
+		{ 4, 1, 2 },
+		{ 2, 3, 3 },
 	};
 
 	sl::ProductionLine prod_line = sl::ProductionLine(std::vector<sl::Stage>{

@@ -46,7 +46,7 @@ namespace sl
 		Schedule random(RandomEngine_T&& random_engine) const
 		{
 			std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
-			std::ranges::shuffle(job_indicies, random_engine);
+			std::ranges::shuffle(job_indicies, std::forward<RandomEngine_T>(random_engine));
 			return Schedule{ m_prod_line, m_jobs, job_indicies };
 		}
 
