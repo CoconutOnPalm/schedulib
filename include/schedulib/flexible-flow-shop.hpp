@@ -19,7 +19,7 @@ namespace sl
 	private:
 
 		const nnull_shared_ptr<const ProductionLine> m_prod_line;
-		nnull_shared_ptr<const std::vector<Job>> m_jobs;
+		const nnull_shared_ptr<const std::vector<Job>> m_jobs;
 
 	public:
 

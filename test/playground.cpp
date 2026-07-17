@@ -73,4 +73,5 @@ int main()
 	test("wlpt", ffshop.wlpt(), "dev/wlpt.yaml");
 	test("edd", ffshop.edd(), "dev/edd.yaml");
 	test("erd", ffshop.erd(), "dev/erd.yaml");
+	test("rand", ffshop.random(std::mt19937{0}), "dev/rand.yaml");
 }
