@@ -62,5 +62,9 @@ add_test (
     NAME gtests 
     COMMAND ${PROJECT_SOURCE_DIR}/test/gtests
 )
+add_test (
+    NAME valgrind-gtests
+    COMMAND valgrind ${PROJECT_SOURCE_DIR}/test/gtests
+)
 
 enable_testing()
