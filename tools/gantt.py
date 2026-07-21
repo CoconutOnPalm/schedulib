@@ -29,8 +29,10 @@ class Task:
     finish: float
     setup_time: float
     processing_time: float
+    critical: bool
+    slack: float
 
-    def __init__(self: Task, job_name: str, machine_name: str, stage_index: int, start: float, finish: float, s: float, p: float) -> None:
+    def __init__(self: Task, job_name: str, machine_name: str, stage_index: int, start: float, finish: float, s: float, p: float, critical: bool, slack: float) -> None:
         self.job_name = job_name
         self.machine_name = machine_name
         self.stage_index = stage_index
@@ -38,6 +40,8 @@ class Task:
         self.finish = finish
         self.setup_time = s
         self.processing_time = p
+        self.critical = critical
+        self.slack = slack
 
 class Job:
     name: str
@@ -152,10 +156,12 @@ class ProductionLine:
                         job_name=str(task_data["name"]),
                         machine_name=str(task_data["machine"]),
                         stage_index=stage.index,
-                        start=float(task_data["start"]),
+                        start=float(task_data["setup-start"]),
                         finish=float(task_data["finish"]),
                         s=float(task_data["s"]),
-                        p=float(task_data["p"])
+                        p=float(task_data["p"]),
+                        critical=bool(task_data["critical"]),
+                        slack=task_data["slack"]
                     )
                 )
 
@@ -264,7 +270,9 @@ def generate_gantt(prod_line: ProductionLine) -> None:
                 job = task.job_name + " setup",
                 color = setup_color_str,
                 label = "",
-                text = f"job '{job.name}' setup: s={task.setup_time} [{task.start};{task.finish}], due={job.due_date}, importance={job.weight}"
+                text = f"job '{job.name}' setup: s={task.setup_time} [{task.start};{task.finish}], due={job.due_date}, importance={job.weight}",
+                critical = False,
+                slack = task.slack
             ))
             # processing body
             schedule.append(dict(
@@ -274,7 +282,9 @@ def generate_gantt(prod_line: ProductionLine) -> None:
                 job = task.job_name,
                 color = color_str,
                 label = job.name,
-                text = f"job '{job.name}': p={task.processing_time} [{task.start};{task.finish}], due={job.due_date}, importance={job.weight}",
+                text = f"job '{job.name}': p={task.processing_time} [{task.start};{task.finish}], release={job.release_date}, due={job.due_date}, importance={job.weight}",
+                critical = task.critical,
+                slack = task.slack
             ))
 
     fig = go.Figure()
@@ -289,7 +299,15 @@ def generate_gantt(prod_line: ProductionLine) -> None:
                 name=row["job"],
                 marker_color=row["color"],
                 text=row["label"],
-                hovertext=row["text"]
+                hovertext=row["text"],
+                marker=dict(
+                    color="steelblue",
+                    line=dict(
+                        color=["rgba(0,0,0,0)" if not row["critical"] else "red"],
+                        width=[0 if not row["critical"] else 3],
+                    )
+                )
+
             )
         )
 

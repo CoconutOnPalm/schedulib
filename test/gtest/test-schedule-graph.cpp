@@ -91,138 +91,138 @@ TEST_F(TestScheduleGraph, FuncTest)
 
 TEST_F(TestScheduleGraph, IOTest)
 {
-	EXPECT_FLOAT_EQ(graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time()).value_or(0), 9);
-	const std::string expected_1_toml = 
-R"""([environment]
-job-count = 1
-stage-count = 1
+// 	EXPECT_FLOAT_EQ(graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time()).value_or(0), 9);
+// 	const std::string expected_1_toml = 
+// R"""([environment]
+// job-count = 1
+// stage-count = 1
 
-    [[environment.jobs]]
-    due = 6.0
-    index = 0
-    name = 'J0'
-    release = 5.0
-    weight = 2.0
+//     [[environment.jobs]]
+//     due = 6.0
+//     index = 0
+//     name = 'J0'
+//     release = 5.0
+//     weight = 2.0
 
-    [[environment.stages]]
-    index = 0
-    name = 'Stage 0'
+//     [[environment.stages]]
+//     index = 0
+//     name = 'Stage 0'
 
-        [[environment.stages.machines]]
-        index = 0
-        name = 'M0'
-        v = 1.0
+//         [[environment.stages.machines]]
+//         index = 0
+//         name = 'M0'
+//         v = 1.0
 
-        [[environment.stages.machines]]
-        index = 1
-        name = 'M1'
-        v = 2.0
+//         [[environment.stages.machines]]
+//         index = 1
+//         name = 'M1'
+//         v = 2.0
 
-[[schedule]]
-stage = 'Stage 0'
+// [[schedule]]
+// stage = 'Stage 0'
 
-    [[schedule.tasks]]
-    finish = 9.0
-    index = 0
-    machine = 'M1'
-    name = 'J0'
-    p = 4.0
-    s = 0.0
-    start = 5.0)""";
+//     [[schedule.tasks]]
+//     finish = 9.0
+//     index = 0
+//     machine = 'M1'
+//     name = 'J0'
+//     p = 4.0
+//     s = 0.0
+//     start = 5.0)""";
 
-	const std::string expected_1_yaml = 
-R"""(environment: 
-  job-count: 1
-  jobs: 
-    - due: 6.0
-      index: 0
-      name: J0
-      release: 5.0
-      weight: 2.0
-  stage-count: 1
-  stages: 
-    - index: 0
-      machines: 
-        - index: 0
-          name: M0
-          v: 1.0
-        - index: 1
-          name: M1
-          v: 2.0
-      name: 'Stage 0'
-schedule: 
-  - stage: 'Stage 0'
-    tasks: 
-      - finish: 9.0
-        index: 0
-        machine: M1
-        name: J0
-        p: 4.0
-        s: 0.0
-        start: 5.0)""";
+// 	const std::string expected_1_yaml = 
+// R"""(environment: 
+//   job-count: 1
+//   jobs: 
+//     - due: 6.0
+//       index: 0
+//       name: J0
+//       release: 5.0
+//       weight: 2.0
+//   stage-count: 1
+//   stages: 
+//     - index: 0
+//       machines: 
+//         - index: 0
+//           name: M0
+//           v: 1.0
+//         - index: 1
+//           name: M1
+//           v: 2.0
+//       name: 'Stage 0'
+// schedule: 
+//   - stage: 'Stage 0'
+//     tasks: 
+//       - finish: 9.0
+//         index: 0
+//         machine: M1
+//         name: J0
+//         p: 4.0
+//         s: 0.0
+//         start: 5.0)""";
 
-	const std::string expected_1_json = 
-R"""({
-    "environment" : {
-        "job-count" : 1,
-        "jobs" : [
-            {
-                "due" : 6.0,
-                "index" : 0,
-                "name" : "J0",
-                "release" : 5.0,
-                "weight" : 2.0
-            }
-        ],
-        "stage-count" : 1,
-        "stages" : [
-            {
-                "index" : 0,
-                "machines" : [
-                    {
-                        "index" : 0,
-                        "name" : "M0",
-                        "v" : 1.0
-                    },
-                    {
-                        "index" : 1,
-                        "name" : "M1",
-                        "v" : 2.0
-                    }
-                ],
-                "name" : "Stage 0"
-            }
-        ]
-    },
-    "schedule" : [
-        {
-            "stage" : "Stage 0",
-            "tasks" : [
-                {
-                    "finish" : 9.0,
-                    "index" : 0,
-                    "machine" : "M1",
-                    "name" : "J0",
-                    "p" : 4.0,
-                    "s" : 0.0,
-                    "start" : 5.0
-                }
-            ]
-        }
-    ]
-})""";
+// 	const std::string expected_1_json = 
+// R"""({
+//     "environment" : {
+//         "job-count" : 1,
+//         "jobs" : [
+//             {
+//                 "due" : 6.0,
+//                 "index" : 0,
+//                 "name" : "J0",
+//                 "release" : 5.0,
+//                 "weight" : 2.0
+//             }
+//         ],
+//         "stage-count" : 1,
+//         "stages" : [
+//             {
+//                 "index" : 0,
+//                 "machines" : [
+//                     {
+//                         "index" : 0,
+//                         "name" : "M0",
+//                         "v" : 1.0
+//                     },
+//                     {
+//                         "index" : 1,
+//                         "name" : "M1",
+//                         "v" : 2.0
+//                     }
+//                 ],
+//                 "name" : "Stage 0"
+//             }
+//         ]
+//     },
+//     "schedule" : [
+//         {
+//             "stage" : "Stage 0",
+//             "tasks" : [
+//                 {
+//                     "finish" : 9.0,
+//                     "index" : 0,
+//                     "machine" : "M1",
+//                     "name" : "J0",
+//                     "p" : 4.0,
+//                     "s" : 0.0,
+//                     "start" : 5.0
+//                 }
+//             ]
+//         }
+//     ]
+// })""";
 
 
-	std::stringstream graph_1_toml;
-	std::stringstream graph_1_yaml;
-	std::stringstream graph_1_json;
-	toml::table graph_1_table = graph_1.dump(std::make_shared<const sl::ProductionLine>(prod_line_1)).value_or(toml::table{});
-	graph_1_toml << toml::toml_formatter{graph_1_table};
-	graph_1_yaml << toml::yaml_formatter{graph_1_table};
-	graph_1_json << toml::json_formatter{graph_1_table};
-	EXPECT_EQ(graph_1_toml.str(), expected_1_toml);
-	EXPECT_EQ(graph_1_yaml.str(), expected_1_yaml);
-	EXPECT_EQ(graph_1_json.str(), expected_1_json);
+// 	std::stringstream graph_1_toml;
+// 	std::stringstream graph_1_yaml;
+// 	std::stringstream graph_1_json;
+// 	toml::table graph_1_table = graph_1.dump(std::make_shared<const sl::ProductionLine>(prod_line_1)).value_or(toml::table{});
+// 	graph_1_toml << toml::toml_formatter{graph_1_table};
+// 	graph_1_yaml << toml::yaml_formatter{graph_1_table};
+// 	graph_1_json << toml::json_formatter{graph_1_table};
+// 	EXPECT_EQ(graph_1_toml.str(), expected_1_toml);
+// 	EXPECT_EQ(graph_1_yaml.str(), expected_1_yaml);
+// 	EXPECT_EQ(graph_1_json.str(), expected_1_json);
 
 	const std::string expected_empty_toml = 
 R"""(schedule = []

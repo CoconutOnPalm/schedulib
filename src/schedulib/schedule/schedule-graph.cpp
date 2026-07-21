@@ -1,6 +1,7 @@
 #include <schedulib/schedule/schedule-graph.hpp>
 
 #include <expected>
+#include <queue>
 
 #include <schedulib/util/macros.hpp>
 #include <schedulib/util/error.hpp>
@@ -17,6 +18,7 @@ namespace sl::_internal
 	// @return task finish time
 	auto ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error>
 	{
+		m_cp_cached = false;
 		SL_SOFT_ASSERT(job_index != null_index, ErrorCode::NULL_INDEX, "job index is null");
 		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
@@ -69,7 +71,8 @@ namespace sl::_internal
 			.data = JobData {
 				.p = p,
 				.setup = s,
-				.start = r - (s - remaining_s),
+				.setup_start = r - (s - remaining_s),
+				.start = r,
 				.finish = finish,
 			},
 		});
@@ -112,6 +115,10 @@ namespace sl::_internal
 	auto ScheduleGraph::dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>
 	{
 		SL_SOFT_ASSERT(prod_line, ErrorCode::NULL_VARIABLE, "production line is null");
+
+		// treat as const (even though it is not) to avoid forcing user to manually update cp before dump
+		(const_cast<ScheduleGraph*>(this))->update_critical_path();
+
 		toml::array t_stages;
 		for (size_t i = 0; i < prod_line->stage_count(); i++) {
 			const Stage& stage = prod_line->at(i);
@@ -160,10 +167,13 @@ namespace sl::_internal
 					{"name", m_jobs[node.job_index].name()},
 					{"index", static_cast<int64_t>(node.job_index)},
 					{"machine", stage.machine(node.machine_index).name()},
+					{"setup-start", node.data.setup_start},
 					{"start", node.data.start},
 					{"finish", node.data.finish},
 					{"s", node.data.setup},
-					{"p", node.data.p}
+					{"p", node.data.p},
+					{"critical", node.critical_path.is_critical},
+					{"slack", std::min(0.f, node.critical_path.slack)}
 				};
 				t_stage_schedule.push_back(std::move(t_task));
 			}
@@ -178,6 +188,84 @@ namespace sl::_internal
 			{"environment", std::move(t_env)},
 			{"schedule", std::move(t_schedule)}
 		};
+	}
+
+
+	struct NodePos { 
+		const index_t row {null_index};
+		const index_t col {null_index};
+		const time_t time {0};
+
+		NodePos(const index_t row, const index_t col, const time_t time)
+			: row(row), col(col), time(time) {}
+
+		NodePos left(const time_t new_time, const index_t predecessor) const {
+			if (!valid()) { return NodePos(null_index, null_index, 0.f); }
+			return NodePos(row, predecessor, new_time);
+		} 
+
+		NodePos up(const time_t new_time) const {
+			if (!valid()) { return NodePos(null_index, null_index, 0.f); }
+			return NodePos(row > 0 ? row - 1 : null_index, col, new_time);
+		}
+		
+		inline bool valid() const { 
+			return row != null_index && col != null_index;
+		}
+	};
+
+	void ScheduleGraph::update_critical_path()
+	{
+		if (m_graph.empty()) { return; }
+		if (m_cp_cached) { return; }
+
+		// find max makespan node
+		index_t Cmax_node_index = 0;
+		float max_makespan = 0.f;
+		for (auto& [j, node] : m_graph.back()) {
+			if (node.data.finish > max_makespan) {
+				max_makespan = node.data.finish;
+				Cmax_node_index = j;
+			}
+		}
+		
+		// backtrack
+		std::queue<NodePos> node_queue;
+
+		auto add_left_up = [&node_queue, this](const NodePos& node, const time_t time, const index_t pred) -> void {
+			SL_ASSERT(node.valid());
+			SL_ASSERT(node.row < m_graph.size());
+			SL_ASSERT(m_graph[node.row].contains(node.col));
+			node_queue.push(node.left(time, pred));
+			node_queue.push(node.up(time));
+		};
+		
+		node_queue.push(NodePos(m_graph.size() - 1, Cmax_node_index, max_makespan));
+
+		while (!node_queue.empty()) {
+			NodePos node_pos = node_queue.front(); node_queue.pop();
+			if (!node_pos.valid()) { continue; }
+			const index_t i = node_pos.row;
+			const index_t j = node_pos.col;
+			SL_ASSERT(i < m_graph.size());
+			SL_ASSERT(m_graph[i].contains(j));
+			SGNode& node = m_graph[i][j];
+			const time_t finish = node_pos.time;
+			const time_t slack = finish - node.data.finish;
+			const time_t start = node.data.start + slack;
+			node.critical_path = CriticalPath {
+				.post_start = start,
+				.post_finish = finish,
+				.slack = slack,
+				.is_critical = slack <= 0, // this job might have started setup early
+			};
+			
+			if (node.critical_path.is_critical) {
+				add_left_up(node_pos, node.data.setup_start, node.predecessor);
+			}
+		}
+
+		m_cp_cached = true;
 	}
 
 } // namespace sl::_internal
