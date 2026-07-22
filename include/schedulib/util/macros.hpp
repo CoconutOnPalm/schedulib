@@ -1,6 +1,7 @@
 #pragma once
 
 #include <format>
+#include <source_location>
 
 #include "logger.hpp"
 #include "macro-flags.hpp"
@@ -21,11 +22,12 @@
 
 namespace sl::_internal
 {
-	inline void _assert(const bool result, const std::string_view expression, const std::string_view file, const uint32_t line)
+	inline void _assert(const bool result, const std::string_view expression, const std::source_location location = std::source_location::current())
 	{
 		if constexpr (is_debug) {
 			if (!result) {
-				std::println(std::cerr, "\033[2m| {}:{}\033[0m", file, line);
+				std::println(std::cerr, "\033[2m| {}:{}:{}", location.file_name(), location.line(), location.column());
+				std::println(std::cerr, "| in '{}':\033[0m", location.function_name());
 				GlobalLogger::fatal(1, "ASSERTION FAILED: {}", expression);
 				std::abort();
 			}
@@ -34,7 +36,7 @@ namespace sl::_internal
 }
 
 
-#define SL_ASSERT(expression) ::sl::_internal::_assert(static_cast<bool>(expression), #expression, __FILE__, __LINE__)
+#define SL_ASSERT(expression) ::sl::_internal::_assert(static_cast<bool>(expression), #expression)
 
 #define SL_SOFT_ASSERT(expression, error_code, msg, ...) if (!(expression)) { SL_INTERNAL_ERROR(msg, ## __VA_ARGS__); return std::unexpected(::sl::Error(error_code, std::format(msg, ## __VA_ARGS__))); }
 
