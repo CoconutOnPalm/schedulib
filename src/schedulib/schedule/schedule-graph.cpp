@@ -245,11 +245,9 @@ namespace sl::_internal
 		while (!node_queue.empty()) {
 			NodePos node_pos = node_queue.front(); node_queue.pop();
 			if (!node_pos.valid()) { continue; }
-			const index_t i = node_pos.row;
-			const index_t j = node_pos.col;
-			SL_ASSERT(i < m_graph.size());
-			SL_ASSERT(m_graph[i].contains(j));
-			SGNode& node = m_graph[i][j];
+			SL_ASSERT(node_pos.row < m_graph.size());
+			SL_ASSERT(m_graph[node_pos.row].contains(node_pos.col));
+			SGNode& node = m_graph[node_pos.row][node_pos.col];
 			const time_t finish = node_pos.time;
 			const time_t slack = finish - node.data.finish;
 			const time_t start = node.data.start + slack;
