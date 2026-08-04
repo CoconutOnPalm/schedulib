@@ -1,8 +1,12 @@
 #pragma once
 
+#include <any>
+#include <expected>
 
 #include "../util/macros.hpp"
+#include "../util/error.hpp"
 #include "../global.hpp"
+#include "../job/job.hpp"
 
 
 namespace sl::_internal
@@ -11,17 +15,31 @@ namespace sl::_internal
 	{
 	public:
 
-		struct JobData {
-			time_t p { 0 }; // processing time (accounted for machine speed)
-			time_t setup { 0 }; // setup time (accounted for after gap)
-			time_t setup_start { 0 };
-			time_t start { 0 };
-			time_t finish { 0 };
+		class JobData 
+		{
+		public:
+			const time_t p { 0 }; // processing time (accounted for machine speed)
+			const time_t setup { 0 }; // setup time (accounted for after gap)
+			const time_t setup_start { 0 };
+			const time_t start { 0 };
+			const time_t finish { 0 };
+			const time_t due_date { 0 };
+			const float weight { 1.f };
+
+			JobData(const time_t real_proc_time, const time_t setup_time, const time_t setup_start, const time_t start, const time_t finish, const Job& job)
+				: p(real_proc_time)
+				, setup(setup_time)
+				, setup_start(setup_start)
+				, start(start)
+				, finish(finish)
+				, due_date(job.due_date())
+				, weight(job.weight())
+			{}
 		};
 
 		struct Position {
-			index_t row { null_index };
-			index_t col { null_index };
+			const index_t row { null_index };
+			const index_t col { null_index };
 		};
 		
 	private:
@@ -29,12 +47,12 @@ namespace sl::_internal
 		class CriticalPath
 		{
 		private:
-			// pre-start/finish taken from JobData
 			time_t m_pre_start {};
 			time_t m_pre_finish {};
 			time_t m_post_start {};
 			time_t m_post_finish {};
 			bool m_is_critical { false };
+			bool m_pass_complete { false };
 
 		public:
 
@@ -46,11 +64,15 @@ namespace sl::_internal
 				m_pre_finish = finish;
 			}
 
-			void backward_pass(const time_t start, const time_t finish) {
-				m_post_start = start;
+			void backward_pass(const time_t finish) {
+				if (m_pass_complete && finish > m_post_finish) {
+					return;
+				}
 				m_post_finish = finish;
-				m_is_critical = SL_FLOAT_EQ(slack(), 0);
+				m_post_start = m_pre_start + slack();
+				m_is_critical = slack() <= 0; // can get negative
 				SL_ASSERT(SL_FLOAT_EQ(m_post_finish - m_pre_finish, m_post_start - m_pre_start));
+				m_pass_complete = true;
 			}
 			
 			inline time_t slack() const { return m_post_finish - m_pre_finish; }
@@ -60,26 +82,30 @@ namespace sl::_internal
 		const index_t m_job_index {};
 		const index_t m_stage_index {};
 		const index_t m_max_stage {};
-		index_t m_machine_index { null_index };
+		const index_t m_machine_index { null_index };
 		
-		Position m_left_dependency { null_index };
-		// index_t m_upper_dependency { null_index };
-
+		Position m_position;
+		Position m_left_parent { null_index };
 		Position m_right_child { null_index };
-		// index_t m_lower_child { null_index };
 		
 		JobData m_job_data;
 		CriticalPath m_critical_path;
 
+		std::any m_user_data;
+
 	public:
 
-		SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, const JobData& job_data, const Position& predecessor);
+		SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, JobData&& job_data, Position&& predecessor);
 		~SGNode() = default;
 
 		inline index_t job_index() const { return m_job_index; }
 		inline index_t stage_index() const { return m_stage_index; }
 		inline index_t machine_index() const { return m_machine_index; }
-		inline Position left() const { return m_left_dependency; }
+
+		inline const JobData& job() const { return m_job_data; }
+
+		inline Position position() const { return m_position; }
+		inline Position left() const { return m_left_parent; }
 		inline Position up() const { 
 			return Position{
 				.row = stage_index() > 0 && stage_index() != null_index ? stage_index() - 1 : null_index,
@@ -95,7 +121,29 @@ namespace sl::_internal
 		}
 
 		inline time_t makespan() const { return m_job_data.finish; }
+		inline float tardiness() const { return m_job_data.weight * std::max(makespan() - m_job_data.due_date, 0.f); }
 
+		inline void critical_path_forward(const time_t early_start, const time_t early_finish) {
+			m_critical_path.forward_pass(early_start, early_finish);
+		}
+		inline void critical_path_backward(const time_t late_finish) {
+			m_critical_path.backward_pass(late_finish);
+		}
+		inline bool is_critical() const { return m_critical_path.is_critical(); }
+		inline time_t slack() const { return m_critical_path.slack(); }
+
+		template <typename T>
+		void user_set(T&& val) { m_user_data = std::make_any<T>(std::forward<T>(val)); }
+		template <typename T>
+		auto user_get() const -> std::expected<T, Error> {
+			T* dataptr = std::any_cast<T*>(&m_user_data);
+			SL_SOFT_ASSERT(dataptr, ErrorCode::BAD_CAST, "node user data is not of type '{}'", typeid(T).name());
+		}
+		void user_clear() { m_user_data.reset(); }
+
+		friend bool operator==(const SGNode& left, const SGNode& right) {
+			return left.m_job_index == right.m_job_index && left.m_stage_index == right.m_stage_index;
+		}
 	};
 	
 } // namespace sl::_internal

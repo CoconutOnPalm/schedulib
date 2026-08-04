@@ -7,11 +7,10 @@
 #include <expected>
 
 #include <toml++/toml.hpp>
- 
-#include "../global.hpp"
+
 #include "../util/not-null.hpp"
 #include "../util/error.hpp"
-#include "../job/job.hpp"
+#include "schedule-graph-node.hpp"
 
 
 namespace sl::_internal
@@ -19,41 +18,13 @@ namespace sl::_internal
 
 	class ScheduleGraph
 	{
-	public:
-
-		struct JobData 
-		{
-			time_t p {}; // processing time (accounted for machine speed)
-			time_t setup {}; // setup time (accounted for after gap)
-			time_t setup_start { 0 };
-			time_t start { 0 };
-			time_t finish { 0 };
-		};
-
-		struct CriticalPath
-		{
-			// pre-start/finish taken from JobData
-			time_t post_start {};
-			time_t post_finish {};
-			time_t slack {};
-			bool is_critical { false };
-		};
-
-		struct SGNode
-		{
-			index_t job_index {};
-			index_t predecessor { _internal::null_index };
-			time_t makespan { 0 }; // total time on this node
-			index_t machine_index { _internal::null_index };
-			JobData data;
-			CriticalPath critical_path;
-		};
-
 	private:
 
-		std::vector<std::unordered_map<index_t, SGNode>> m_graph;
+		std::vector<std::unordered_map<index_t, SGNode>> m_graph; // need const-time access
 		const std::vector<Job>& m_jobs; // guaranteed not to change, lifetime OK
 		mutable bool m_cp_cached { false }; // critical path cached? 
+
+		SGNode null_node;
 
 	public:
 
@@ -69,6 +40,13 @@ namespace sl::_internal
 
 	private:
 
+		SGNode& from_position(const SGNode::Position& position);
+		inline SGNode& left(const SGNode& node)  { return from_position(node.left());  }
+		inline SGNode& right(const SGNode& node) { return from_position(node.right()); }
+		inline SGNode& up(const SGNode& node)    { return from_position(node.up());    }
+		inline SGNode& down(const SGNode& node)  { return from_position(node.down());  }
+
+		bool is_position_valid(const SGNode::Position& position) const;
 		void update_critical_path();
 
 	};
