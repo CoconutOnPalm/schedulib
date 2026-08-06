@@ -29,7 +29,7 @@ namespace sl::_internal
 
 	public:
 
-		MachineAssigner(const index_t stage_index, const std::span<const Machine> machines, const std::span<const Job> jobs);
+		MachineAssigner(const index_t stage_index, const std::span<const Machine> machines, const std::span<const Job* const> jobs);
 		~MachineAssigner() = default;
 
 		index_t assign(const float current_time, const index_t job_index, const std::span<const MachineInternalSchedule> machine_availability) const ;

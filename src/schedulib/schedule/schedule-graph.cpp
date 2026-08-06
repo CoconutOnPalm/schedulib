@@ -61,7 +61,7 @@ namespace sl::_internal
 
 		SGNode::JobData job_data(p, s, (r - (s - remaining_s)), r, finish, job);
 		SGNode::Position pred_pos {
-			.row = stage_index > 0 ? stage_index - 1 : null_index,
+			.row = stage_index,
 			.col = predecessor_job_index,
 		};
 

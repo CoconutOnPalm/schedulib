@@ -6,13 +6,31 @@
 namespace sl::_internal
 {
 	
-	StageScheduler::StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>& jobs)
-		: m_machine_assigner(stage_index, stage.machines(), jobs)
-		, m_jobs(jobs)
+	StageScheduler::StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<const Job*>& jobs)
+		: m_jobs(jobs)
+		, m_machine_assigner(stage_index, stage.machines(), m_jobs)
 	{
 		m_machine_schedule.reserve(stage.machine_count());
 		for (const Machine& m : stage.machines()) {
-			m_machine_schedule.emplace_back(m.speed(), jobs, stage_index);
+			m_machine_schedule.emplace_back(m.speed(), m_jobs, stage_index);
+		}
+	}
+
+	static inline std::vector<const Job*> to_ptr_vec(const std::vector<Job>& jobs) {
+		std::vector<const Job*> out; out.reserve(jobs.size());
+		for (const Job& job : jobs) {
+			out.push_back(&job);
+		}
+		return out;
+	}
+
+	StageScheduler::StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>& jobs)
+		: m_jobs(to_ptr_vec(jobs))
+		, m_machine_assigner(stage_index, stage.machines(), m_jobs)
+	{
+		m_machine_schedule.reserve(stage.machine_count());
+		for (const Machine& m : stage.machines()) {
+			m_machine_schedule.emplace_back(m.speed(), m_jobs, stage_index);
 		}
 	}
 	

@@ -15,6 +15,8 @@ protected:
 
 	const std::vector<sl::Job> jobs_0;
 	const std::vector<sl::Job> jobs_empty;
+	const std::vector<const sl::Job*> jobs_0_ptr;
+	const std::vector<const sl::Job*> jobs_empty_ptr;
 	sl::_internal::MachineInternalSchedule machine_schedule_0;
 	sl::_internal::MachineInternalSchedule machine_schedule_empty;
 
@@ -29,9 +31,21 @@ protected:
 			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
 			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
 		})
-		, machine_schedule_0(2.0, jobs_0, 0)
-		, machine_schedule_empty(1.0, jobs_empty, 0)
+		, jobs_0_ptr(to_ptr_vec(jobs_0))
+		, jobs_empty_ptr(to_ptr_vec(jobs_empty))
+		, machine_schedule_0(2.0, jobs_0_ptr, 0)
+		, machine_schedule_empty(1.0, jobs_empty_ptr, 0)
 	{}
+
+private:
+
+	static inline std::vector<const sl::Job*> to_ptr_vec(const std::vector<sl::Job>& jobs) {
+		std::vector<const sl::Job*> out; out.reserve(jobs.size());
+		for (const sl::Job& job : jobs) {
+			out.push_back(&job);
+		}
+		return out;
+	}
 };
 
 

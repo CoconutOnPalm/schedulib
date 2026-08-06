@@ -134,19 +134,19 @@ namespace sl
 	{
 		const std::vector<Job>& jobs = *m_jobs;
 
-		using namespace _internal;
 		std::vector<time_t> stage_release_dates(m_schedule.size(), 0);
 		for (const size_t job_index: m_schedule) {
 			stage_release_dates[job_index] = jobs[job_index].release_date();
 		}
 				
+		using namespace sl::_internal;
 		for (size_t s /*stage*/ = 0; s < m_prod_line->stage_count(); s++) {
 			StageScheduler stage_scheduler(m_prod_line->at(s), s, jobs);
 			for (const size_t job_index : m_schedule) {
 				const Job& job = jobs[job_index];
 				const auto schedule_result = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
 				if (!schedule_result) {
-					SL_INTERNAL_ERROR("Invalid schedule result: {}. Aborting makespan graph construction", schedule_result.error());
+					SL_INTERNAL_ERROR("Invalid schedule result: {}. Aborting schedule graph construction", schedule_result.error());
 					return;
 				}
 				const auto [m, pred] = schedule_result.value();
@@ -158,6 +158,46 @@ namespace sl
 
 		update_makespan();
 		update_tardiness();
+	}
+
+	_internal::ScheduleGraph Schedule::reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, const std::span<const index_t> order)
+	{
+		using namespace sl::_internal;
+		ScheduleGraph graph = base_graph;
+
+		if (start_stage == 0) {
+			return graph;
+		}
+
+		std::vector<const Job*> jobs; jobs.reserve(order.size());
+		for (const index_t job_index : order) {
+			jobs.emplace_back(&m_jobs->at(job_index));
+		}
+
+		const index_t stage_before = start_stage - 1;
+		std::vector<time_t> stage_release_dates(order.size(), 0);
+		for (const size_t job_index: order) {
+			stage_release_dates[job_index] = base_graph.makespan_at(stage_before, job_index).value_or(m_jobs->at(job_index).release_date());
+		}
+
+		using namespace sl::_internal;
+		for (size_t s /*stage*/ = start_stage; s < m_prod_line->stage_count(); s++) {
+			StageScheduler stage_scheduler(m_prod_line->at(s), s, jobs);
+			for (const size_t job_index : order) {
+				const Job& job = *jobs[job_index];
+				const auto schedule_result = stage_scheduler.schedule_job(job_index, stage_release_dates[job_index]);
+				if (!schedule_result) {
+					SL_INTERNAL_ERROR("Invalid schedule result: {}. Aborting schedule graph reconstruction", schedule_result.error());
+					return graph;
+				}
+				const auto [m, pred] = schedule_result.value();
+				const float normalized_p = job.task_at(s).processing_time() / m_prod_line->at(s).machine(m).speed();
+				const time_t finish = graph.add_task(s, job_index, pred, m, normalized_p).value_or(0);
+				stage_release_dates[job_index] = finish;
+			}
+		}
+		
+		return graph;
 	}
 	
 } // namespace sl

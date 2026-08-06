@@ -30,8 +30,8 @@ namespace sl
 		_internal::ScheduleGraph m_schedule_graph;
 
 		// cache important data
-		time_t m_tardiness {};
-		time_t m_makespan {};
+		mutable time_t m_tardiness {};
+		mutable time_t m_makespan {};
 
 	public:
 
@@ -46,6 +46,8 @@ namespace sl
 		void dump_to_file(const std::string_view path) const;
 		void dump_to_stream(std::ostream& ostream, const FileType file_type) const;
 
+		void local_search(const size_t max_iterations);
+
 	protected:
 
 		Schedule(const nnull_shared_ptr<const ProductionLine>& prod_line, const nnull_shared_ptr<const std::vector<Job>> jobs, const std::span<const index_t> job_order);
@@ -55,6 +57,7 @@ namespace sl
 		void update_tardiness();
 		void update_makespan();
 		void construct_graph();
+		_internal::ScheduleGraph reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, const std::span<const index_t> order);
 
 		friend class FlexibleFlowShop;
 

@@ -85,8 +85,8 @@ namespace sl::_internal
 		const index_t m_machine_index { null_index };
 		
 		Position m_position;
-		Position m_left_parent { null_index };
-		Position m_right_child { null_index };
+		Position m_left_parent {};
+		Position m_right_child {};
 		
 		JobData m_job_data;
 		CriticalPath m_critical_path;

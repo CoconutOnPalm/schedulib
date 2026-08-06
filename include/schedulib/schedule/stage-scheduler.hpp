@@ -13,16 +13,17 @@ namespace sl::_internal
 	{
 	private:
 
-		MachineAssigner m_machine_assigner;
-
-		// lives only inside an object owning std::vector<const Job>
+		// lives only inside an object owning std::vector<Job>
 		std::vector<MachineInternalSchedule> m_machine_schedule;
-		const std::vector<Job>& m_jobs;
+		const std::vector<const Job*> m_jobs;
 		index_t m_last_scheduled_job_index { _internal::null_index };
 		time_t m_current_time {0};
 
+		MachineAssigner m_machine_assigner;
+
 	public:
 
+		StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<const Job*>& jobs);
 		StageScheduler(const Stage& stage, const index_t stage_index, const std::vector<Job>& jobs);
 	
 		struct ScheduleResult { index_t machine{}; index_t predecessor{}; };
