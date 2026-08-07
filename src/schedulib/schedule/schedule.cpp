@@ -47,55 +47,15 @@ namespace sl
 		return jobs;
 	}
 
+	
 	void Schedule::dump_to_file(const std::string_view path) const
 	{
-		const static std::map<std::string, FileType> formatter_map = {
-			{".toml", FileType::TOML},
-			{".yaml", FileType::YAML},
-			{".yml",  FileType::YAML},
-			{".json", FileType::JSON},
-		};
-
-		std::filesystem::path filename(path);
-		std::ofstream fout(filename);
-
-		const std::string ext = filename.extension();
-		auto it = formatter_map.find(ext);
-		if (it == formatter_map.end()) {
-			SL_ERROR("'{}' file parser not available", ext);
-			SL_INFO("Parsers available for file formats: {}", formatter_map | std::views::keys);
-		} else {
-			dump_to_stream(fout, it->second);
-		}
+		dump_to_file_impl(m_schedule_graph, path);
 	}
 
 	void Schedule::dump_to_stream(std::ostream& ostream, const FileType file_type) const
 	{
-		const static std::function<void(std::ostream& ostr, toml::table&&)> toml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::toml_formatter{table}; };
-		const static std::function<void(std::ostream& ostr, toml::table&&)> yaml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::yaml_formatter{table}; };
-		const static std::function<void(std::ostream& ostr, toml::table&&)> json_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::json_formatter{table}; };
-		const static std::map<FileType, std::function<void(std::ostream& ofstr, toml::table&&)>> formatter_map = {
-			{FileType::TOML, toml_formatter},
-			{FileType::YAML, yaml_formatter},
-			{FileType::YAML, yaml_formatter},
-			{FileType::JSON, json_formatter},
-		};
-
-		auto dump_table = m_schedule_graph.dump(m_prod_line);
-		if (!dump_table.has_value()) {
-			SL_ERROR("Could not write schedule graph. Reason: {}", dump_table.error());
-			return;
-		}
-
-		toml::table table = dump_table.value();
-
-		auto it = formatter_map.find(file_type);
-		if (it == formatter_map.end()) {
-			SL_ERROR("'{}' file parser not available", file_type);
-			return;
-		} else {
-			it->second(ostream, std::move(table));
-		}
+		dump_to_stream_impl(m_schedule_graph, ostream, file_type);
 	}
 
 
@@ -169,9 +129,11 @@ namespace sl
 			return graph;
 		}
 
+		graph.clear_stages(start_stage);
+
 		std::vector<const Job*> jobs; jobs.reserve(order.size());
-		for (const index_t job_index : order) {
-			jobs.emplace_back(&m_jobs->at(job_index));
+		for (index_t i = 0; i < m_jobs->size(); i++) {
+			jobs.emplace_back(&m_jobs->at(i));
 		}
 
 		const index_t stage_before = start_stage - 1;
@@ -198,6 +160,57 @@ namespace sl
 		}
 		
 		return graph;
+	}
+
+	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::string_view path) const
+	{
+		const static std::map<std::string, FileType> formatter_map = {
+			{".toml", FileType::TOML},
+			{".yaml", FileType::YAML},
+			{".yml",  FileType::YAML},
+			{".json", FileType::JSON},
+		};
+
+		std::filesystem::path filename(path);
+		std::ofstream fout(filename);
+
+		const std::string ext = filename.extension();
+		auto it = formatter_map.find(ext);
+		if (it == formatter_map.end()) {
+			SL_ERROR("'{}' file parser not available", ext);
+			SL_INFO("Parsers available for file formats: {}", formatter_map | std::views::keys);
+		} else {
+			dump_to_stream_impl(graph, fout, it->second);
+		}
+	}
+
+	void Schedule::dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const
+	{
+		const static std::function<void(std::ostream& ostr, toml::table&&)> toml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::toml_formatter{table}; };
+		const static std::function<void(std::ostream& ostr, toml::table&&)> yaml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::yaml_formatter{table}; };
+		const static std::function<void(std::ostream& ostr, toml::table&&)> json_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::json_formatter{table}; };
+		const static std::map<FileType, std::function<void(std::ostream& ofstr, toml::table&&)>> formatter_map = {
+			{FileType::TOML, toml_formatter},
+			{FileType::YAML, yaml_formatter},
+			{FileType::YAML, yaml_formatter},
+			{FileType::JSON, json_formatter},
+		};
+
+		auto dump_table = graph.dump(m_prod_line);
+		if (!dump_table.has_value()) {
+			SL_ERROR("Could not write schedule graph. Reason: {}", dump_table.error());
+			return;
+		}
+
+		toml::table table = dump_table.value();
+
+		auto it = formatter_map.find(file_type);
+		if (it == formatter_map.end()) {
+			SL_ERROR("'{}' file parser not available", file_type);
+			return;
+		} else {
+			it->second(ostream, std::move(table));
+		}
 	}
 	
 } // namespace sl

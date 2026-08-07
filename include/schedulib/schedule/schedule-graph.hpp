@@ -32,6 +32,7 @@ namespace sl::_internal
 		~ScheduleGraph() = default;
 
 		auto add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error>;
+		void clear_stages(const index_t first_cleared_stage);
 
 		auto makespan_at(const index_t stage_index, const index_t job_index) const -> std::expected<time_t, Error>;
 		auto tardiness_at(const index_t job_index) const -> std::expected<time_t, Error>;

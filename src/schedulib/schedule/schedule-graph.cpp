@@ -73,6 +73,19 @@ namespace sl::_internal
 	}
 
 
+	void ScheduleGraph::clear_stages(const index_t first_cleared_stage)
+	{
+		if (first_cleared_stage >= m_graph.size()) {
+			SL_INTERNAL_ERROR("Clearing stage [{}] out of bounds [0,{})", first_cleared_stage, m_graph.size());
+			return;
+		}
+
+		for (index_t i = first_cleared_stage; i < m_graph.size(); i++) {
+			m_graph[i].clear();
+		}
+	}
+
+
 	std::expected<time_t, Error> ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const
 	{
 		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
