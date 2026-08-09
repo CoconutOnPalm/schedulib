@@ -2,6 +2,7 @@
 
 #include <format>
 #include <source_location>
+#include <debugging>
 
 #include "logger.hpp"
 #include "macro-flags.hpp"
@@ -29,7 +30,7 @@ namespace sl::_internal
 				std::println(std::cerr, "\033[2m| {}:{}:{}", location.file_name(), location.line(), location.column());
 				std::println(std::cerr, "| in '{}':\033[0m", location.function_name());
 				GlobalLogger::fatal(1, "ASSERTION FAILED: {}", expression);
-				std::abort();
+				std::breakpoint();
 			}
 		}
 	}

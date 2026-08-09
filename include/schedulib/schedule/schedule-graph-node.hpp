@@ -41,6 +41,12 @@ namespace sl::_internal
 			const index_t row { null_index };
 			const index_t col { null_index };
 		};
+
+		constexpr inline static Position null_pos { null_index, null_index };
+
+		friend bool operator==(const Position& left, const Position& right) {
+			return left.row == right.row && left.col == right.col;
+		}
 		
 	private:
 
@@ -107,15 +113,21 @@ namespace sl::_internal
 		inline Position position() const { return m_position; }
 		inline Position left() const { return m_left_parent; }
 		inline Position up() const { 
-			return Position{
-				.row = stage_index() > 0 && stage_index() != null_index ? stage_index() - 1 : null_index,
+			if (stage_index() == 0 || stage_index() == null_index) {
+				return null_pos;
+			}
+			return Position {
+				.row = stage_index() - 1,
 				.col = m_job_index,
 			};
 		}
 		inline Position right() const { return m_right_child; }
 		inline Position down() const {
+			if (stage_index() < m_max_stage || stage_index() == null_index) {
+				return null_pos;
+			}
 			return Position {
-				.row = stage_index() < m_max_stage && stage_index() != null_index ? stage_index() + 1 : null_index,
+				.row = stage_index() + 1,
 				.col = m_job_index,
 			};
 		}

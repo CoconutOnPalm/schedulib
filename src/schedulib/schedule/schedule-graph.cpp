@@ -2,6 +2,7 @@
 
 #include <expected>
 #include <queue>
+#include <algorithm>
 
 #include <schedulib/util/macros.hpp>
 #include <schedulib/util/error.hpp>
@@ -219,22 +220,44 @@ namespace sl::_internal
 				Cmax_node_index = j;
 			}
 		}
-		
-		// backtrack
-		std::queue<std::pair<SGNode*, time_t>> node_queue; // <nodeptr, time received from child>
-		
-		auto push_children = [&node_queue, this](const SGNode& node) -> void {
-			const time_t time = node.job().setup_start;
-			node_queue.push({&left(node), time});
-			node_queue.push({&up(node), time});
+
+		m_critical_blocks.clear();
+
+		struct QueuedNode {
+			SGNode* node;
+			time_t time;
+			nnull_shared_ptr<CriticalBlock> critical_block;
 		};
 		
-		node_queue.push(std::make_pair(&m_graph.back().at(Cmax_node_index), max_makespan));
+		// backtrack
+		std::queue<QueuedNode> node_queue; // time received from child
+		
+		auto push_children = [&node_queue, this](const SGNode& node, nnull_shared_ptr<CriticalBlock>& critical_block) -> void {
+			const time_t time = node.job().setup_start;
+			if (node.left() != SGNode::null_pos) {
+				node_queue.push({&left(node), time, critical_block});
+			}
+			if (node.up() != SGNode::null_pos) {
+				auto new_block = m_critical_blocks.emplace_back(std::make_shared<CriticalBlock>(node.up().row));
+				node_queue.push({&up(node), time, new_block});
+			}
+		};
+		
+		const index_t last_stage = m_graph.size() - 1;
+
+		{
+			auto& new_block = m_critical_blocks.emplace_back(std::make_shared<CriticalBlock>(last_stage, std::vector<index_t>{}));
+			node_queue.push({&m_graph.back().at(Cmax_node_index), max_makespan, new_block});
+		}
 
 		while (!node_queue.empty()) {
-			SL_ASSERT(node_queue.front().first);
+			SL_ASSERT(node_queue.front().node);
 
-			auto& [current, time] = node_queue.front();
+			auto& [current, time, critical_block] = node_queue.front();
+			// SGNode* const current = node_queue.front().node;
+			// const time_t time = node_queue.front().time;
+			// nnull_shared_ptr<CriticalBlock> critical_block = std::move(node_queue.front().critical_block);
+
 			node_queue.pop();
 			SGNode::Position node_pos = current->position();
 
@@ -242,14 +265,30 @@ namespace sl::_internal
 				continue; 
 			}
 
+			SL_ASSERT(critical_block);
 			SL_ASSERT(node_pos.row < m_graph.size());
 			SL_ASSERT(m_graph[node_pos.row].contains(node_pos.col));
 			
 			current->critical_path_backward(time);
 			
 			if (current->is_critical()) {
-				push_children(*current);
+				critical_block->jobs.push_back(node_pos.col);
+				push_children(*current, critical_block);
 			}
+		}
+
+		m_critical_blocks = std::ranges::to<std::vector>(m_critical_blocks
+			| std::views::filter([](const nnull_shared_ptr<CriticalBlock>& block) -> bool { return !block->jobs.empty(); })
+			| std::views::reverse
+		);
+
+		for (auto& block : m_critical_blocks) {
+			std::ranges::reverse(block->jobs);
+		}
+
+		SL_INFO("critical blocks:");
+		for (const auto& block : m_critical_blocks) {
+			std::println("[{}]: {}", block->stage, block->jobs);
 		}
 
 		m_cp_cached = true;

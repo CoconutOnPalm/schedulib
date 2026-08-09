@@ -15,6 +15,11 @@
 
 namespace sl::_internal
 {
+	struct CriticalBlock
+	{
+		const index_t stage;
+		std::vector<index_t> jobs;
+	};
 
 	class ScheduleGraph
 	{
@@ -23,6 +28,8 @@ namespace sl::_internal
 		std::vector<std::unordered_map<index_t, SGNode>> m_graph; // need const-time access
 		const std::vector<Job>& m_jobs; // guaranteed not to change, lifetime OK
 		mutable bool m_cp_cached { false }; // critical path cached? 
+
+		std::vector<nnull_shared_ptr<CriticalBlock>> m_critical_blocks;
 
 		SGNode null_node;
 
