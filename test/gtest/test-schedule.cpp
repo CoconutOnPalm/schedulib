@@ -43,11 +43,11 @@ protected:
 		, prod_line_0(std::make_unique<const sl::ProductionLine>(std::move(stages_0)))
 		, prod_line_empty(std::make_unique<const sl::ProductionLine>())
 		, jobs_0(std::make_shared<const std::vector<sl::Job>>(std::vector<sl::Job>{
-			sl::Job(prod_line_0->stage_count(), "J0",  5, 0, {sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_0->stage_count(), "J1", 15, 0, {sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_0->stage_count(), "J2", 25, 0, {sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_0->stage_count(), "J3", 35, 0, {sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_0->stage_count(), "J4", 45, 0, {sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_0->stage_count(), "J0",  5, 0, std::span<const sl::Task>{sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_0->stage_count(), "J1", 15, 0, std::span<const sl::Task>{sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_0->stage_count(), "J2", 25, 0, std::span<const sl::Task>{sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_0->stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_0->stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
 		}))
 		, jobs_empty(std::make_shared<const std::vector<sl::Job>>())
 		, schedule_0(prod_line_0, jobs_0, std::vector<sl::index_t>{0, 2, 1, 4, 3})

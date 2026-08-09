@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.31)
 
 project(schedulib)
 
-SET(CMAKE_CXX_STANDARD 23)
+SET(CMAKE_CXX_STANDARD 26)
 SET(FLAGS_DEBUG -Wall -Wpedantic -g)
 SET(FLAGS_RELEASE -Wall -Wpedantic -O3 -DNDEBUG)
 
