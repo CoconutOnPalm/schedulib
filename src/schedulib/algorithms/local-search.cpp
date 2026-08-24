@@ -1,21 +1,63 @@
 #include <schedulib/schedule/schedule.hpp>
 
+#include <ranges>
 
 namespace sl
 {
+	static std::vector<index_t> swap_jobs(const std::span<const index_t> order, const index_t a, const index_t b)
+	{
+		index_t idx_a = _internal::null_index;
+		index_t idx_b = _internal::null_index;
+		for (size_t i = 0; i < order.size(); i++) {
+			if (order[i] == a) { 
+				idx_a = i;
+				if (idx_a != _internal::null_index && idx_b != _internal::null_index) {
+					break;
+				} 
+			}
+			else if (order[i] == b) {
+				idx_b = i;
+				if (idx_a != _internal::null_index && idx_b != _internal::null_index) {
+					break;
+				} 
+			}
+		}
+
+		SL_ASSERT(idx_a != _internal::null_index);
+		SL_ASSERT(idx_b != _internal::null_index);
+
+		std::vector<index_t> swapped = std::ranges::to<std::vector>(order);
+		std::swap(swapped[idx_a], swapped[idx_b]);
+		return swapped;
+	}
 
 	void Schedule::local_search(const size_t max_iterations)
 	{
 		using namespace sl::_internal;
-		const float target_makespan = makespan();
-		const float target_tardiness = tardiness();
+		float target_makespan = makespan();
+		float target_tardiness = tardiness();
+		m_schedule_graph.update();
+		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(m_schedule_graph);
 
-		const std::vector<index_t> order {0, 1, 5, 3, 4, 2};
-		const ScheduleGraph new_graph = reconstruct_graph(m_schedule_graph, 1, order);
-		dump_to_file_impl(new_graph, "dev/exp_localsearch.yaml");
 		for (size_t i = 0; i < max_iterations; i++) {
-
+			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
+				std::vector<index_t> order = best_graph->partial_order(stage);
+				auto moves = best_graph->n5_moves(stage);
+				for (const auto& [a, b] : moves) {
+					std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, swap_jobs(order, a, b)));
+					const float makespan = new_graph->makespan();
+					const float tardiness = new_graph->tardiness();
+					if (makespan < target_makespan) {
+						best_graph = std::move(new_graph);
+						target_makespan = makespan;
+						target_tardiness = tardiness;
+					}
+				}
+			}
 		}
+		SL_INFO("NEW MAKESPAN:  {}", target_makespan);
+		SL_INFO("NEW TARDINESS: {}", target_tardiness);
+		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
 	}
 	
 } // namespace sl

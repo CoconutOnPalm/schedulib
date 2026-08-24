@@ -75,5 +75,5 @@ int main()
 	test("erd", ffshop.erd(), "dev/erd.yaml");
 	test("rand", ffshop.random(std::mt19937{0}), "dev/rand.yaml");
 
-	ffshop.bpss(2.0f, 2.0f).local_search(0);
+	ffshop.bpss(2.0f, 2.0f).local_search(10);
 }

@@ -54,10 +54,10 @@ protected:
 			sl::Job(prod_line_2.stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
 			sl::Job(prod_line_2.stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
 		})
-		, graph_0(stages_0.size(), jobs_0)
-		, graph_1(stages_1.size(), jobs_1)
-		, graph_2(stages_2.size(), jobs_2)
-		, graph_empty(0, jobs_empty)
+		, graph_0(stages_0.size(), jobs_0, std::vector<sl::index_t>{0, 1, 2, 3, 4})
+		, graph_1(stages_1.size(), jobs_1, std::vector<sl::index_t>{0, 1, 2, 3, 4})
+		, graph_2(stages_2.size(), jobs_2, std::vector<sl::index_t>{0, 1, 2, 3, 4})
+		, graph_empty(0, jobs_empty, {})
 	{
 
 	}

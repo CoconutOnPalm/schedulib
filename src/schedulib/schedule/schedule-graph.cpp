@@ -11,9 +11,10 @@
 namespace sl::_internal
 {
 
-	ScheduleGraph::ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs)
+	ScheduleGraph::ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs, const std::span<const index_t> order)
 		: m_graph(stage_count, std::unordered_map<index_t, SGNode>{})
 		, m_jobs(jobs)
+		, m_order(stage_count, std::ranges::to<std::vector>(order))
 		, null_node(null_index, null_index, null_index, SGNode::JobData(0, 0, 0, 0, 0, Job(0, "", 0, 0, 0)), SGNode::Position{})
 	{}
 
@@ -74,7 +75,7 @@ namespace sl::_internal
 	}
 
 
-	void ScheduleGraph::clear_stages(const index_t first_cleared_stage)
+	void ScheduleGraph::clear_stages(const index_t first_cleared_stage, const std::span<const index_t> order)
 	{
 		if (first_cleared_stage >= m_graph.size()) {
 			SL_INTERNAL_ERROR("Clearing stage [{}] out of bounds [0,{})", first_cleared_stage, m_graph.size());
@@ -83,7 +84,13 @@ namespace sl::_internal
 
 		for (index_t i = first_cleared_stage; i < m_graph.size(); i++) {
 			m_graph[i].clear();
+			m_order[i] = std::ranges::to<std::vector>(order);
 		}
+	}
+
+	void ScheduleGraph::update()
+	{
+		update_critical_path();
 	}
 
 
@@ -100,6 +107,20 @@ namespace sl::_internal
 		return node.makespan();
 	}
 
+	float ScheduleGraph::makespan() const
+	{
+		if (m_graph.empty()) { return 0; }
+
+		const size_t last_stage = m_graph.size() - 1;
+
+		// last stage may contain multiple machines - search the entire stage
+		time_t Cmax = std::numeric_limits<time_t>::min();
+		for (index_t job_index : m_order[last_stage]) {
+			Cmax = std::max(Cmax, makespan_at(last_stage, job_index).value_or(Cmax));
+		}
+		return Cmax;
+	}
+
 	std::expected<time_t, Error> ScheduleGraph::tardiness_at(const index_t job_index) const
 	{
 		SL_SOFT_ASSERT(!m_graph.empty(), ErrorCode::TARGET_EMPTY, "schedule graph is empty");
@@ -111,6 +132,52 @@ namespace sl::_internal
 
 		const SGNode& node = node_itr->second;
 		return node.tardiness();
+	}
+
+	float ScheduleGraph::tardiness() const
+	{
+		if (m_graph.empty()) { return 0; }
+		const size_t last_stage = m_graph.size() - 1;
+		
+		float sum = 0.f;
+		for (index_t job_index : m_order[last_stage]) {
+			sum += tardiness_at(job_index).value_or(0);
+		}
+		return sum;
+	}
+
+
+	std::vector<index_t> ScheduleGraph::partial_order(const index_t stage) const
+	{
+		SL_ASSERT(stage < m_order.size());
+		return m_order[stage];
+	}
+
+
+	std::vector<std::pair<index_t, index_t>> ScheduleGraph::n5_moves(const index_t stage) const
+	{
+		SL_ASSERT(m_critical_blocks.contains(stage));
+
+		std::vector<std::pair<index_t, index_t>> moves;
+		const auto& blocks = m_critical_blocks.at(stage);
+		for (const auto& [stage, jobs] : blocks) {
+			if (jobs.size() < 2) { 
+				continue; 
+			} else if (jobs.size() == 2) {
+				moves.push_back({jobs[0], jobs[1]});
+			} else {
+				const size_t back = jobs.size() - 1;
+				moves.push_back({jobs[0], jobs[1]});
+				moves.push_back({jobs[back], jobs[back - 1]});
+			}
+		}
+
+		SL_INFO("MOVES FOR STAGE [{}]", stage);
+		for (const auto& [left, right] : moves) {
+			std::println("{} <=> {}", left, right);
+		}
+
+		return moves;
 	}
 
 
@@ -221,7 +288,7 @@ namespace sl::_internal
 			}
 		}
 
-		m_critical_blocks.clear();
+		std::vector<nnull_shared_ptr<CriticalBlock>> critical_blocks_vec;
 
 		struct QueuedNode {
 			SGNode* node;
@@ -232,13 +299,13 @@ namespace sl::_internal
 		// backtrack
 		std::queue<QueuedNode> node_queue; // time received from child
 		
-		auto push_children = [&node_queue, this](const SGNode& node, nnull_shared_ptr<CriticalBlock>& critical_block) -> void {
+		auto push_children = [&node_queue, &critical_blocks_vec, this](const SGNode& node, nnull_shared_ptr<CriticalBlock>& critical_block) -> void {
 			const time_t time = node.job().setup_start;
 			if (node.left() != SGNode::null_pos) {
 				node_queue.push({&left(node), time, critical_block});
 			}
 			if (node.up() != SGNode::null_pos) {
-				auto new_block = m_critical_blocks.emplace_back(std::make_shared<CriticalBlock>(node.up().row));
+				auto new_block = critical_blocks_vec.emplace_back(std::make_shared<CriticalBlock>(node.up().row));
 				node_queue.push({&up(node), time, new_block});
 			}
 		};
@@ -246,7 +313,7 @@ namespace sl::_internal
 		const index_t last_stage = m_graph.size() - 1;
 
 		{
-			auto& new_block = m_critical_blocks.emplace_back(std::make_shared<CriticalBlock>(last_stage, std::vector<index_t>{}));
+			auto& new_block = critical_blocks_vec.emplace_back(std::make_shared<CriticalBlock>(last_stage, std::vector<index_t>{}));
 			node_queue.push({&m_graph.back().at(Cmax_node_index), max_makespan, new_block});
 		}
 
@@ -277,18 +344,23 @@ namespace sl::_internal
 			}
 		}
 
-		m_critical_blocks = std::ranges::to<std::vector>(m_critical_blocks
+		critical_blocks_vec = std::ranges::to<std::vector>(critical_blocks_vec
 			| std::views::filter([](const nnull_shared_ptr<CriticalBlock>& block) -> bool { return !block->jobs.empty(); })
 			| std::views::reverse
 		);
 
-		for (auto& block : m_critical_blocks) {
+		for (auto& block : critical_blocks_vec) {
 			std::ranges::reverse(block->jobs);
 		}
 
 		SL_INFO("critical blocks:");
-		for (const auto& block : m_critical_blocks) {
+		for (const auto& block : critical_blocks_vec) {
 			std::println("[{}]: {}", block->stage, block->jobs);
+		}
+
+		m_critical_blocks.clear();
+		for (const nnull_shared_ptr<CriticalBlock>& block : critical_blocks_vec) {
+			m_critical_blocks[block->stage].emplace_back(*block);
 		}
 
 		m_cp_cached = true;

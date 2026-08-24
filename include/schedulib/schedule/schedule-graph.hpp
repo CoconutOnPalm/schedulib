@@ -27,24 +27,35 @@ namespace sl::_internal
 
 		std::vector<std::unordered_map<index_t, SGNode>> m_graph; // need const-time access
 		const std::vector<Job>& m_jobs; // guaranteed not to change, lifetime OK
+		std::vector<std::vector<index_t>> m_order; // topological order in each stage
 		mutable bool m_cp_cached { false }; // critical path cached? 
 
-		std::vector<nnull_shared_ptr<CriticalBlock>> m_critical_blocks;
+		std::unordered_map<index_t, std::vector<CriticalBlock>> m_critical_blocks;
 
 		SGNode null_node;
 
 	public:
 
-		ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs);
+		ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs, const std::span<const index_t> order);
+		ScheduleGraph(const ScheduleGraph&) = default;
+		ScheduleGraph(ScheduleGraph&&) = default;
 		~ScheduleGraph() = default;
 
 		auto add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error>;
-		void clear_stages(const index_t first_cleared_stage);
+		void clear_stages(const index_t first_cleared_stage, const std::span<const index_t> order);
+		void update();
 
 		auto makespan_at(const index_t stage_index, const index_t job_index) const -> std::expected<time_t, Error>;
+		float makespan() const;
 		auto tardiness_at(const index_t job_index) const -> std::expected<time_t, Error>;
+		float tardiness() const;
+
+		std::vector<index_t> partial_order(const index_t stage) const;
+
+		std::vector<std::pair<index_t, index_t>> n5_moves(const index_t stage) const;
 
 		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
+
 
 	private:
 
