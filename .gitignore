@@ -43,7 +43,13 @@
 # build specific
 build/
 .vscode/
+
+# test
 dev/
+images/
 
 # gtest binary
 test/gtests
+
+# venv
+.venv
