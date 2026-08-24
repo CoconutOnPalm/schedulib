@@ -2,7 +2,6 @@
 
 #include <format>
 #include <source_location>
-#include <debugging>
 
 #include "logger.hpp"
 #include "macro-flags.hpp"
@@ -20,7 +19,9 @@
 // Logs internal error message - aborts
 #define SL_INTERNAL_ERROR(msg, ...) ::sl::_internal::GlobalLogger::internal_error(__FILE__, __LINE__, msg, ## __VA_ARGS__)
 
-
+// TODO: remove after full g++-16 support for the latest Ubuntu LTS
+#ifdef __cpp_lib_debugging
+#include <debugging>
 namespace sl::_internal
 {
 	inline void _assert(const bool result, const std::string_view expression, const std::source_location location = std::source_location::current())
@@ -35,6 +36,23 @@ namespace sl::_internal
 		}
 	}
 }
+#else
+#include <csignal>
+namespace sl::_internal
+{
+	inline void _assert(const bool result, const std::string_view expression, const std::source_location location = std::source_location::current())
+	{
+		if constexpr (is_debug) {
+			if (!result) {
+				std::println(std::cerr, "\033[2m| {}:{}:{}", location.file_name(), location.line(), location.column());
+				std::println(std::cerr, "| in '{}':\033[0m", location.function_name());
+				GlobalLogger::fatal(1, "ASSERTION FAILED: {}", expression);
+				std::raise(SIGINT);
+			}
+		}
+	}
+}
+#endif
 
 
 #define SL_ASSERT(expression) ::sl::_internal::_assert(static_cast<bool>(expression), #expression)
