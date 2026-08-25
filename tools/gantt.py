@@ -1,4 +1,4 @@
-#!/bin/python3
+#!/usr/bin/env python3
 
 import os
 import argparse
@@ -7,8 +7,6 @@ import yaml
 
 from copy import deepcopy
 from typing import Any
-import plotly.figure_factory as ff
-import plotly.express as px
 import plotly.graph_objects as go
 
 class InvalidFileExtension(Exception):
