@@ -246,7 +246,7 @@ def generate_colors(names: list[str], saturation: float = 0.65, value: float = 0
     return colors
 
 
-def generate_gantt(prod_line: ProductionLine) -> None:
+def generate_gantt(prod_line: ProductionLine, img_path: str) -> None:
     schedule = []
     colors: dict[str, tuple[float, float, float]] = generate_colors(list(prod_line.jobs.keys()))
 
@@ -310,10 +310,17 @@ def generate_gantt(prod_line: ProductionLine) -> None:
         )
 
     fig.update_layout(barmode="overlay")
-    fig.show()
+    if len(img_path) == 0:
+        fig.show()
+    else:
+        try:
+            fig.write_image(img_path)
+        except (Exception) as ex:
+            print(f"Error: Could not save plot to {img_path}. Reason: {ex}")
 
 
-def parse_args() -> str:
+
+def parse_args() -> tuple[str, str] :
     parser = argparse.ArgumentParser(
         prog="Gantt Chart Generator",
         description="Generates gantt chart of a flexible flow shop schedule generated with schedulib"
@@ -321,13 +328,16 @@ def parse_args() -> str:
 
     parser.add_argument("-v", "--version", action='version', version='%(prog)s 0.1')
     parser.add_argument("filename", type=str, help=f"currently supported: {supported_ext}")
+    parser.add_argument("--img", nargs='?', type=str, help=f"output into image file\nsupported extensions: .png, .svg, .jpg, .html")
 
     parsed_args = parser.parse_args()
-    return parsed_args.filename
+    filename: str = parsed_args.filename
+    img_path: str = parsed_args.img if parsed_args.img != None else ""
+    return (filename, img_path)
 
 
 def main():
-    filename: str = parse_args()
+    filename, img_path = parse_args()
 
     prod_line: ProductionLine
     try:
@@ -335,7 +345,7 @@ def main():
     except (FileNotFoundError, UnsupportedError, InvalidFileExtension) as ex:
         print(f"Error: {ex}")
     finally:
-        generate_gantt(prod_line)
+        generate_gantt(prod_line, img_path)
 
 if __name__ == "__main__":
     main()
