@@ -40,6 +40,7 @@ namespace sl
 		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(m_schedule_graph);
 
 		for (size_t i = 0; i < max_iterations; i++) {
+			bool improvement = false;
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
 				std::vector<index_t> order = best_graph->partial_order(stage);
 				auto moves = best_graph->n5_moves(stage);
@@ -48,11 +49,17 @@ namespace sl
 					const float makespan = new_graph->makespan();
 					const float tardiness = new_graph->tardiness();
 					if (makespan < target_makespan) {
+						improvement = true;
 						best_graph = std::move(new_graph);
 						target_makespan = makespan;
 						target_tardiness = tardiness;
 					}
 				}
+			}
+
+			if (!improvement) {
+				SL_INFO("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
+				break;
 			}
 		}
 		SL_INFO("NEW MAKESPAN:  {}", target_makespan);
