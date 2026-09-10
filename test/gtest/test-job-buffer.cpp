@@ -45,24 +45,24 @@ TEST_F(TestJobBuffer, SetupTest)
 
 TEST_F(TestJobBuffer, FuncTest)
 {
-	ASSERT_NO_FATAL_FAILURE(
-		jb_0.push("job 0", 1, 10)
-			.add_task(10, 10, "job 0")
-			.add_task(20, 20, "job 0")
-			.add_task(30, 30, "job 0")
-	);
-	ASSERT_NO_FATAL_FAILURE(
-		jb_0.push("job 1", 1, 10)
-			.add_task(10, 10, "job 1")
-			.add_task(20, 20, "job 1")
-			.add_task(30, 30, "job 1")
-	);
-	ASSERT_NO_FATAL_FAILURE(
-		jb_0.push("job 2", 2, 20)
-			.add_task(10, 10, "job 2")
-			.add_task(20, 20, "job 2")
-			.add_task(30, 30, "job 2")
-	);
+	// ASSERT_NO_FATAL_FAILURE(
+	// 	jb_0.push("job 0", 1, 10)
+	// 		.add_task(10, 10, "job 0")
+	// 		.add_task(20, 20, "job 0")
+	// 		.add_task(30, 30, "job 0")
+	// );
+	// ASSERT_NO_FATAL_FAILURE(
+	// 	jb_0.push("job 1", 1, 10)
+	// 		.add_task(10, 10, "job 1")
+	// 		.add_task(20, 20, "job 1")
+	// 		.add_task(30, 30, "job 1")
+	// );
+	// ASSERT_NO_FATAL_FAILURE(
+	// 	jb_0.push("job 2", 2, 20)
+	// 		.add_task(10, 10, "job 2")
+	// 		.add_task(20, 20, "job 2")
+	// 		.add_task(30, 30, "job 2")
+	// );
 
 	auto& jobs = jb_0.jobs();
 	

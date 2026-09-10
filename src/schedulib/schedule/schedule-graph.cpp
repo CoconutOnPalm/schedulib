@@ -180,11 +180,22 @@ namespace sl::_internal
 		return moves;
 	}
 
+    std::vector<std::pair<index_t, index_t>> ScheduleGraph::all_moves(const index_t stage) const
+    {
+		std::vector<std::pair<index_t, index_t>> moves;
+		const size_t n = m_jobs.size();;
+		moves.reserve(n * (n - 1) / 2); // exactly \sum{i=1}{n} i elements
+		for (index_t i = 0; i < n; i++) {
+			for (index_t j = i + 1; j < n; j++) {
+				moves.push_back({i, j});
+			}
+		}
+		return moves;
+    }
+
 
 	auto ScheduleGraph::dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>
 	{
-		SL_SOFT_ASSERT(prod_line, ErrorCode::NULL_VARIABLE, "production line is null");
-
 		// treat as const (even though it is not) to avoid forcing user to manually update cp before dump
 		(const_cast<ScheduleGraph*>(this))->update_critical_path();
 
@@ -210,12 +221,23 @@ namespace sl::_internal
 		toml::array t_jobs;
 		for (size_t i = 0; i < m_jobs.size(); i++) {
 			const Job& job = m_jobs[i];
+			toml::array t_tasks;
+			for (size_t s = 0; s < prod_line->stage_count(); s++) {
+				const Task& task = job.task_at(s);
+				toml::table t_task = toml::table{
+					{ "stage-index", static_cast<int64_t>(s) },
+					{ "s", task.setup_time() },
+					{ "p", task.processing_time() },
+				};
+				t_tasks.push_back(std::move(t_task));
+			}
 			toml::table t_job = toml::table{
 				{ "name", job.name() },
 				{ "index", static_cast<int64_t>(i) },
 				{ "release", job.release_date() },
 				{ "due", job.due_date() },
 				{ "weight", job.weight() },
+				{ "tasks", std::move(t_tasks) },
 			};
 			t_jobs.push_back(std::move(t_job));
 		}
@@ -353,10 +375,10 @@ namespace sl::_internal
 			std::ranges::reverse(block->jobs);
 		}
 
-		SL_INFO("critical blocks:");
-		for (const auto& block : critical_blocks_vec) {
-			std::println("[{}]: {}", block->stage, block->jobs);
-		}
+		// SL_INFO("critical blocks:");
+		// for (const auto& block : critical_blocks_vec) {
+		// 	std::println("[{}]: {}", block->stage, block->jobs);
+		// }
 
 		m_critical_blocks.clear();
 		for (const nnull_shared_ptr<CriticalBlock>& block : critical_blocks_vec) {

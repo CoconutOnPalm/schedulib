@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "../util/not-null.hpp"
+#include "../util/io.hpp"
 #include "../production-line/production-line.hpp"
 #include "../job/job.hpp"
 #include "schedule-graph.hpp"
@@ -11,14 +12,6 @@
 
 namespace sl
 {
-	enum class FileType {
-		YAML,
-		TOML,
-		JSON,
-
-		_COUNT // keep last
-	};
-
 	class Schedule
 	{
 	private:

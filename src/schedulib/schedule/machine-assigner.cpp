@@ -35,6 +35,9 @@ namespace sl::_internal
 			total_processing_time += j->task_at(stage_index).processing_time();
 		}
 
+		SL_ASSERT(total_machine_speed != 0.f);
+		SL_ASSERT(total_processing_time != 0.f);
+
 		float mlowb = 0; // machine lower bound
 		for (const index_t m : m_machine_order) {
 			const float a = mlowb;

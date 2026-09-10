@@ -20,7 +20,13 @@ FetchContent_Declare(
     GIT_TAG        v3.4.0
 )
 
-FetchContent_MakeAvailable(googletest tomlplusplus)
+FetchContent_Declare (
+   yamlcpp
+   GIT_REPOSITORY https://github.com/jbeder/yaml-cpp.git
+   GIT_TAG yaml-cpp-0.9.0
+)
+
+FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp)
 
 
 file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp)
@@ -28,21 +34,21 @@ file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp)
 # release
 add_library(schedulib SHARED ${SCHEDULIB_SRC})
 target_compile_options(schedulib PRIVATE ${FLAGS_RELEASE})
-target_link_libraries(schedulib PUBLIC stdc++exp tomlplusplus::tomlplusplus)
+target_link_libraries(schedulib PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp)
 target_include_directories(schedulib PUBLIC include)
 set_target_properties(schedulib PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
 # debug
 add_library(schedulib_dbg SHARED ${SCHEDULIB_SRC})
 target_compile_options(schedulib_dbg PRIVATE ${FLAGS_DEBUG})
-target_link_libraries(schedulib_dbg PUBLIC stdc++exp tomlplusplus::tomlplusplus)
+target_link_libraries(schedulib_dbg PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp)
 target_include_directories(schedulib_dbg PUBLIC include)
 set_target_properties(schedulib_dbg PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
 # playground
 add_executable(playground test/playground.cpp)
 target_compile_options(playground PRIVATE ${FLAGS_DEBUG})
-target_link_libraries(playground PRIVATE stdc++exp schedulib_dbg tomlplusplus::tomlplusplus)
+target_link_libraries(playground PRIVATE stdc++exp schedulib_dbg tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp)
 
 
 file(GLOB_RECURSE GTEST-SRC test/gtest/*.cpp)

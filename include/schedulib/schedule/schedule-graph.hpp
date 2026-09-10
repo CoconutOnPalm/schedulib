@@ -53,6 +53,7 @@ namespace sl::_internal
 		std::vector<index_t> partial_order(const index_t stage) const;
 
 		std::vector<std::pair<index_t, index_t>> n5_moves(const index_t stage) const;
+		std::vector<std::pair<index_t, index_t>> all_moves(const index_t stage) const;
 
 		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
 

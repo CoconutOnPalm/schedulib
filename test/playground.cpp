@@ -60,13 +60,20 @@ int main()
 	sl::JobBuffer job_buffer(prod_line.stage_count());
 	for (size_t i = 0; i < test_input.size(); i++)
 	{
-		sl::Job& job = job_buffer.push(std::format("Job {}", i), test_input[i].r, test_input[i].d, test_input[i].w);
+		std::vector<sl::Task> tasks;
 		for (size_t stage = 0; stage < prod_line.stage_count(); stage++) {
-			job.add_task(stage, test_input[i].p, setup_times[i][stage]);
+			tasks.emplace_back(stage, test_input[i].p, setup_times[i][stage]);
 		}
+		sl::Job& job = job_buffer.push(prod_line.stage_count(), std::format("Job {}", i), test_input[i].r, test_input[i].d, std::move(tasks), test_input[i].w);
 	}
 
 	sl::FlexibleFlowShop ffshop(std::move(prod_line), std::move(job_buffer));
+	// auto loaded = sl::load_from_file<sl::TomlSerializer>("dev/bpss.toml");
+	// if (!loaded.has_value()) {
+	// 	SL_ERROR("{}", loaded.error());
+	// 	return 1;
+	// }
+	// sl::FlexibleFlowShop ffshop = loaded.value();
 
 	test("bpss", ffshop.bpss(2.0f, 2.0f), "dev/bpss.yaml");
 	test("wspt", ffshop.wspt(), "dev/wspt.yaml");
@@ -76,5 +83,5 @@ int main()
 	test("rand", ffshop.random(std::mt19937{0}), "dev/rand.yaml");
 
 	ffshop.bpss(2, 2).local_search(100);
-	ffshop.erd().local_search(100);
+	// ffshop.erd().local_search(100);
 }

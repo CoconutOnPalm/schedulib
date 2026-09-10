@@ -11,6 +11,11 @@ namespace sl
 		DOMAIN_ERROR,
 		TARGET_EMPTY,
 		BAD_CAST,
+		INVALID_FILE_EXTENSION,
+		FILE_NOT_FOUND,
+		INPUT_ERROR,
+		INVALID_TYPE,
+		PARSE_ERROR,
 	};
 } // namespace sl
 
@@ -27,6 +32,11 @@ struct std::formatter<sl::ErrorCode, char_T> : std::formatter<std::string>
 				case sl::ErrorCode::DOMAIN_ERROR: return "DOMAIN-ERROR";
 				case sl::ErrorCode::TARGET_EMPTY: return "TARGET-EMPTY";
 				case sl::ErrorCode::BAD_CAST: return "BAD-CAST";
+				case sl::ErrorCode::INVALID_FILE_EXTENSION: return "INVALID-FILE-EXTENSION";
+				case sl::ErrorCode::FILE_NOT_FOUND: return "FILE-NOT-FOUND";
+				case sl::ErrorCode::INPUT_ERROR: return "INPUT-ERROR";
+				case sl::ErrorCode::INVALID_TYPE: return "INVALID-TYPE";
+				case sl::ErrorCode::PARSE_ERROR: return "PARSE-ERROR";
 				default: return "UNDEFINED";
 			}
 		};

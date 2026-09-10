@@ -147,23 +147,15 @@ namespace sl
 
 	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::string_view path) const
 	{
-		const static std::map<std::string, FileType> formatter_map = {
-			{".toml", FileType::TOML},
-			{".yaml", FileType::YAML},
-			{".yml",  FileType::YAML},
-			{".json", FileType::JSON},
-		};
-
 		std::filesystem::path filename(path);
 		std::ofstream fout(filename);
 
-		const std::string ext = filename.extension();
-		auto it = formatter_map.find(ext);
-		if (it == formatter_map.end()) {
-			SL_ERROR("'{}' file parser not available", ext);
-			SL_INFO("Parsers available for file formats: {}", formatter_map | std::views::keys);
+		auto extension = FileExtension::extension(filename);
+		if (!extension.has_value()) {
+			SL_ERROR("{}", extension.error().message());
+			SL_INFO("Parsers available for file formats: {}", FileExtension::available());
 		} else {
-			dump_to_stream_impl(graph, fout, it->second);
+			dump_to_stream_impl(graph, fout, extension.value());
 		}
 	}
 

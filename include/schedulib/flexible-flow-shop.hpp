@@ -10,7 +10,6 @@
 #include "job/job-buffer.hpp"
 #include "schedule/schedule.hpp"
 
-
 namespace sl
 {
 	

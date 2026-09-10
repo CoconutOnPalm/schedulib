@@ -36,6 +36,9 @@ namespace sl::_internal
 		}
 	}
 }
+
+#define SL_UNREACHABLE do { SL_INTERNAL_ERROR("should not have reached"); std::breakpoint(); } while (false)
+
 #else
 #include <csignal>
 namespace sl::_internal
@@ -52,6 +55,9 @@ namespace sl::_internal
 		}
 	}
 }
+
+#define SL_UNREACHABLE do { SL_INTERNAL_ERROR("should not have reached"); std::raise(SIGTRAP); } while (false)
+
 #endif
 
 
@@ -59,9 +65,13 @@ namespace sl::_internal
 
 #define SL_SOFT_ASSERT(expression, error_code, msg, ...) if (!(expression)) { SL_INTERNAL_ERROR(msg, ## __VA_ARGS__); return std::unexpected(::sl::Error(error_code, std::format(msg, ## __VA_ARGS__))); }
 
+#define SL_SOFT_ERROR(expression, error_code, msg, ...) if (!(expression)) { SL_ERROR(msg, ## __VA_ARGS__); return std::unexpected(::sl::Error(error_code, std::format(msg, ## __VA_ARGS__))); }
+
 #define SL_QUIET_ASSERT(expression, error_code, msg, ...) if (!(expression)) { return std::unexpected(::sl::Error(error_code, std::format(msg, ## __VA_ARGS__))); }
 
 #define SL_RECOVERABLE_ASSERT(expression, ret_val, msg, ...) if (!(expression)) { SL_INTERNAL_ERROR(msg, ## __VA_ARGS__); return ret_val; }
+
+#define SL_RETURN_ON_ERROR(expression, error_code, msg, ...) if (!(expression)) { SL_ERROR(msg, ## __VA_ARGS__); return std::unexpected(::sl::Error(error_code, std::format(msg, ## __VA_ARGS__))); }
 
 #define SL_FLOAT_EQ(a, b) ::sl::_internal::float_equal<float>(a, b, std::numeric_limits<float>::epsilon())
 

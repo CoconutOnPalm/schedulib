@@ -9,17 +9,17 @@ namespace sl
 		index_t idx_a = _internal::null_index;
 		index_t idx_b = _internal::null_index;
 		for (size_t i = 0; i < order.size(); i++) {
-			if (order[i] == a) { 
+			if (order[i] == a) {
 				idx_a = i;
 				if (idx_a != _internal::null_index && idx_b != _internal::null_index) {
 					break;
-				} 
+				}
 			}
 			else if (order[i] == b) {
 				idx_b = i;
 				if (idx_a != _internal::null_index && idx_b != _internal::null_index) {
 					break;
-				} 
+				}
 			}
 		}
 
@@ -44,11 +44,13 @@ namespace sl
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
 				std::vector<index_t> order = best_graph->partial_order(stage);
 				auto moves = best_graph->n5_moves(stage);
+				// auto moves = best_graph->all_moves(stage);
 				for (const auto& [a, b] : moves) {
 					std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, swap_jobs(order, a, b)));
 					const float makespan = new_graph->makespan();
 					const float tardiness = new_graph->tardiness();
 					if (makespan < target_makespan) {
+						SL_INFO("pass {}: improving move = [{}]({}, {})", i, stage, a, b);
 						improvement = true;
 						best_graph = std::move(new_graph);
 						target_makespan = makespan;
@@ -66,5 +68,5 @@ namespace sl
 		SL_INFO("NEW TARDINESS: {}", target_tardiness);
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
 	}
-	
+
 } // namespace sl
