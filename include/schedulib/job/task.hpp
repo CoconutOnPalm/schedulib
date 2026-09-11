@@ -13,26 +13,26 @@ namespace sl
 	{
 	private:
 	
-		index_t m_stage_index {};		// const
 		time_t m_setup_time {};			// const
 		time_t m_processing_time {};	// const
-		uint64_t m_family_uuid {0};		// const
+		index_t m_stage_index {};		// const
+		uint64_t m_family_uuid {_internal::null_index};		// const
 
 		std::unique_ptr<setup_policy::SetupPolicyBase> m_setup_policy;
 		
 	public:
 
-		Task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const uint64_t family_uuid = 0)
-			: m_stage_index(stage_index)
-			, m_setup_time(setup_time)
+		Task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const uint64_t family_uuid = _internal::null_index)
+			: m_setup_time(setup_time)
 			, m_processing_time(processing_time)
+			, m_stage_index(stage_index)
 			, m_family_uuid{family_uuid}
 			, m_setup_policy(std::make_unique<setup_policy::Default>())
 		{}
 		Task(const Task& other)
-			: m_stage_index(other.m_stage_index)
-			, m_setup_time(other.m_setup_time)
+			: m_setup_time(other.m_setup_time)
 			, m_processing_time(other.m_processing_time)
+			, m_stage_index(other.m_stage_index)
 			, m_family_uuid(other.m_family_uuid)
 			, m_setup_policy(other.m_setup_policy->clone())
 		{}

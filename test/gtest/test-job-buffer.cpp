@@ -37,10 +37,10 @@ protected:
 
 TEST_F(TestJobBuffer, SetupTest)
 {
-	EXPECT_TRUE(jb_0.jobs().empty());
-	EXPECT_TRUE(jb_1.jobs().empty());
-	EXPECT_EQ(jb_0_a.jobs(), jb_0.jobs());
-	EXPECT_TRUE(jb_empty.jobs().empty());
+	EXPECT_TRUE(jb_0.jobs()->empty());
+	EXPECT_TRUE(jb_1.jobs()->empty());
+	EXPECT_EQ(*jb_0_a.jobs(), *jb_0.jobs());
+	EXPECT_TRUE(jb_empty.jobs()->empty());
 }
 
 TEST_F(TestJobBuffer, FuncTest)
@@ -64,7 +64,7 @@ TEST_F(TestJobBuffer, FuncTest)
 	// 		.add_task(30, 30, "job 2")
 	// );
 
-	auto& jobs = jb_0.jobs();
+	auto& jobs = *jb_0.jobs();
 	
 	ASSERT_EQ(jobs.size(), TestJobBuffer::job_count);
 	for (size_t i = 0; i < TestJobBuffer::job_count; i++) {

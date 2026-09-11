@@ -64,7 +64,7 @@ int main()
 		for (size_t stage = 0; stage < prod_line.stage_count(); stage++) {
 			tasks.emplace_back(stage, test_input[i].p, setup_times[i][stage]);
 		}
-		sl::Job& job = job_buffer.push(prod_line.stage_count(), std::format("Job {}", i), test_input[i].r, test_input[i].d, std::move(tasks), test_input[i].w);
+		job_buffer.push(prod_line.stage_count(), std::format("Job {}", i), test_input[i].r, test_input[i].d, std::move(tasks), test_input[i].w);
 	}
 
 	sl::FlexibleFlowShop ffshop(std::move(prod_line), std::move(job_buffer));

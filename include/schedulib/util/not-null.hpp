@@ -49,7 +49,11 @@ namespace sl
 			return std::shared_ptr<T>::operator*(); 
 		}
 
-		inline T* operator->() const { return this->get(); }
+		inline T* operator->() const 
+		{ 
+			SL_ASSERT(std::shared_ptr<T>::get());
+			return std::shared_ptr<T>::get();
+		}
 
 		void reset() = delete;
 		void reset(std::nullptr_t) = delete;
