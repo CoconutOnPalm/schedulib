@@ -1,6 +1,7 @@
 #include <schedulib/job/job.hpp>
 
 #include <schedulib/util/macros.hpp>
+#include <schedulib/util/misc.hpp>
 
 
 namespace sl
@@ -42,11 +43,7 @@ namespace sl
 			return *this;
 		}
 
-		const uint64_t family_uuid = 
-			!family.empty()
-			? std::hash<std::string_view>{}(family)
-			: _internal::null_index; // null index explicitly on empty
-
+		const uint64_t family_uuid = _internal::hash_task_family(family);
 		m_tasks[stage_index] = Task(stage_index, processing_time, setup_time, family_uuid);
 		return *this;
 	}

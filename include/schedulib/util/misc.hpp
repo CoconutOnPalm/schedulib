@@ -3,6 +3,7 @@
 #include <cmath>
 #include <concepts>
 
+#include "../global.hpp"
 
 namespace sl::_internal
 {
@@ -31,5 +32,12 @@ namespace sl::_internal
 		Restorer(const Restorer& ) = delete;
 		Restorer& operator=(const Restorer& ) = delete;
 	};
+
+	inline uint64_t hash_task_family(const std::string_view family_name)
+	{
+		return !family_name.empty()
+			? std::hash<std::string_view>{}(family_name)
+			: _internal::null_index; // null index explicitly on empty
+	}
 
 } // namespace sl::_internal

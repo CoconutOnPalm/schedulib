@@ -154,21 +154,36 @@ namespace sl::_internal
 	}
 
 
-	std::vector<std::pair<index_t, index_t>> ScheduleGraph::n5_moves(const index_t stage) const
+	std::vector<std::pair<size_t, size_t>> ScheduleGraph::n5_moves(const index_t stage) const
 	{
 		SL_ASSERT(m_critical_blocks.contains(stage));
-
-		std::vector<std::pair<index_t, index_t>> moves;
+		
+		std::vector<std::pair<size_t, size_t>> moves;
 		const auto& blocks = m_critical_blocks.at(stage);
 		for (const auto& [stage, jobs] : blocks) {
+			SL_INFO("ORDER: [{}]", m_order[stage]);
 			if (jobs.size() < 2) { 
 				continue; 
-			} else if (jobs.size() == 2) {
-				moves.push_back({jobs[0], jobs[1]});
+			}
+			std::pair<size_t, size_t> left_swap { null_index, null_index };
+			std::pair<size_t, size_t> right_swap { null_index, null_index };
+			for (size_t i = 0; i < m_order[stage].size(); i++) {
+				if (jobs.front() == m_order[stage][i]) {
+					left_swap = { i, i + 1 };
+				} else if (jobs.back() == m_order[stage][i]) {
+					SL_ASSERT(i > 0);
+					right_swap = { i, i - 1 };
+				}
+			}
+			SL_ASSERT(left_swap.first != null_index);
+			SL_ASSERT(left_swap.second != null_index);
+			if (jobs.size() == 2) {
+				moves.push_back(left_swap);
 			} else {
-				const size_t back = jobs.size() - 1;
-				moves.push_back({jobs[0], jobs[1]});
-				moves.push_back({jobs[back], jobs[back - 1]});
+				SL_ASSERT(right_swap.first != null_index);
+				SL_ASSERT(right_swap.second != null_index);
+				moves.push_back(left_swap);
+				moves.push_back(right_swap);
 			}
 		}
 
@@ -180,9 +195,9 @@ namespace sl::_internal
 		return moves;
 	}
 
-    std::vector<std::pair<index_t, index_t>> ScheduleGraph::all_moves(const index_t stage) const
+    std::vector<std::pair<size_t, size_t>> ScheduleGraph::all_moves(const index_t stage) const
     {
-		std::vector<std::pair<index_t, index_t>> moves;
+		std::vector<std::pair<size_t, size_t>> moves;
 		const size_t n = m_jobs.size();;
 		moves.reserve(n * (n - 1) / 2); // exactly \sum{i=1}{n} i elements
 		for (index_t i = 0; i < n; i++) {
@@ -327,7 +342,7 @@ namespace sl::_internal
 				node_queue.push({&left(node), time, critical_block});
 			}
 			if (node.up() != SGNode::null_pos) {
-				auto new_block = critical_blocks_vec.emplace_back(std::make_shared<CriticalBlock>(node.up().row));
+				auto new_block = critical_blocks_vec.emplace_back(std::make_shared<CriticalBlock>(node.up().row, std::vector<index_t>{}));
 				node_queue.push({&up(node), time, new_block});
 			}
 		};

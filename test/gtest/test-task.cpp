@@ -26,7 +26,7 @@ TEST_F(TestTask, SetupTest)
 	ASSERT_EQ(t_task_0.stage_index(), 0);
 	ASSERT_EQ(t_task_0.setup_time(), 10);
 	ASSERT_EQ(t_task_0.processing_time(), 20);
-	ASSERT_EQ(t_task_0.family_uuid(), 0);
+	ASSERT_EQ(t_task_0.family_uuid(), sl::_internal::null_index);
 
 	EXPECT_EQ(t_task_0, t_task_0_a);
 	EXPECT_NE(t_task_0_a, t_task_0_b);
@@ -37,6 +37,6 @@ TEST_F(TestTask, SetupTest)
 
 TEST_F(TestTask, FormatTest)
 {
-	EXPECT_EQ(std::format("{}", t_task_0), "Task{stage=0, s=10, p=20, f=0}");
+	EXPECT_EQ(std::format("{}", t_task_0), "Task{stage=0, s=10, p=20, f=null}");
 	EXPECT_EQ(std::format("{}", t_task_fam), "Task{stage=1, s=10, p=10, f=1234567890}");
 }

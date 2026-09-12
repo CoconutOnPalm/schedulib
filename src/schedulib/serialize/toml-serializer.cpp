@@ -113,7 +113,7 @@ namespace sl
 					SL_QUIET_ASSERT(processing_time != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.p' not formulated");
 					tasks.emplace_back(static_cast<index_t>(stage_index->get()), static_cast<time_t>(processing_time->get()), static_cast<time_t>(setup_time->get()));
 				}
-				job_buffer.push(stage_count, name->get(), static_cast<time_t>(release->get()), static_cast<time_t>(due->get()), std::move(tasks), static_cast<float>(weight->get()));
+				job_buffer.push(name->get(), static_cast<time_t>(release->get()), static_cast<time_t>(due->get()), std::move(tasks), static_cast<float>(weight->get()));
 			}
 
 			std::vector<Stage> stage_buffer;

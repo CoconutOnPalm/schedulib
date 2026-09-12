@@ -102,7 +102,7 @@ namespace sl
 		update_tardiness();
 	}
 
-	_internal::ScheduleGraph Schedule::reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, const std::span<const index_t> order)
+	_internal::ScheduleGraph Schedule::reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, std::vector<index_t>&& order)
 	{
 		using namespace sl::_internal;
 		ScheduleGraph graph = base_graph;

@@ -27,7 +27,7 @@ namespace sl
 		SL_ASSERT(idx_b != _internal::null_index);
 
 		std::vector<index_t> swapped = std::ranges::to<std::vector>(order);
-		std::swap(swapped[idx_a], swapped[idx_b]);
+		std::swap(swapped[a], swapped[b]);
 		return swapped;
 	}
 
@@ -46,7 +46,9 @@ namespace sl
 				auto moves = best_graph->n5_moves(stage);
 				// auto moves = best_graph->all_moves(stage);
 				for (const auto& [a, b] : moves) {
-					std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, swap_jobs(order, a, b)));
+					auto new_order = order;
+					std::swap(new_order[a], new_order[b]);
+					std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
 					const float makespan = new_graph->makespan();
 					const float tardiness = new_graph->tardiness();
 					if (makespan < target_makespan) {

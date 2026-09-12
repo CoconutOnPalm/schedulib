@@ -48,8 +48,5 @@ build/
 dev/
 images/
 
-# gtest binary
-test/gtests
-
 # venv
 .venv

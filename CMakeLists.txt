@@ -59,7 +59,7 @@ target_compile_options(gtests PRIVATE ${FLAGS_DEBUG})
 target_include_directories(gtests PRIVATE include)
 target_link_libraries(gtests PRIVATE GTest::gtest_main GTest::gmock schedulib_dbg tomlplusplus::tomlplusplus)
 target_compile_definitions(gtests PRIVATE UNITTEST)
-set_target_properties(gtests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/test)
+set_target_properties(gtests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/build)
 
 
 include(GoogleTest)
@@ -67,11 +67,11 @@ gtest_discover_tests(gtests)
 
 add_test (
     NAME gtests 
-    COMMAND ${PROJECT_SOURCE_DIR}/test/gtests
+    COMMAND ${PROJECT_SOURCE_DIR}/build/gtests
 )
 add_test (
     NAME valgrind-gtests
-    COMMAND valgrind ${PROJECT_SOURCE_DIR}/test/gtests
+    COMMAND valgrind ${PROJECT_SOURCE_DIR}/build/gtests
 )
 
 enable_testing()

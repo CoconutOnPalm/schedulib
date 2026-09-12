@@ -86,6 +86,7 @@ struct std::formatter<sl::Task, char_T> : std::formatter<std::string>
 {
 	auto format(const sl::Task& task, std::format_context& ctx) const
 	{
-		return std::formatter<std::string>::format(std::format("Task{{stage={}, s={}, p={}, f={}}}", task.stage_index(), task.setup_time(), task.processing_time(), task.family_uuid()), ctx);
+		const std::string family = (task.family_uuid() == sl::_internal::null_index) ? "null" : std::to_string(task.family_uuid());
+		return std::formatter<std::string>::format(std::format("Task{{stage={}, s={}, p={}, f={}}}", task.stage_index(), task.setup_time(), task.processing_time(), family), ctx);
 	}
 };

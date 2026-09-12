@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <schedulib/job/job-buffer.hpp>
+#include <schedulib/job/task-buffer.hpp>
 
 
 class TestJobBuffer : public testing::Test
@@ -45,24 +46,23 @@ TEST_F(TestJobBuffer, SetupTest)
 
 TEST_F(TestJobBuffer, FuncTest)
 {
-	// ASSERT_NO_FATAL_FAILURE(
-	// 	jb_0.push("job 0", 1, 10)
-	// 		.add_task(10, 10, "job 0")
-	// 		.add_task(20, 20, "job 0")
-	// 		.add_task(30, 30, "job 0")
-	// );
-	// ASSERT_NO_FATAL_FAILURE(
-	// 	jb_0.push("job 1", 1, 10)
-	// 		.add_task(10, 10, "job 1")
-	// 		.add_task(20, 20, "job 1")
-	// 		.add_task(30, 30, "job 1")
-	// );
-	// ASSERT_NO_FATAL_FAILURE(
-	// 	jb_0.push("job 2", 2, 20)
-	// 		.add_task(10, 10, "job 2")
-	// 		.add_task(20, 20, "job 2")
-	// 		.add_task(30, 30, "job 2")
-	// );
+	std::vector<sl::TaskBuffer> buffers;
+	for (size_t i = 0; i < TestJobBuffer::job_count; i++) {
+		sl::TaskBuffer tbuff(prod_line_0.stage_count());
+		tbuff.add(10, 10, std::format("job {}", i));
+		tbuff.add(20, 20, std::format("job {}", i));
+		tbuff.add(30, 30, std::format("job {}", i));
+		buffers.push_back(std::move(tbuff));
+	}
+	ASSERT_NO_FATAL_FAILURE(
+		jb_0.push("job 0", 1, 10, buffers[0].tasks());
+	);
+	ASSERT_NO_FATAL_FAILURE(
+		jb_0.push("job 0", 1, 10, buffers[1].tasks());
+	);
+	ASSERT_NO_FATAL_FAILURE(
+		jb_0.push("job 2", 2, 20, buffers[2].tasks());
+	);
 
 	auto& jobs = *jb_0.jobs();
 	

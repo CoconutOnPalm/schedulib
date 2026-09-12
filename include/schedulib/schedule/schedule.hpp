@@ -50,7 +50,7 @@ namespace sl
 		void update_tardiness();
 		void update_makespan();
 		void construct_graph();
-		_internal::ScheduleGraph reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, const std::span<const index_t> order);
+		_internal::ScheduleGraph reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, std::vector<index_t>&& order);
 
 		void dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::string_view path) const;
 		void dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const;
