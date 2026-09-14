@@ -4,7 +4,7 @@
 
 class TestBPSS : public TestAlgorithm {};
 
-TEST_F(TestBPSS, PinedoTest)
+TEST_F(TestBPSS, TestPinedo)
 {
 	sl::FlexibleFlowShop ffs(std::move(prod_line_pinedo), std::move(job_buffer_pinedo));
 	ASSERT_EQ(ffs.job_count(), 6);
@@ -15,7 +15,7 @@ TEST_F(TestBPSS, PinedoTest)
 	EXPECT_LE(schedule.tardiness(), 167.5f); // STC: currently 164.5f
 }
 
-TEST_F(TestBPSS, RepeatedTest)
+TEST_F(TestBPSS, TestRepeated)
 {
 	sl::FlexibleFlowShop ffs(std::move(prod_line_pinedo), std::move(job_buffer_pinedo));
 	ASSERT_EQ(ffs.job_count(), 6);
@@ -28,7 +28,7 @@ TEST_F(TestBPSS, RepeatedTest)
 	EXPECT_EQ(schedule1.tardiness(), schedule2.tardiness());
 }
 
-TEST_F(TestBPSS, EmptyTest)
+TEST_F(TestBPSS, TestEmpty)
 {
 	sl::ProductionLine prod_line_empty;
 	sl::JobBuffer job_buffer_empty(prod_line_empty.stage_count());

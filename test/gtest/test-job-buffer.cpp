@@ -1,77 +1,57 @@
 #include <gtest/gtest.h>
 #include <schedulib/job/job-buffer.hpp>
-#include <schedulib/job/task-buffer.hpp>
 
 
-class TestJobBuffer : public testing::Test
+TEST(TestJobBuffer, TestStartsEmpty)
 {
-public:
+	sl::JobBuffer buffer(3, 2);
 
-	constexpr static inline size_t job_count = 3;
-
-protected:
-
-	const std::vector<sl::Stage> stages;
-
-	sl::ProductionLine prod_line_0;
-	sl::ProductionLine prod_line_empty;
-
-	sl::JobBuffer jb_0;
-	sl::JobBuffer jb_0_a;
-	sl::JobBuffer jb_1;
-	sl::JobBuffer jb_empty;
-
-	TestJobBuffer()
-		: stages({
-			sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 4.f)}),
-			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 1.f), sl::Machine("M1", 1.f)}),
-			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M3", 4.f)})
-		})
-		, prod_line_0(std::move(stages))
-		, jb_0(prod_line_0.stage_count(), job_count)
-		, jb_0_a(jb_0)
-		, jb_1(prod_line_0.stage_count())
-		, jb_empty(prod_line_empty.stage_count())
-	{}
-};
-
-
-TEST_F(TestJobBuffer, SetupTest)
-{
-	EXPECT_TRUE(jb_0.jobs()->empty());
-	EXPECT_TRUE(jb_1.jobs()->empty());
-	EXPECT_EQ(*jb_0_a.jobs(), *jb_0.jobs());
-	EXPECT_TRUE(jb_empty.jobs()->empty());
+	ASSERT_NE(buffer.jobs(), nullptr);
+	EXPECT_TRUE(buffer.jobs()->empty());
 }
 
-TEST_F(TestJobBuffer, FuncTest)
+TEST(TestJobBuffer, TestZeroStage)
 {
-	std::vector<sl::TaskBuffer> buffers;
-	for (size_t i = 0; i < TestJobBuffer::job_count; i++) {
-		sl::TaskBuffer tbuff(prod_line_0.stage_count());
-		tbuff.add(10, 10, std::format("job {}", i));
-		tbuff.add(20, 20, std::format("job {}", i));
-		tbuff.add(30, 30, std::format("job {}", i));
-		buffers.push_back(std::move(tbuff));
-	}
-	ASSERT_NO_FATAL_FAILURE(
-		jb_0.push("job 0", 1, 10, buffers[0].tasks());
-	);
-	ASSERT_NO_FATAL_FAILURE(
-		jb_0.push("job 0", 1, 10, buffers[1].tasks());
-	);
-	ASSERT_NO_FATAL_FAILURE(
-		jb_0.push("job 2", 2, 20, buffers[2].tasks());
-	);
+	sl::JobBuffer buffer(0);
 
-	auto& jobs = *jb_0.jobs();
-	
-	ASSERT_EQ(jobs.size(), TestJobBuffer::job_count);
-	for (size_t i = 0; i < TestJobBuffer::job_count; i++) {
-		const std::string job_str = std::format("job {}", i);
-		const uint64_t family_hash = std::hash<std::string_view>{}(std::string_view{job_str});
-		EXPECT_EQ(jobs[i][0], sl::Task(0, 10.f, 10.f, family_hash));
-		EXPECT_EQ(jobs[i][1], sl::Task(1, 20.f, 20.f, family_hash));
-		EXPECT_EQ(jobs[i][2], sl::Task(2, 30.f, 30.f, family_hash));
-	}
+	EXPECT_NO_THROW(buffer.push("empty", 0, 0, {}));
+	ASSERT_EQ(buffer.jobs()->size(), 1);
+	EXPECT_EQ(buffer.jobs()->front().name(), "empty");
+	EXPECT_EQ(buffer.jobs()->front().available_stages(), 0);
+	EXPECT_TRUE(buffer.jobs()->front().tasks().empty());
+}
+
+TEST(TestJobBuffer, TestPushPreservesData)
+{
+	sl::JobBuffer buffer(3);
+	std::vector<sl::Task> tasks{
+		sl::Task(0, 10, 1, 101),
+		sl::Task(1, 20, 2, 202),
+		sl::Task(2, 30, 3, 303)
+	};
+
+	sl::Job& pushed_job = buffer.push("job", 4, 50, std::move(tasks), 2.5f);
+
+	ASSERT_EQ(buffer.jobs()->size(), 1);
+	EXPECT_EQ(&pushed_job, &buffer.jobs()->front());
+	EXPECT_EQ(pushed_job.name(), "job");
+	EXPECT_EQ(pushed_job.release_date(), 4);
+	EXPECT_EQ(pushed_job.due_date(), 50);
+	EXPECT_FLOAT_EQ(pushed_job.weight(), 2.5f);
+	ASSERT_EQ(pushed_job.tasks().size(), 3);
+	EXPECT_EQ(pushed_job[0], sl::Task(0, 10, 1, 101));
+	EXPECT_EQ(pushed_job[1], sl::Task(1, 20, 2, 202));
+	EXPECT_EQ(pushed_job[2], sl::Task(2, 30, 3, 303));
+}
+
+TEST(TestJobBuffer, TestCopySharesJobs)
+{
+	sl::JobBuffer original(1);
+	sl::JobBuffer copy(original);
+
+	original.push("job", 1, 2, {sl::Task(0, 3, 4)});
+
+	ASSERT_EQ(original.jobs(), copy.jobs());
+	ASSERT_EQ(copy.jobs()->size(), 1);
+	EXPECT_EQ(copy.jobs()->front().name(), "job");
 }

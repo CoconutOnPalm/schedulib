@@ -1,61 +1,91 @@
 #include <gtest/gtest.h>
 
-#include <schedulib/schedulib.hpp>
+#include <schedulib/job/job.hpp>
 
 
-class TestJob : public testing::Test
+TEST(TestJob, TestStartsWithDefaultTasks)
 {
-protected:
+	sl::Job job(2, "job", 1, 30, 2.f);
 
-	const std::vector<sl::Stage> stages;
-
-	sl::ProductionLine prod_line_0;
-	sl::ProductionLine prod_line_empty;
-
-	sl::Job t_j0;
-	sl::Job t_j_empty;
-
-	TestJob()
-		: stages({
-			sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 4.f)}),
-			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 1.f), sl::Machine("M1", 1.f)}),
-			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M3", 4.f)})
-		})
-		, prod_line_0(std::move(stages))
-		, t_j0(prod_line_0.stage_count(), "J0", 1.f, 30.f, 2.f)
-		, t_j_empty(prod_line_empty.stage_count(), "", 0.f, 0.f)
-	{
-
-	}
-};
-
-
-TEST_F(TestJob, SetupTest)
-{
-	ASSERT_EQ(t_j0.name(), "J0");
-	ASSERT_FLOAT_EQ(t_j0.release_date(), 1.f);
-	ASSERT_FLOAT_EQ(t_j0.due_date(), 30.f);
-	ASSERT_FLOAT_EQ(t_j0.weight(), 2.f);
-
-	EXPECT_EQ(t_j0.available_stages(), prod_line_0.stage_count());
+	EXPECT_EQ(job.name(), "job");
+	EXPECT_EQ(job.release_date(), 1);
+	EXPECT_EQ(job.due_date(), 30);
+	EXPECT_FLOAT_EQ(job.weight(), 2.f);
+	ASSERT_EQ(job.tasks().size(), 2);
+	EXPECT_EQ(job[0], sl::Task(0, 0, 0));
+	EXPECT_EQ(job[1], sl::Task(1, 0, 0));
 }
 
-TEST_F(TestJob, FuncTest)
+TEST(TestJob, TestZeroStagesHasNoTasks)
 {
-	EXPECT_EQ(t_j0.add_task(0, 1.f, 1.f).tasks().size(), 3);
-	EXPECT_EQ(t_j0.add_task(1, 2.f, 2.f).tasks().size(), 3);
-	EXPECT_EQ(t_j0.add_task(2, 3.f, 3.f).tasks().size(), 3);
-	EXPECT_EQ(t_j0.add_task(3, 4.f, 4.f).tasks().size(), 3);
-	EXPECT_EQ(t_j0.add_task(4, 4.f, 4.f).tasks().size(), 3);
-	
-	EXPECT_EQ(t_j_empty.available_stages(), prod_line_empty.stage_count());
-	EXPECT_EQ(t_j_empty.available_stages(), 0);
-	EXPECT_EQ(t_j_empty.add_task(0, 0.f, 0.f).tasks().size(), 0);
+	sl::Job job(0, "empty", 0, 0);
+
+	EXPECT_EQ(job.available_stages(), 0);
+	EXPECT_TRUE(job.tasks().empty());
+	EXPECT_EQ(&job.add_task(0, 10, 20), &job);
+	EXPECT_TRUE(job.tasks().empty());
 }
 
-
-TEST_F(TestJob, FormatTest)
+TEST(TestJob, TestAddsTasksByIndex)
 {
-	EXPECT_EQ(std::format("{}", t_j0), "Job{name='J0', r=1, d=30, w=2}");
-	EXPECT_EQ(std::format("{}", t_j_empty), "Job{name='', r=0, d=0, w=1}");
+	sl::Job job(2, "job", 0, 10);
+
+	EXPECT_EQ(&job.add_task(1, 20, 3, "family"), &job);
+	EXPECT_EQ(job[0], sl::Task(0, 0, 0));
+	EXPECT_EQ(job[1].stage_index(), 1);
+	EXPECT_EQ(job[1].processing_time(), 20);
+	EXPECT_EQ(job[1].setup_time(), 3);
+	EXPECT_NE(job[1].family_uuid(), sl::_internal::null_index);
+
+	const sl::Task task = job[1];
+	EXPECT_EQ(&job.add_task(2, 30, 4), &job);
+	EXPECT_EQ(job[1], task);
+}
+
+TEST(TestJob, TestAddsTasksInOrder)
+{
+	sl::Job job(2, "job", 0, 10);
+
+	job.add_task(10, 1).add_task(20, 2);
+	const auto tasks = job.tasks();
+
+	EXPECT_EQ(tasks[0], sl::Task(0, 10, 1));
+	EXPECT_EQ(tasks[1], sl::Task(1, 20, 2));
+	EXPECT_EQ(&job.add_task(30, 3), &job);
+	EXPECT_EQ(job.tasks(), tasks);
+}
+
+TEST(TestJob, TestConstructsWithTasks)
+{
+	std::vector<sl::Task> tasks{
+		sl::Task(0, 10, 1),
+		sl::Task(1, 20, 2)
+	};
+	sl::Job job(2, "job", 4, 50, std::move(tasks), 2.5f);
+
+	EXPECT_EQ(job.tasks().size(), 2);
+	EXPECT_EQ(job[0], sl::Task(0, 10, 1));
+	EXPECT_EQ(job[1], sl::Task(1, 20, 2));
+}
+
+TEST(TestJob, TestCalculatesDefaultSetupTime)
+{
+	sl::Job previous(1, "previous", 0, 10);
+	sl::Job current(1, "current", 0, 10);
+	previous.add_task(5, 2, "family A");
+	current.add_task(7, 3, "family B");
+
+	EXPECT_EQ(sl::Job::setup_time(current, 0), 0);
+	EXPECT_EQ(sl::Job::setup_time(previous, current, 0), 3);
+
+	previous.add_task(5, 2, "family A");
+	current.add_task(7, 3, "family A");
+	EXPECT_EQ(sl::Job::setup_time(previous, current, 1), 0);
+}
+
+TEST(TestJob, TestFormats)
+{
+	sl::Job job(0, "job", 1, 30, 2.f);
+
+	EXPECT_EQ(std::format("{}", job), "Job{name='job', r=1, d=30, w=2}");
 }

@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-#include <schedulib/schedulib.hpp>
 #include <schedulib/schedule/machine-internal-schedule.hpp>
 
 
@@ -25,11 +24,11 @@ protected:
 		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
 		, prod_line_0(std::move(stages_0))
 		, jobs_0(std::vector<sl::Job>{
-			sl::Job(prod_line_0.stage_count(), "J0", 5,  0, std::span<const sl::Task>{sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_0.stage_count(), "J1", 15, 0, std::span<const sl::Task>{sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_0.stage_count(), "J2", 25, 0, std::span<const sl::Task>{sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_0.stage_count(), "J0", 5,  0, std::vector<sl::Task>{sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_0.stage_count(), "J1", 15, 0, std::vector<sl::Task>{sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_0.stage_count(), "J2", 25, 0, std::vector<sl::Task>{sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, std::vector<sl::Task>{sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, std::vector<sl::Task>{sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_0_ptr(to_ptr_vec(jobs_0))
 		, jobs_empty_ptr(to_ptr_vec(jobs_empty))
@@ -49,7 +48,7 @@ private:
 };
 
 
-TEST_F(TestMachineInternalSchedule, SetupTest)
+TEST_F(TestMachineInternalSchedule, TestStartsEmpty)
 {
 	EXPECT_EQ(machine_schedule_0.current_time(), 0);
 	EXPECT_EQ(machine_schedule_0.last_scheduled(), sl::_internal::null_index);
@@ -59,9 +58,7 @@ TEST_F(TestMachineInternalSchedule, SetupTest)
 	EXPECT_EQ(machine_schedule_empty.last_scheduled(), sl::_internal::null_index);
 	EXPECT_EQ(machine_schedule_empty.speed(), 1.f);
 }
-
-
-TEST_F(TestMachineInternalSchedule, FuncTest)
+TEST_F(TestMachineInternalSchedule, TestSchedulesTasks)
 {
 	// take gaps into account
 	EXPECT_NO_THROW(machine_schedule_0.push_task(0, jobs_0[0].release_date()));
@@ -79,7 +76,10 @@ TEST_F(TestMachineInternalSchedule, FuncTest)
 	EXPECT_NO_THROW(machine_schedule_0.push_task(4, jobs_0[4].release_date()));
 	EXPECT_EQ(machine_schedule_0.current_time(), 155);
 	EXPECT_EQ(machine_schedule_0.last_scheduled(), 4);
+}
 
+TEST_F(TestMachineInternalSchedule, TestRejectsInvalidJobIndex)
+{
 	ASSERT_DEATH(machine_schedule_empty.push_task(0, jobs_0[0].release_date()), testing::HasSubstr("ASSERTION FAILED"));
 	EXPECT_EQ(machine_schedule_empty.current_time(), 0);
 	EXPECT_EQ(machine_schedule_empty.last_scheduled(), sl::_internal::null_index);

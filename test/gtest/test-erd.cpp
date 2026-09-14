@@ -4,7 +4,7 @@
 
 class TestERD : public TestAlgorithm {};
 
-TEST_F(TestERD, PinedoTest)
+TEST_F(TestERD, TestPinedo)
 {
 	sl::FlexibleFlowShop ffs(std::move(prod_line_pinedo), std::move(job_buffer_pinedo));
 	ASSERT_EQ(ffs.job_count(), 6);
@@ -15,7 +15,7 @@ TEST_F(TestERD, PinedoTest)
 	EXPECT_LE(schedule.tardiness(), 215.0f);
 }
 
-TEST_F(TestERD, RepeatedTest)
+TEST_F(TestERD, TestRepeated)
 {
 	sl::FlexibleFlowShop ffs(std::move(prod_line_pinedo), std::move(job_buffer_pinedo));
 	ASSERT_EQ(ffs.job_count(), 6);
@@ -28,7 +28,7 @@ TEST_F(TestERD, RepeatedTest)
 	EXPECT_EQ(schedule1.tardiness(), schedule2.tardiness());
 }
 
-TEST_F(TestERD, EmptyTest)
+TEST_F(TestERD, TestEmpty)
 {
 	sl::ProductionLine prod_line_empty;
 	sl::JobBuffer job_buffer_empty(prod_line_empty.stage_count());
