@@ -61,6 +61,11 @@ TEST_F(TestSchedule, TestConstructs)
 	// EXPECT_NO_FATAL_FAILURE(sl::ScheduleMock(nullptr, {}, std::span<const index_t>{1, 0, 3}));
 	EXPECT_NO_FATAL_FAILURE(sl::ScheduleMock(prod_line_0, jobs_empty, std::vector<sl::index_t>{1, 0, 3}));
 	EXPECT_NO_FATAL_FAILURE(sl::ScheduleMock(prod_line_0, jobs_0, std::vector<sl::index_t>{1, 0, 3, 7}));
+
+	const sl::ScheduleMock empty_schedule(prod_line_empty, jobs_empty, std::vector<sl::index_t>{});
+	EXPECT_TRUE(empty_schedule.order().empty());
+	EXPECT_EQ(empty_schedule.makespan(), 0);
+	EXPECT_EQ(empty_schedule.tardiness(), 0);
 }
 
 TEST_F(TestSchedule, TestCalculates)
@@ -74,6 +79,7 @@ TEST_F(TestSchedule, TestCalculates)
 
 TEST_F(TestSchedule, TestOrdersJobs)
 {
+	// kinda don't have time for proper unit tests, but it is what it is 
 	const std::vector<sl::Job> order = schedule_0.order();
 	ASSERT_EQ(order.size(), 5);
 
@@ -99,6 +105,11 @@ TEST_F(TestSchedule, TestCopies)
 	EXPECT_EQ(order[2].name(), "J1");
 	EXPECT_EQ(order[3].name(), "J4");
 	EXPECT_EQ(order[4].name(), "J3");
+
+	sl::Schedule empty_copy(schedule_empty);
+	EXPECT_EQ(empty_copy.makespan(), 0);
+	EXPECT_EQ(empty_copy.tardiness(), 0);
+	EXPECT_TRUE(empty_copy.order().empty());
 }
 
 TEST_F(TestSchedule, TestCachesResults)

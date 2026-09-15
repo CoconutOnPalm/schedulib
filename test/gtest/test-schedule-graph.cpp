@@ -71,6 +71,11 @@ TEST_F(TestScheduleGraph, TestEmpty)
 	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.f);
 	EXPECT_FALSE(graph_empty.makespan_at(0, 0).has_value());
 	EXPECT_FALSE(graph_empty.tardiness_at(0).has_value());
+
+	EXPECT_DEATH({
+		const auto order = graph_empty.partial_order(1000);
+		EXPECT_TRUE(order.empty());
+	}, testing::HasSubstr("ASSERTION FAILED"));
 }
 
 TEST_F(TestScheduleGraph, TestAddsTask)
@@ -116,7 +121,7 @@ TEST_F(TestScheduleGraph, TestRequiresPreviousStageTask)
 	std::vector<sl::index_t> order{0};
 	sl::_internal::ScheduleGraph graph(2, jobs, order);
 
-	EXPECT_FALSE(graph.add_task(1, 0, sl::_internal::null_index, 0, 3).has_value());
+	EXPECT_DEATH(graph.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
 
 	auto first_stage = graph.add_task(0, 0, sl::_internal::null_index, 0, 4);
 	ASSERT_TRUE(first_stage.has_value());
@@ -133,6 +138,7 @@ TEST_F(TestScheduleGraph, TestPartialOrder)
 	const std::vector<sl::index_t> expected{0, 1, 2, 3, 4};
 
 	EXPECT_EQ(graph_0.partial_order(0), expected);
+	EXPECT_DEATH(graph_empty.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
 }
 
 TEST_F(TestScheduleGraph, TestGeneratesAllMoves)
@@ -144,7 +150,8 @@ TEST_F(TestScheduleGraph, TestGeneratesAllMoves)
 		{3, 4}
 	};
 
-	EXPECT_EQ(graph_0.all_moves(0), expected);
+	EXPECT_EQ(graph_0.all_moves(), expected);
+	EXPECT_TRUE(graph_empty.all_moves().empty());
 }
 
 TEST_F(TestScheduleGraph, TestClearsStages)
@@ -157,12 +164,16 @@ TEST_F(TestScheduleGraph, TestClearsStages)
 
 	EXPECT_FALSE(graph_1.makespan_at(0, 0).has_value());
 	EXPECT_EQ(graph_1.partial_order(0), new_order);
+	EXPECT_DEATH(graph_1.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
+
+	EXPECT_EQ(graph_1.partial_order(0), new_order);
 }
 
 TEST_F(TestScheduleGraph, TestRejectsEmptyGraphTask)
 {
-
 	EXPECT_FALSE(graph_empty.add_task(0, 0, sl::_internal::null_index, 0, 1).has_value());
 	EXPECT_FALSE(graph_empty.makespan_at(0, 0).has_value());
 	EXPECT_FALSE(graph_empty.tardiness_at(0).has_value());
+	EXPECT_FLOAT_EQ(graph_empty.makespan(), 0.f);
+	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.f);
 }
