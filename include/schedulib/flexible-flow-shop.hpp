@@ -4,6 +4,7 @@
 #include <memory>
 #include <random>
 #include <algorithm>
+#include <filesystem>
 #include <ranges>
 
 #include "production-line/production-line.hpp"
@@ -33,6 +34,8 @@ namespace sl
 		size_t job_count() const { return m_jobs->size(); }
 
 		auto get_bottleneck() const -> std::expected<const Stage, Error>;
+
+		void dump(std::filesystem::path&& filename);
 
 		Schedule bpss(const float safety_factor, const float K1) const;
 

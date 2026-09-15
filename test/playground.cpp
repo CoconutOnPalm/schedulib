@@ -75,6 +75,8 @@ int main()
 	// }
 	// sl::FlexibleFlowShop ffshop = loaded.value();
 
+	ffshop.dump("dump.yaml");
+
 	test("bpss", ffshop.bpss(2.0f, 2.0f), "dev/bpss.yaml");
 	test("wspt", ffshop.wspt(), "dev/wspt.yaml");
 	test("wlpt", ffshop.wlpt(), "dev/wlpt.yaml");

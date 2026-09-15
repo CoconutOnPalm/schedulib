@@ -5,9 +5,11 @@
 #include <functional>
 #include <ranges>
 
+#include <toml++/toml.hpp>
+
 #include <schedulib/util/macros.hpp>
 #include <schedulib/schedule/stage-scheduler.hpp>
-#include <toml++/toml.hpp>
+#include <schedulib/serialize/extension-mapper.hpp>
 
 
 namespace sl
@@ -150,10 +152,10 @@ namespace sl
 		std::filesystem::path filename(path);
 		std::ofstream fout(filename);
 
-		auto extension = FileExtension::extension(filename);
+		auto extension = ExtensionMapper::extension(filename);
 		if (!extension.has_value()) {
 			SL_ERROR("{}", extension.error().message());
-			SL_INFO("Parsers available for file formats: {}", FileExtension::available());
+			SL_INFO("Parsers available for file formats: {}", ExtensionMapper::available());
 		} else {
 			dump_to_stream_impl(graph, fout, extension.value());
 		}

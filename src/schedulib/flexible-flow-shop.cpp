@@ -3,7 +3,7 @@
 #include <filesystem>
 
 #include <schedulib/util/macros.hpp>
-#include <schedulib/util/io.hpp>
+#include <schedulib/serialize/extension-mapper.hpp>
 
 
 namespace sl
@@ -33,6 +33,16 @@ namespace sl
 
 		return m_prod_line->at(result.value());
 	}
+
+    void FlexibleFlowShop::dump(std::filesystem::path&& filename)
+    {
+		auto serializer = ExtensionMapper::serializer(filename);
+		if (!serializer) {
+			SL_ERROR("Could not save to file '{}'", filename.string());
+		}
+		std::ofstream ofstr(std::move(filename));
+		ofstr << serializer->serialize(*m_prod_line, *m_jobs).value_or("");
+    }
 
     const ProductionLine& FlexibleFlowShop::production_line() const
     {
