@@ -19,7 +19,7 @@ namespace sl
 
 		TaskBuffer(const size_t stage_count);
 
-		void add(const time_t processing_time, const time_t setup_time, const std::string_view family);
+		void add(const time_t processing_time, const time_t setup_time, const std::string_view family = {});
 		void add_empty();
 
 		inline std::vector<sl::Task> tasks() { 
