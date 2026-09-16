@@ -43,7 +43,7 @@ namespace sl
 			bool improvement = false;
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
 				std::vector<index_t> order = best_graph->partial_order(stage);
-				auto moves = best_graph->n5_moves(stage);
+				auto moves = best_graph->all_moves(stage);
 				// auto moves = best_graph->all_moves(stage);
 				for (const auto& [a, b] : moves) {
 					auto new_order = order;
