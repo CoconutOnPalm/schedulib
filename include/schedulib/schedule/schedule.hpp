@@ -20,7 +20,7 @@ namespace sl
 		const nnull_shared_ptr<const std::vector<Job>> m_jobs;
 
 		std::vector<index_t> m_schedule; // indicies of m_jobs
-		_internal::ScheduleGraph m_schedule_graph;
+		std::unique_ptr<_internal::ScheduleGraph> m_schedule_graph; // guaranteed not null
 
 		// cache important data
 		mutable time_t m_tardiness {};

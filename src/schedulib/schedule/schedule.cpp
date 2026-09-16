@@ -19,7 +19,7 @@ namespace sl
 		: m_prod_line(prod_line)
 		, m_jobs(jobs)
 		, m_schedule(std::ranges::to<std::vector>(job_order))
-		, m_schedule_graph(prod_line ? prod_line->stage_count() : 0, *jobs, std::ranges::to<std::vector>(job_order))
+		, m_schedule_graph(std::make_unique<_internal::ScheduleGraph>(prod_line->stage_count(), *jobs, std::ranges::to<std::vector>(job_order)))
 	{
 		if (m_jobs->size() != m_schedule.size()) {
 			SL_INTERNAL_ERROR("Schedule: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs->size(), m_schedule.size());
@@ -52,25 +52,25 @@ namespace sl
 	
 	void Schedule::dump_to_file(const std::string_view path) const
 	{
-		dump_to_file_impl(m_schedule_graph, path);
+		dump_to_file_impl(*m_schedule_graph, path);
 	}
 
 	void Schedule::dump_to_stream(std::ostream& ostream, const FileType file_type) const
 	{
-		dump_to_stream_impl(m_schedule_graph, ostream, file_type);
+		dump_to_stream_impl(*m_schedule_graph, ostream, file_type);
 	}
 
 
 	void Schedule::update_tardiness()
 	{
 		if (m_prod_line->stage_count() == 0) { return; }
-		m_tardiness = m_schedule_graph.tardiness();
+		m_tardiness = m_schedule_graph->tardiness();
 	}
 
 	void Schedule::update_makespan()
 	{
 		if (m_prod_line->stage_count() == 0) { return; }
-		m_makespan = m_schedule_graph.makespan();
+		m_makespan = m_schedule_graph->makespan();
 	}
 
 
@@ -95,7 +95,7 @@ namespace sl
 				}
 				const auto [m, pred] = schedule_result.value();
 				const float normalized_p = job.task_at(s).processing_time() / m_prod_line->at(s).machine(m).speed();
-				const time_t finish = m_schedule_graph.add_task(s, job_index, pred, m, normalized_p).value_or(0);
+				const time_t finish = m_schedule_graph->add_task(s, job_index, pred, m, normalized_p).value_or(0);
 				stage_release_dates[job_index] = finish;
 			}
 		}

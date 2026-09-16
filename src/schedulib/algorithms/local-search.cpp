@@ -36,8 +36,8 @@ namespace sl
 		using namespace sl::_internal;
 		float target_makespan = makespan();
 		float target_tardiness = tardiness();
-		m_schedule_graph.update();
-		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(m_schedule_graph);
+		m_schedule_graph->update();
+		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(*m_schedule_graph);
 
 		for (size_t i = 0; i < max_iterations; i++) {
 			bool improvement = false;
@@ -68,6 +68,7 @@ namespace sl
 		}
 		SL_INFO("NEW MAKESPAN:  {}", target_makespan);
 		SL_INFO("NEW TARDINESS: {}", target_tardiness);
+		m_schedule_graph.swap(best_graph);
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
 	}
 
