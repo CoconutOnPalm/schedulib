@@ -2,6 +2,7 @@
 
 #include <unordered_map>
 #include <memory>
+#include <filesystem>
 
 #include "../util/not-null.hpp"
 #include "../production-line/production-line.hpp"
@@ -36,7 +37,7 @@ namespace sl
 
 		std::vector<Job> order() const;
 
-		void dump_to_file(const std::string_view path) const;
+		void dump_to_file(std::filesystem::path&& path) const;
 		void dump_to_stream(std::ostream& ostream, const FileType file_type) const;
 
 		Schedule& local_search(const size_t max_iterations, const Neighborhood neighborhood);
@@ -54,7 +55,7 @@ namespace sl
 
 		void replace_graph(std::unique_ptr<_internal::ScheduleGraph>&& new_graph);
 
-		void dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::string_view path) const;
+		void dump_to_file_impl(const _internal::ScheduleGraph& graph, std::filesystem::path&& path) const;
 		void dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const;
 
 		friend class FlexibleFlowShop;

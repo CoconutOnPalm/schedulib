@@ -50,9 +50,9 @@ namespace sl
 	}
 
 	
-	void Schedule::dump_to_file(const std::string_view path) const
+	void Schedule::dump_to_file(std::filesystem::path&& path) const
 	{
-		dump_to_file_impl(*m_schedule_graph, path);
+		dump_to_file_impl(*m_schedule_graph, std::move(path));
 	}
 
 	void Schedule::dump_to_stream(std::ostream& ostream, const FileType file_type) const
@@ -154,12 +154,11 @@ namespace sl
 		update_tardiness();
     }
 
-	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::string_view path) const
+	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, std::filesystem::path&& path) const
 	{
-		std::filesystem::path filename(path);
-		std::ofstream fout(filename);
+		std::ofstream fout(path);
 
-		auto extension = ExtensionMapper::extension(filename);
+		auto extension = ExtensionMapper::extension(path);
 		if (!extension.has_value()) {
 			SL_ERROR("{}", extension.error().message());
 			SL_INFO("Parsers available for file formats: {}", ExtensionMapper::available());
