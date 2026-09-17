@@ -2,6 +2,7 @@
 
 #include <expected>
 #include <queue>
+#include <functional>
 #include <algorithm>
 
 #include <schedulib/util/macros.hpp>
@@ -153,59 +154,19 @@ namespace sl::_internal
 		return m_order[stage];
 	}
 
-
-	std::vector<std::pair<size_t, size_t>> ScheduleGraph::n5_moves(const index_t stage) const
-	{
-		SL_ASSERT(m_critical_blocks.contains(stage));
-		
-		std::vector<std::pair<size_t, size_t>> moves;
-		const auto& blocks = m_critical_blocks.at(stage);
-		for (const auto& [stage, jobs] : blocks) {
-			SL_INFO("ORDER: [{}]", m_order[stage]);
-			if (jobs.size() < 2) { 
-				continue; 
-			}
-			std::pair<size_t, size_t> left_swap { null_index, null_index };
-			std::pair<size_t, size_t> right_swap { null_index, null_index };
-			for (size_t i = 0; i < m_order[stage].size(); i++) {
-				if (jobs.front() == m_order[stage][i]) {
-					left_swap = { i, i + 1 };
-				} else if (jobs.back() == m_order[stage][i]) {
-					SL_ASSERT(i > 0);
-					right_swap = { i, i - 1 };
-				}
-			}
-			SL_ASSERT(left_swap.first != null_index);
-			SL_ASSERT(left_swap.second != null_index);
-			if (jobs.size() == 2) {
-				moves.push_back(left_swap);
-			} else {
-				SL_ASSERT(right_swap.first != null_index);
-				SL_ASSERT(right_swap.second != null_index);
-				moves.push_back(left_swap);
-				moves.push_back(right_swap);
-			}
-		}
-
-		SL_INFO("MOVES FOR STAGE [{}]", stage);
-		for (const auto& [left, right] : moves) {
-			std::println("{} <=> {}", left, right);
-		}
-
-		return moves;
-	}
-
-    std::vector<std::pair<size_t, size_t>> ScheduleGraph::all_moves(const index_t stage) const
+    std::vector<std::pair<index_t, index_t>> ScheduleGraph::moves(const index_t stage, const Neighborhood neighborhood) const
     {
-		std::vector<std::pair<size_t, size_t>> moves;
-		const size_t n = m_jobs.size();;
-		moves.reserve(n * (n - 1) / 2); // exactly \sum{i=1}{n} i elements
-		for (index_t i = 0; i < n; i++) {
-			for (index_t j = i + 1; j < n; j++) {
-				moves.push_back({i, j});
-			}
+		const static std::map<Neighborhood, std::function<std::vector<std::pair<index_t, index_t>>(const ScheduleGraph&, const index_t)>> func_map = {
+			{ Neighborhood::Complete, [](const ScheduleGraph& graph, const index_t stage) { return graph.all_moves(stage); } },
+			{ Neighborhood::N5, [](const ScheduleGraph& graph, const index_t stage) { return graph.n5_moves(stage); } },
+		};
+
+		const auto it = func_map.find(neighborhood);
+		if (it == func_map.end()) {
+			SL_WARNING("invalid neighborhood provided: {}", static_cast<int>(neighborhood));
+			return all_moves(stage);
 		}
-		return moves;
+		return it->second(*this, stage);
     }
 
 
@@ -402,5 +363,59 @@ namespace sl::_internal
 
 		m_cp_cached = true;
 	}
+
+	std::vector<std::pair<size_t, size_t>> ScheduleGraph::n5_moves(const index_t stage) const
+	{
+		SL_ASSERT(m_critical_blocks.contains(stage));
+		
+		std::vector<std::pair<size_t, size_t>> moves;
+		const auto& blocks = m_critical_blocks.at(stage);
+		for (const auto& [stage, jobs] : blocks) {
+			SL_INFO("ORDER: [{}]", m_order[stage]);
+			if (jobs.size() < 2) { 
+				continue; 
+			}
+			std::pair<size_t, size_t> left_swap { null_index, null_index };
+			std::pair<size_t, size_t> right_swap { null_index, null_index };
+			for (size_t i = 0; i < m_order[stage].size(); i++) {
+				if (jobs.front() == m_order[stage][i]) {
+					left_swap = { i, i + 1 };
+				} else if (jobs.back() == m_order[stage][i]) {
+					SL_ASSERT(i > 0);
+					right_swap = { i, i - 1 };
+				}
+			}
+			SL_ASSERT(left_swap.first != null_index);
+			SL_ASSERT(left_swap.second != null_index);
+			if (jobs.size() == 2) {
+				moves.push_back(left_swap);
+			} else {
+				SL_ASSERT(right_swap.first != null_index);
+				SL_ASSERT(right_swap.second != null_index);
+				moves.push_back(left_swap);
+				moves.push_back(right_swap);
+			}
+		}
+
+		SL_INFO("MOVES FOR STAGE [{}]", stage);
+		for (const auto& [left, right] : moves) {
+			std::println("{} <=> {}", left, right);
+		}
+
+		return moves;
+	}
+
+    std::vector<std::pair<size_t, size_t>> ScheduleGraph::all_moves(const index_t stage) const
+    {
+		std::vector<std::pair<size_t, size_t>> moves;
+		const size_t n = m_jobs.size();;
+		moves.reserve(n * (n - 1) / 2); // exactly \sum{i=1}{n} i elements
+		for (index_t i = 0; i < n; i++) {
+			for (index_t j = i + 1; j < n; j++) {
+				moves.push_back({i, j});
+			}
+		}
+		return moves;
+    }
 
 } // namespace sl::_internal

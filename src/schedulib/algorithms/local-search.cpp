@@ -4,34 +4,7 @@
 
 namespace sl
 {
-	static std::vector<index_t> swap_jobs(const std::span<const index_t> order, const index_t a, const index_t b)
-	{
-		index_t idx_a = _internal::null_index;
-		index_t idx_b = _internal::null_index;
-		for (size_t i = 0; i < order.size(); i++) {
-			if (order[i] == a) {
-				idx_a = i;
-				if (idx_a != _internal::null_index && idx_b != _internal::null_index) {
-					break;
-				}
-			}
-			else if (order[i] == b) {
-				idx_b = i;
-				if (idx_a != _internal::null_index && idx_b != _internal::null_index) {
-					break;
-				}
-			}
-		}
-
-		SL_ASSERT(idx_a != _internal::null_index);
-		SL_ASSERT(idx_b != _internal::null_index);
-
-		std::vector<index_t> swapped = std::ranges::to<std::vector>(order);
-		std::swap(swapped[a], swapped[b]);
-		return swapped;
-	}
-
-	void Schedule::local_search(const size_t max_iterations)
+	Schedule& Schedule::local_search(const size_t max_iterations, const Neighborhood neighborhood)
 	{
 		using namespace sl::_internal;
 		float target_makespan = makespan();
@@ -43,8 +16,7 @@ namespace sl
 			bool improvement = false;
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
 				std::vector<index_t> order = best_graph->partial_order(stage);
-				auto moves = best_graph->all_moves(stage);
-				// auto moves = best_graph->all_moves(stage);
+				auto moves = best_graph->moves(stage, neighborhood);
 				for (const auto& [a, b] : moves) {
 					auto new_order = order;
 					std::swap(new_order[a], new_order[b]);
@@ -68,8 +40,10 @@ namespace sl
 		}
 		SL_INFO("NEW MAKESPAN:  {}", target_makespan);
 		SL_INFO("NEW TARDINESS: {}", target_tardiness);
-		m_schedule_graph.swap(best_graph);
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
+		replace_graph(std::move(best_graph));
+
+		return *this;
 	}
 
 } // namespace sl

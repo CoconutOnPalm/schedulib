@@ -147,6 +147,13 @@ namespace sl
 		return graph;
 	}
 
+    void Schedule::replace_graph(std::unique_ptr<_internal::ScheduleGraph>&& new_graph)
+    {
+		m_schedule_graph = std::move(new_graph);
+		update_makespan();
+		update_tardiness();
+    }
+
 	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::string_view path) const
 	{
 		std::filesystem::path filename(path);

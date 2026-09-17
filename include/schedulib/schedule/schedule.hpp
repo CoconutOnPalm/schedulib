@@ -39,7 +39,7 @@ namespace sl
 		void dump_to_file(const std::string_view path) const;
 		void dump_to_stream(std::ostream& ostream, const FileType file_type) const;
 
-		void local_search(const size_t max_iterations);
+		Schedule& local_search(const size_t max_iterations, const Neighborhood neighborhood);
 
 	protected:
 
@@ -51,6 +51,8 @@ namespace sl
 		void update_makespan();
 		void construct_graph();
 		_internal::ScheduleGraph reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, std::vector<index_t>&& order);
+
+		void replace_graph(std::unique_ptr<_internal::ScheduleGraph>&& new_graph);
 
 		void dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::string_view path) const;
 		void dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const;

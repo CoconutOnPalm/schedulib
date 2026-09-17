@@ -84,6 +84,9 @@ int main()
 	test("erd", ffshop.erd(), "dev/erd.yaml");
 	test("rand", ffshop.random(std::mt19937{0}), "dev/rand.yaml");
 
-	ffshop.bpss(2, 2).local_search(100);
+	sl::Schedule schedule = ffshop.bpss(2, 2);
+	schedule.local_search(100, sl::Neighborhood::Complete);
+	SL_INFO("new makespan: {}", schedule.makespan());
+	SL_INFO("new tardiness: {}", schedule.tardiness());
 	// ffshop.erd().local_search(100);
 }
