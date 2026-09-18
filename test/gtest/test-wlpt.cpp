@@ -4,7 +4,7 @@
 
 class TestWLPT : public TestAlgorithm {};
 
-TEST_F(TestWLPT, PinedoTest)
+TEST_F(TestWLPT, TestPinedo)
 {
 	sl::FlexibleFlowShop ffs(std::move(prod_line_pinedo), std::move(job_buffer_pinedo));
 	ASSERT_EQ(ffs.job_count(), 6);
@@ -15,7 +15,7 @@ TEST_F(TestWLPT, PinedoTest)
 	EXPECT_LE(schedule.tardiness(), 373.0f);
 }
 
-TEST_F(TestWLPT, RepeatedTest)
+TEST_F(TestWLPT, TestRepeated)
 {
 	sl::FlexibleFlowShop ffs(std::move(prod_line_pinedo), std::move(job_buffer_pinedo));
 	ASSERT_EQ(ffs.job_count(), 6);
@@ -28,7 +28,7 @@ TEST_F(TestWLPT, RepeatedTest)
 	EXPECT_EQ(schedule1.tardiness(), schedule2.tardiness());
 }
 
-TEST_F(TestWLPT, EmptyTest)
+TEST_F(TestWLPT, TestEmpty)
 {
 	sl::ProductionLine prod_line_empty;
 	sl::JobBuffer job_buffer_empty(prod_line_empty.stage_count());

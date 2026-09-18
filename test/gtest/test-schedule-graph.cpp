@@ -38,21 +38,21 @@ protected:
 		, prod_line_1(std::move(stages_1))
 		, prod_line_2(std::move(stages_2))
 		, jobs_0(std::vector<sl::Job>{
-			sl::Job(prod_line_0.stage_count(), "J0",  5, 0, std::span<const sl::Task>{sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_0.stage_count(), "J1", 15, 0, std::span<const sl::Task>{sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_0.stage_count(), "J2", 25, 0, std::span<const sl::Task>{sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_0.stage_count(), "J0",  5, 0, std::vector<sl::Task>{sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_0.stage_count(), "J1", 15, 0, std::vector<sl::Task>{sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_0.stage_count(), "J2", 25, 0, std::vector<sl::Task>{sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, std::vector<sl::Task>{sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, std::vector<sl::Task>{sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_1(std::vector<sl::Job>{
-			sl::Job(prod_line_1.stage_count(), "J0", 5, 6, std::span<const sl::Task>{sl::Task{0, 4, 1, 0}}, 2), // machine speed not affecting p
+			sl::Job(prod_line_1.stage_count(), "J0", 5, 6, std::vector<sl::Task>{sl::Task{0, 4, 1, 0}}, 2), // machine speed not affecting p
 		})
 		, jobs_2(std::vector<sl::Job>{
-			sl::Job(prod_line_2.stage_count(), "J0",  5, 0, std::span<const sl::Task>{sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_2.stage_count(), "J1", 15, 0, std::span<const sl::Task>{sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_2.stage_count(), "J2", 25, 0, std::span<const sl::Task>{sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_2.stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_2.stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_2.stage_count(), "J0",  5, 0, std::vector<sl::Task>{sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_2.stage_count(), "J1", 15, 0, std::vector<sl::Task>{sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_2.stage_count(), "J2", 25, 0, std::vector<sl::Task>{sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_2.stage_count(), "J3", 35, 0, std::vector<sl::Task>{sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_2.stage_count(), "J4", 45, 0, std::vector<sl::Task>{sl::Task{0, 40, 40, 4}}),
 		})
 		, graph_0(stages_0.size(), jobs_0, std::vector<sl::index_t>{0, 1, 2, 3, 4})
 		, graph_1(stages_1.size(), jobs_1, std::vector<sl::index_t>{0, 1, 2, 3, 4})
@@ -65,241 +65,115 @@ protected:
 
 
 
-TEST_F(TestScheduleGraph, SetupTest)
+TEST_F(TestScheduleGraph, TestEmpty)
 {
-	
+	EXPECT_FLOAT_EQ(graph_empty.makespan(), 0.f);
+	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.f);
+	EXPECT_FALSE(graph_empty.makespan_at(0, 0).has_value());
+	EXPECT_FALSE(graph_empty.tardiness_at(0).has_value());
+
+	EXPECT_DEATH({
+		const auto order = graph_empty.partial_order(1000);
+		EXPECT_TRUE(order.empty());
+	}, testing::HasSubstr("ASSERTION FAILED"));
 }
 
-
-TEST_F(TestScheduleGraph, FuncTest)
+TEST_F(TestScheduleGraph, TestAddsTask)
 {
-	EXPECT_FLOAT_EQ(graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time()).value_or(0), 9);
-	EXPECT_FLOAT_EQ(graph_1.makespan_at(0, 0).value_or(0), 9.f);
-	EXPECT_FLOAT_EQ(graph_1.tardiness_at(0).value_or(0), 6.f);
+	auto result = graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time());
+	ASSERT_TRUE(result.has_value());
+	EXPECT_FLOAT_EQ(*result, 9.f);
+
+	auto makespan = graph_1.makespan_at(0, 0);
+	ASSERT_TRUE(makespan.has_value());
+	EXPECT_FLOAT_EQ(*makespan, 9.f);
+
+	auto tardiness = graph_1.tardiness_at(0);
+	ASSERT_TRUE(tardiness.has_value());
+	EXPECT_FLOAT_EQ(*tardiness, 6.f);
+	EXPECT_FLOAT_EQ(graph_1.makespan(), 9.f);
+	EXPECT_FLOAT_EQ(graph_1.tardiness(), 6.f);
+}
+
+TEST_F(TestScheduleGraph, TestRejectsInvalidTask)
+{
+	auto result = graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time());
+	ASSERT_TRUE(result.has_value());
+
 	EXPECT_FALSE(graph_1.add_task(1, 0, 0, 0, 0).has_value());
 	EXPECT_FALSE(graph_1.add_task(0, 1, 0, 0, 0).has_value());
 	EXPECT_FALSE(graph_1.add_task(0, 0, 1, 0, 0).has_value());
-	// make sure nothing changed
-	EXPECT_FLOAT_EQ(graph_1.makespan_at(0, 0).value_or(0), 9.f);
-	EXPECT_FLOAT_EQ(graph_1.tardiness_at(0).value_or(0), 6.f);
 
+	auto makespan = graph_1.makespan_at(0, 0);
+	ASSERT_TRUE(makespan.has_value());
+	EXPECT_FLOAT_EQ(*makespan, 9.f);
+
+	auto tardiness = graph_1.tardiness_at(0);
+	ASSERT_TRUE(tardiness.has_value());
+	EXPECT_FLOAT_EQ(*tardiness, 6.f);
+}
+
+TEST_F(TestScheduleGraph, TestRequiresPreviousStageTask)
+{
+	std::vector<sl::Job> jobs{
+		sl::Job(2, "J0", 5, 20, std::vector<sl::Task>{sl::Task(0, 4, 0), sl::Task(1, 3, 0)})
+	};
+	std::vector<sl::index_t> order{0};
+	sl::_internal::ScheduleGraph graph(2, jobs, order);
+
+	EXPECT_DEATH(graph.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
+
+	auto first_stage = graph.add_task(0, 0, sl::_internal::null_index, 0, 4);
+	ASSERT_TRUE(first_stage.has_value());
+	EXPECT_FLOAT_EQ(*first_stage, 9.f);
+
+	auto second_stage = graph.add_task(1, 0, sl::_internal::null_index, 0, 3);
+	ASSERT_TRUE(second_stage.has_value());
+	EXPECT_FLOAT_EQ(*second_stage, 12.f);
+	EXPECT_FLOAT_EQ(graph.makespan(), 12.f);
+}
+
+TEST_F(TestScheduleGraph, TestPartialOrder)
+{
+	const std::vector<sl::index_t> expected{0, 1, 2, 3, 4};
+
+	EXPECT_EQ(graph_0.partial_order(0), expected);
+	EXPECT_DEATH(graph_empty.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
+}
+
+TEST_F(TestScheduleGraph, TestGeneratesAllMoves)
+{
+	const std::vector<std::pair<sl::index_t, sl::index_t>> expected{
+		{0, 1}, {0, 2}, {0, 3}, {0, 4},
+		{1, 2}, {1, 3}, {1, 4},
+		{2, 3}, {2, 4},
+		{3, 4}
+	};
+
+	EXPECT_EQ(graph_0.all_moves(), expected);
+	EXPECT_TRUE(graph_empty.all_moves().empty());
+}
+
+TEST_F(TestScheduleGraph, TestClearsStages)
+{
+	auto result = graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time());
+	ASSERT_TRUE(result.has_value());
+
+	const std::vector<sl::index_t> new_order{0};
+	graph_1.clear_stages(0, new_order);
+
+	EXPECT_FALSE(graph_1.makespan_at(0, 0).has_value());
+	EXPECT_EQ(graph_1.partial_order(0), new_order);
+	EXPECT_DEATH(graph_1.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
+
+	EXPECT_EQ(graph_1.partial_order(0), new_order);
+}
+
+TEST_F(TestScheduleGraph, TestRejectsEmptyGraphTask)
+{
 	EXPECT_FALSE(graph_empty.add_task(0, 0, sl::_internal::null_index, 0, 1).has_value());
 	EXPECT_FALSE(graph_empty.makespan_at(0, 0).has_value());
 	EXPECT_FALSE(graph_empty.tardiness_at(0).has_value());
-}
-
-
-TEST_F(TestScheduleGraph, IOTest)
-{
-// 	EXPECT_FLOAT_EQ(graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time()).value_or(0), 9);
-// 	const std::string expected_1_toml = 
-// R"""([environment]
-// job-count = 1
-// stage-count = 1
-
-//     [[environment.jobs]]
-//     due = 6.0
-//     index = 0
-//     name = 'J0'
-//     release = 5.0
-//     weight = 2.0
-
-//     [[environment.stages]]
-//     index = 0
-//     name = 'Stage 0'
-
-//         [[environment.stages.machines]]
-//         index = 0
-//         name = 'M0'
-//         v = 1.0
-
-//         [[environment.stages.machines]]
-//         index = 1
-//         name = 'M1'
-//         v = 2.0
-
-// [[schedule]]
-// stage = 'Stage 0'
-
-//     [[schedule.tasks]]
-//     finish = 9.0
-//     index = 0
-//     machine = 'M1'
-//     name = 'J0'
-//     p = 4.0
-//     s = 0.0
-//     start = 5.0)""";
-
-// 	const std::string expected_1_yaml = 
-// R"""(environment: 
-//   job-count: 1
-//   jobs: 
-//     - due: 6.0
-//       index: 0
-//       name: J0
-//       release: 5.0
-//       weight: 2.0
-//   stage-count: 1
-//   stages: 
-//     - index: 0
-//       machines: 
-//         - index: 0
-//           name: M0
-//           v: 1.0
-//         - index: 1
-//           name: M1
-//           v: 2.0
-//       name: 'Stage 0'
-// schedule: 
-//   - stage: 'Stage 0'
-//     tasks: 
-//       - finish: 9.0
-//         index: 0
-//         machine: M1
-//         name: J0
-//         p: 4.0
-//         s: 0.0
-//         start: 5.0)""";
-
-// 	const std::string expected_1_json = 
-// R"""({
-//     "environment" : {
-//         "job-count" : 1,
-//         "jobs" : [
-//             {
-//                 "due" : 6.0,
-//                 "index" : 0,
-//                 "name" : "J0",
-//                 "release" : 5.0,
-//                 "weight" : 2.0
-//             }
-//         ],
-//         "stage-count" : 1,
-//         "stages" : [
-//             {
-//                 "index" : 0,
-//                 "machines" : [
-//                     {
-//                         "index" : 0,
-//                         "name" : "M0",
-//                         "v" : 1.0
-//                     },
-//                     {
-//                         "index" : 1,
-//                         "name" : "M1",
-//                         "v" : 2.0
-//                     }
-//                 ],
-//                 "name" : "Stage 0"
-//             }
-//         ]
-//     },
-//     "schedule" : [
-//         {
-//             "stage" : "Stage 0",
-//             "tasks" : [
-//                 {
-//                     "finish" : 9.0,
-//                     "index" : 0,
-//                     "machine" : "M1",
-//                     "name" : "J0",
-//                     "p" : 4.0,
-//                     "s" : 0.0,
-//                     "start" : 5.0
-//                 }
-//             ]
-//         }
-//     ]
-// })""";
-
-
-// 	std::stringstream graph_1_toml;
-// 	std::stringstream graph_1_yaml;
-// 	std::stringstream graph_1_json;
-// 	toml::table graph_1_table = graph_1.dump(std::make_shared<const sl::ProductionLine>(prod_line_1)).value_or(toml::table{});
-// 	graph_1_toml << toml::toml_formatter{graph_1_table};
-// 	graph_1_yaml << toml::yaml_formatter{graph_1_table};
-// 	graph_1_json << toml::json_formatter{graph_1_table};
-// 	EXPECT_EQ(graph_1_toml.str(), expected_1_toml);
-// 	EXPECT_EQ(graph_1_yaml.str(), expected_1_yaml);
-// 	EXPECT_EQ(graph_1_json.str(), expected_1_json);
-
-	const std::string expected_empty_toml = 
-R"""(schedule = []
-
-[environment]
-job-count = 0
-jobs = []
-stage-count = 1
-
-    [[environment.stages]]
-    index = 0
-    name = 'Stage 0'
-
-        [[environment.stages.machines]]
-        index = 0
-        name = 'M0'
-        v = 1.0
-
-        [[environment.stages.machines]]
-        index = 1
-        name = 'M1'
-        v = 2.0)""";
-
-	const std::string expected_empty_yaml = 
-R"""(environment: 
-  job-count: 0
-  jobs: []
-  stage-count: 1
-  stages: 
-    - index: 0
-      machines: 
-        - index: 0
-          name: M0
-          v: 1.0
-        - index: 1
-          name: M1
-          v: 2.0
-      name: 'Stage 0'
-schedule: [])""";
-
-	const std::string expected_empty_json = 
-R"""({
-    "environment" : {
-        "job-count" : 0,
-        "jobs" : [],
-        "stage-count" : 1,
-        "stages" : [
-            {
-                "index" : 0,
-                "machines" : [
-                    {
-                        "index" : 0,
-                        "name" : "M0",
-                        "v" : 1.0
-                    },
-                    {
-                        "index" : 1,
-                        "name" : "M1",
-                        "v" : 2.0
-                    }
-                ],
-                "name" : "Stage 0"
-            }
-        ]
-    },
-    "schedule" : []
-})""";
-
-	std::stringstream graph_empty_toml;
-	std::stringstream graph_empty_yaml;
-	std::stringstream graph_empty_json;
-	// ASSERT_FALSE(graph_empty.dump(nullptr).has_value());
-	toml::table graph_empty_table = graph_empty.dump(std::make_shared<const sl::ProductionLine>(prod_line_1)).value_or(toml::table{});
-	graph_empty_toml << toml::toml_formatter{graph_empty_table};
-	graph_empty_yaml << toml::yaml_formatter{graph_empty_table};
-	graph_empty_json << toml::json_formatter{graph_empty_table};
-	EXPECT_EQ(graph_empty_toml.str(), expected_empty_toml);
-	EXPECT_EQ(graph_empty_yaml.str(), expected_empty_yaml);
-	EXPECT_EQ(graph_empty_json.str(), expected_empty_json);
+	EXPECT_FLOAT_EQ(graph_empty.makespan(), 0.f);
+	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.f);
 }

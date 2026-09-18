@@ -38,28 +38,28 @@ protected:
 		, prod_line_1(std::move(stages_1))
 		, prod_line_2(std::move(stages_2))
 		, jobs_0(std::vector<sl::Job>{
-			sl::Job(prod_line_0.stage_count(), "J0",  5, 0, std::span<const sl::Task>{sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_0.stage_count(), "J1", 15, 0, std::span<const sl::Task>{sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_0.stage_count(), "J2", 25, 0, std::span<const sl::Task>{sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_0.stage_count(), "J0",  5, 0, std::vector<sl::Task>{sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_0.stage_count(), "J1", 15, 0, std::vector<sl::Task>{sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_0.stage_count(), "J2", 25, 0, std::vector<sl::Task>{sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_0.stage_count(), "J3", 35, 0, std::vector<sl::Task>{sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_0.stage_count(), "J4", 45, 0, std::vector<sl::Task>{sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_1(std::vector<sl::Job>{
-			sl::Job(prod_line_1.stage_count(), "J0",  5, 0, std::span<const sl::Task>{sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_1.stage_count(), "J1", 15, 0, std::span<const sl::Task>{sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_1.stage_count(), "J2", 25, 0, std::span<const sl::Task>{sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_1.stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_1.stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_1.stage_count(), "J0",  5, 0, std::vector<sl::Task>{sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_1.stage_count(), "J1", 15, 0, std::vector<sl::Task>{sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_1.stage_count(), "J2", 25, 0, std::vector<sl::Task>{sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_1.stage_count(), "J3", 35, 0, std::vector<sl::Task>{sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_1.stage_count(), "J4", 45, 0, std::vector<sl::Task>{sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_2(std::vector<sl::Job>{
-			sl::Job(prod_line_2.stage_count(), "J0",  5, 0, std::span<const sl::Task>{sl::Task{0, 00, 00, 0}}),
-			sl::Job(prod_line_2.stage_count(), "J1", 15, 0, std::span<const sl::Task>{sl::Task{0, 10, 10, 1}}),
-			sl::Job(prod_line_2.stage_count(), "J2", 25, 0, std::span<const sl::Task>{sl::Task{0, 20, 20, 2}}),
-			sl::Job(prod_line_2.stage_count(), "J3", 35, 0, std::span<const sl::Task>{sl::Task{0, 30, 30, 3}}),
-			sl::Job(prod_line_2.stage_count(), "J4", 45, 0, std::span<const sl::Task>{sl::Task{0, 40, 40, 4}}),
+			sl::Job(prod_line_2.stage_count(), "J0",  5, 0, std::vector<sl::Task>{sl::Task{0, 00, 00, 0}}),
+			sl::Job(prod_line_2.stage_count(), "J1", 15, 0, std::vector<sl::Task>{sl::Task{0, 10, 10, 1}}),
+			sl::Job(prod_line_2.stage_count(), "J2", 25, 0, std::vector<sl::Task>{sl::Task{0, 20, 20, 2}}),
+			sl::Job(prod_line_2.stage_count(), "J3", 35, 0, std::vector<sl::Task>{sl::Task{0, 30, 30, 3}}),
+			sl::Job(prod_line_2.stage_count(), "J4", 45, 0, std::vector<sl::Task>{sl::Task{0, 40, 40, 4}}),
 		})
 		, jobs_empty(std::vector<sl::Job>{
-			sl::Job(prod_line_0.stage_count(), "JEmpty", 1, 1, std::span<const sl::Task>{sl::Task{1, 1, 1, 1}})
+			sl::Job(prod_line_0.stage_count(), "JEmpty", 1, 1, std::vector<sl::Task>{sl::Task{1, 1, 1, 1}})
 		})
 		, stage_scheduler_0(stages_0[0], 0, jobs_0)
 		, stage_scheduler_1(stages_1[0], 0, jobs_1)
@@ -69,7 +69,7 @@ protected:
 };
 
 
-TEST_F(TestStageScheduler, SetupTest)
+TEST_F(TestStageScheduler, TestStartsEmpty)
 {
 	EXPECT_EQ(stage_scheduler_0.current_time(), 0);
 	EXPECT_EQ(stage_scheduler_0.last_scheduled(), sl::_internal::null_index);
@@ -80,10 +80,13 @@ TEST_F(TestStageScheduler, SetupTest)
 	
 	EXPECT_EQ(stage_scheduler_empty.current_time(), 0);
 	EXPECT_EQ(stage_scheduler_empty.last_scheduled(), sl::_internal::null_index);
+	EXPECT_EQ(stage_scheduler_0.next_available(), 0);
+	EXPECT_EQ(stage_scheduler_1.next_available(), 0);
+	EXPECT_EQ(stage_scheduler_2.next_available(), 0);
 }
 
 
-TEST_F(TestStageScheduler, FuncTest)
+TEST_F(TestStageScheduler, TestSchedulesJobs)
 {
 	// subject to change as setup model changes
 	// be aware of setup gaps
@@ -138,4 +141,34 @@ TEST_F(TestStageScheduler, FuncTest)
 	ASSERT_DEATH(stage_scheduler_empty.schedule_job(0, jobs_empty[0].release_date()).value(), testing::HasSubstr("ASSERTION FAILED"));
 	EXPECT_EQ(stage_scheduler_empty.current_time(), 0);
 	EXPECT_EQ(stage_scheduler_empty.last_scheduled(), sl::_internal::null_index);
+}
+
+TEST_F(TestStageScheduler, TestReturnsMachineAndPredecessor)
+{
+	auto first = stage_scheduler_0.schedule_job(0, jobs_0[0].release_date());
+	ASSERT_TRUE(first.has_value());
+	EXPECT_EQ(first->machine, 0);
+	EXPECT_EQ(first->predecessor, sl::_internal::null_index);
+
+	auto second = stage_scheduler_0.schedule_job(1, jobs_0[1].release_date());
+	ASSERT_TRUE(second.has_value());
+	EXPECT_EQ(second->machine, 0);
+	EXPECT_EQ(second->predecessor, 0);
+}
+
+TEST_F(TestStageScheduler, TestAcceptsJobPointers)
+{
+	std::vector<const sl::Job*> jobs;
+	for (const sl::Job& job : jobs_0) {
+		jobs.push_back(&job);
+	}
+
+	sl::_internal::StageScheduler scheduler(stages_0[0], 0, jobs);
+	auto result = scheduler.schedule_job(0, jobs_0[0].release_date());
+	ASSERT_TRUE(result.has_value());
+
+	EXPECT_EQ(result->machine, 0);
+	EXPECT_EQ(result->predecessor, sl::_internal::null_index);
+	EXPECT_EQ(scheduler.current_time(), 5);
+	EXPECT_EQ(scheduler.last_scheduled(), 0);
 }

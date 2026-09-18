@@ -44,7 +44,7 @@ protected:
 };
 
 
-TEST_F(TestStage, SetupTest) {
+TEST_F(TestStage, TestCompares) {
 	// == operator is transitive
 	ASSERT_EQ(t_stage_0.machine_count(), machines.size()) << "invalid stage count";
 	ASSERT_EQ(t_stage_1.machine_count(), machines.size()) << "invalid stage count";
@@ -65,6 +65,30 @@ TEST_F(TestStage, SetupTest) {
 	EXPECT_EQ(t_stage_big.machine_count(), big_stage);
 }
 
+TEST_F(TestStage, TestAccessesMachines) {
+	ASSERT_EQ(t_stage_0.machine_count(), 3);
+
+	EXPECT_EQ(t_stage_0.name(), "S0");
+	EXPECT_EQ(t_stage_0.machine(0), machines[0]);
+	EXPECT_EQ(t_stage_0.machine(1), machines[1]);
+	EXPECT_EQ(t_stage_0.machine(2), machines[2]);
+	EXPECT_EQ(t_stage_0.machines(), machines);
+}
+
+TEST_F(TestStage, TestAddsMachines) {
+	sl::Stage stage("stage");
+
+	EXPECT_EQ(&stage.add_machine("M0"), &stage);
+	EXPECT_EQ(&stage.add_machine(sl::Machine("M1", 2.f)), &stage);
+	const sl::Machine machine("M2", 4.f);
+	EXPECT_EQ(&stage.add_machine(machine), &stage);
+
+	ASSERT_EQ(stage.machine_count(), 3);
+	EXPECT_EQ(stage.machine(0), sl::Machine("M0"));
+	EXPECT_EQ(stage.machine(1), sl::Machine("M1", 2.f));
+	EXPECT_EQ(stage.machine(2), machine);
+}
+
 
 TEST_F(TestStage, TestThroughputCalculation)
 {
@@ -80,7 +104,7 @@ TEST_F(TestStage, TestThroughputCalculation)
 
 
 
-TEST_F(TestStage, FormatTest) {
+TEST_F(TestStage, TestFormats) {
 	const std::string stage_0_str = "Stage{name='S0', machines=[Machine{name='M0', v=1}, Machine{name='M1', v=2}, Machine{name='M2', v=4}]}";
 	const std::string stage_big_str = std::format("Stage{{name='big', machines=[Machine{{name='M0', v=1}}, Machine{{name='M1', v=1}}, Machine{{name='M2', v=1}}, "
 		"and {} more ...]}}"

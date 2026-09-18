@@ -45,35 +45,32 @@ protected:
 };
 
 
-TEST_F(TestProductionLine, SetupTest) {
-	// == operator is transitive
-	ASSERT_EQ(t_prod_line_0.stage_count(), stages.size()) << "invalid stage count";
-	ASSERT_EQ(t_prod_line_1.stage_count(), stages.size()) << "invalid stage count";
-	ASSERT_EQ(t_prod_line_2.stage_count(), stages.size()) << "invalid stage count";
-
-	ASSERT_EQ(t_prod_line_0, t_prod_line_1) << std::format("left={}, right={}", t_prod_line_0, t_prod_line_1);
-	ASSERT_EQ(t_prod_line_0, t_prod_line_2) << std::format("left={}, right={}", t_prod_line_0, t_prod_line_2);
-	ASSERT_EQ(t_prod_line_1, t_prod_line_2) << std::format("left={}, right={}", t_prod_line_1, t_prod_line_2);
-	ASSERT_EQ(t_prod_line_2, t_prod_line_2_a) << std::format("left={}, right={}", t_prod_line_2, t_prod_line_2_a);
+TEST_F(TestProductionLine, TestCompares) {
+	EXPECT_EQ(t_prod_line_0, t_prod_line_1);
+	EXPECT_EQ(t_prod_line_0, t_prod_line_2);
+	EXPECT_EQ(t_prod_line_1, t_prod_line_2);
+	EXPECT_EQ(t_prod_line_2, t_prod_line_2_a);
 
 	sl::ProductionLine copy = t_prod_line_0;
 	ASSERT_EQ(sl::ProductionLine(std::move(copy)), t_prod_line_0);
 	ASSERT_EQ(t_prod_line_0, t_prod_line_0_a);
 
+	EXPECT_EQ(t_prod_line_0[0], stages[0]);
+	EXPECT_EQ(t_prod_line_0[1], stages[1]);
+	EXPECT_EQ(t_prod_line_0[2], stages[2]);
 
-	EXPECT_EQ(t_prod_line_0.machine_count(), 4);
 	EXPECT_EQ(t_prod_line_0.stage_count(), 3);
+	EXPECT_EQ(t_prod_line_0.machine_count(), 4);
 
-	EXPECT_EQ(t_prod_line_empty.machine_count(), 0);
 	EXPECT_EQ(t_prod_line_empty.stage_count(), 0);
+	EXPECT_EQ(t_prod_line_empty.machine_count(), 0);
 
-	EXPECT_EQ(t_prod_line_big.machine_count(), big_line);
 	EXPECT_EQ(t_prod_line_big.stage_count(), big_line);
+	EXPECT_EQ(t_prod_line_big.machine_count(), big_line);
 }
 
 
-
-TEST_F(TestProductionLine, FormatTest) {
+TEST_F(TestProductionLine, TestFormats) {
 	const std::string prod_line_0_str = 
 		"ProductionLine{#machines=4, stages=["
 			"Stage{name='Stage 1', machines=[Machine{name='M1', v=4}]}, "
