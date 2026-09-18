@@ -29,8 +29,17 @@ namespace sl
 		construct_graph();
 	}
 
+	Schedule::Schedule(const Schedule& other)
+		: m_prod_line(other.m_prod_line)
+		, m_jobs(other.m_jobs)
+		, m_schedule(other.m_schedule)
+		, m_schedule_graph(std::make_unique<_internal::ScheduleGraph>(*other.m_schedule_graph))
+		, m_tardiness(other.m_tardiness)
+		, m_makespan(other.m_makespan)
+    {}
 
-	time_t Schedule::tardiness() const 
+
+time_t Schedule::tardiness() const 
 	{
 		return m_tardiness;
 	}

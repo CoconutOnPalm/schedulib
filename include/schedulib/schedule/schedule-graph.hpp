@@ -66,8 +66,10 @@ namespace sl::_internal
 
 		std::vector<std::pair<index_t, index_t>> moves(const index_t stage, const Neighborhood neighborhood) const;
 
-		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
+		std::vector<std::pair<index_t, index_t>> n5_moves(const index_t stage) const;
+		std::vector<std::pair<index_t, index_t>> all_moves(const index_t = {}) const;
 
+		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
 
 	private:
 
@@ -79,10 +81,6 @@ namespace sl::_internal
 
 		bool is_position_valid(const SGNode::Position& position) const;
 		void update_critical_path();
-
-		std::vector<std::pair<index_t, index_t>> n5_moves(const index_t stage) const;
-		std::vector<std::pair<index_t, index_t>> all_moves(const index_t stage) const;
-
 	};
 
 } // namespace sl::_internal

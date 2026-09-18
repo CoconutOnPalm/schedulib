@@ -29,7 +29,7 @@ namespace sl
 
 	public:
 
-		Schedule(const Schedule&) = default;
+		Schedule(const Schedule& other);
 		~Schedule() = default;
 
 		time_t tardiness() const;
