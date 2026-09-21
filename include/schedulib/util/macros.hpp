@@ -8,6 +8,8 @@
 #include "misc.hpp"
 
 
+// Logs debug message
+#define SL_DEBUG(msg, ...) 		::sl::_internal::GlobalLogger::debug(msg, ## __VA_ARGS__)
 // Logs info message
 #define SL_INFO(msg, ...) 		::sl::_internal::GlobalLogger::info(msg, ## __VA_ARGS__)
 // Logs warning message

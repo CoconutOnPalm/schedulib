@@ -11,11 +11,11 @@ namespace sl::_internal
 {
 
 #ifdef NDEBUG
-#define SL_RELEASE
+#define SL_RELEASE_MODE
 	constexpr bool is_debug = false;
 	constexpr bool is_release = true;
 #else
-#define SL_DEBUG
+#define SL_DEBUG_MODE
 	constexpr bool is_debug = true;
 	constexpr bool is_release = false;
 #endif
