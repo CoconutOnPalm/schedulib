@@ -4,40 +4,65 @@
 #include <concepts>
 
 #include "../global.hpp"
+#include "logger.hpp"
 
-namespace sl::_internal
+namespace sl
 {
-	// Source - https://stackoverflow.com/a/253874
-	// Posted by mch, modified by community. See post 'Timeline' for change history
-	// Retrieved 2026-05-28, License - CC BY-SA 3.0
-	template <typename T> requires std::is_floating_point_v<T>
-	bool float_equal(const T a, const T b, const T eps)
+	namespace _internal
 	{
-		return std::abs(a - b) <= (std::abs(a) < std::abs(b) ? std::abs(b) : std::abs(a) * eps);
-	}
+		// Source - https://stackoverflow.com/a/253874
+		// Posted by mch, modified by community. See post 'Timeline' for change history
+		// Retrieved 2026-05-28, License - CC BY-SA 3.0
+		template <typename T> requires std::is_floating_point_v<T>
+		bool float_equal(const T a, const T b, const T eps)
+		{
+			return std::abs(a - b) <= (std::abs(a) < std::abs(b) ? std::abs(b) : std::abs(a) * eps);
+		}
 
-	template <typename T> requires std::is_trivially_copy_assignable_v<T>
-	class Restorer
-	{
-	private: 
-		
-		T& m_ref;
-		const T m_saved;
+		template <typename T> requires std::is_trivially_copy_assignable_v<T>
+		class Restorer
+		{
+		private: 
+			
+			T& m_ref;
+			const T m_saved;
 
-	public: 
+		public: 
 
-		Restorer(T& var) : m_ref(var), m_saved(var) {}
-		~Restorer() { m_ref = m_saved; }
-		
-		Restorer(const Restorer& ) = delete;
-		Restorer& operator=(const Restorer& ) = delete;
+			Restorer(T& var) : m_ref(var), m_saved(var) {}
+			~Restorer() { m_ref = m_saved; }
+			
+			Restorer(const Restorer& ) = delete;
+			Restorer& operator=(const Restorer& ) = delete;
+		};
+
+		inline uint64_t hash_task_family(const std::string_view family_name)
+		{
+			return !family_name.empty()
+				? std::hash<std::string_view>{}(family_name)
+				: _internal::null_index; // null index explicitly on empty
+		}
+	} // namespace _internal
+
+	template <typename T>
+	struct Normalized {
+		T a;
+		T b;
+
+		Normalized(const T _a, const T _b) {
+			if (!_internal::float_equal(_a + _b, 1.f, std::numeric_limits<float>::epsilon())) {
+				if (_a < 0.f || _b < 0.f || (_a == 0.f && _b == 0.f)) {
+					_internal::GlobalLogger::warning("Invalid normalized input a={}, b={}, defaulting to {{0.5, 0.5}}", _a, _b);
+				} else {
+					const float max = std::max(_a, _b);
+					a = _a / max;
+					b = _b / max;
+				}
+			} else {
+				a = _a;
+				b = _b;
+			}
+		}
 	};
 
-	inline uint64_t hash_task_family(const std::string_view family_name)
-	{
-		return !family_name.empty()
-			? std::hash<std::string_view>{}(family_name)
-			: _internal::null_index; // null index explicitly on empty
-	}
-
-} // namespace sl::_internal
+} // namespace sl

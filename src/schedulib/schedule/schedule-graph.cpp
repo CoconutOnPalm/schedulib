@@ -202,11 +202,6 @@ namespace sl::_internal
 			}
 		}
 
-		SL_INFO("MOVES FOR STAGE [{}]", stage);
-		for (const auto& [left, right] : moves) {
-			std::println("{} <=> {}", left, right);
-		}
-
 		return moves;
 	}
 
@@ -404,11 +399,6 @@ namespace sl::_internal
 		for (auto& block : critical_blocks_vec) {
 			std::ranges::reverse(block->jobs);
 		}
-
-		// SL_INFO("critical blocks:");
-		// for (const auto& block : critical_blocks_vec) {
-		// 	std::println("[{}]: {}", block->stage, block->jobs);
-		// }
 
 		m_critical_blocks.clear();
 		for (const nnull_shared_ptr<CriticalBlock>& block : critical_blocks_vec) {

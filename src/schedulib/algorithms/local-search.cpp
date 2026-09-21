@@ -4,11 +4,14 @@
 
 namespace sl
 {
-	Schedule& Schedule::local_search(const size_t max_iterations, const Neighborhood neighborhood)
+	Schedule& Schedule::local_search(const size_t max_iterations, const Neighborhood neighborhood, const float tardiness_weight, const float makespan_weight)
 	{
 		using namespace sl::_internal;
-		float target_makespan = makespan();
-		float target_tardiness = tardiness();
+		Normalized w_norm{tardiness_weight, makespan_weight};
+		auto cost = [this, w_norm](const float tardiness, const float makespan) -> float {
+			return tardiness * w_norm.a + makespan * w_norm.b;
+		};
+		float target_cost = cost(tardiness(), makespan());
 		m_schedule_graph->update();
 		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(*m_schedule_graph);
 
@@ -21,25 +24,23 @@ namespace sl
 					auto new_order = order;
 					std::swap(new_order[a], new_order[b]);
 					std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
-					const float makespan = new_graph->makespan();
-					const float tardiness = new_graph->tardiness();
-					if (makespan < target_makespan) {
-						SL_INFO("pass {}: improving move = [{}]({}, {})", i, stage, a, b);
+					const float new_cost = cost(new_graph->tardiness(), new_graph->makespan());
+					if (new_cost < target_cost) {
+						SL_DEBUG("pass {}: improving move = [{}]({}, {})", i, stage, a, b);
 						improvement = true;
 						best_graph = std::move(new_graph);
-						target_makespan = makespan;
-						target_tardiness = tardiness;
+						target_cost = new_cost;
 					}
 				}
 			}
 
 			if (!improvement) {
-				SL_INFO("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
+				SL_DEBUG("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
 				break;
 			}
 		}
-		SL_INFO("NEW MAKESPAN:  {}", target_makespan);
-		SL_INFO("NEW TARDINESS: {}", target_tardiness);
+		SL_DEBUG("NEW MAKESPAN:  {}", best_graph->makespan());
+		SL_DEBUG("NEW TARDINESS: {}", best_graph->tardiness());
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
 		replace_graph(std::move(best_graph));
 
