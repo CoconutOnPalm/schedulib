@@ -12,18 +12,27 @@ namespace sl
 	FlexibleFlowShop::FlexibleFlowShop(const ProductionLine& production_line, JobBuffer&& job_buffer)
 		: m_prod_line(std::make_shared<ProductionLine>(production_line))
 		, m_jobs(job_buffer.jobs())
-	{ warn_on_empty_input(); }
+	{
+		validate_stages();
+		warn_on_empty_input(); 
+	}
 
 	FlexibleFlowShop::FlexibleFlowShop(ProductionLine&& production_line, JobBuffer&& job_buffer)
 		: m_prod_line(std::make_shared<ProductionLine>(std::move(production_line)))
 		, m_jobs(job_buffer.jobs())
-	{ warn_on_empty_input(); }
-
+	{
+		validate_stages();
+		warn_on_empty_input(); 
+	}
+	
     FlexibleFlowShop::FlexibleFlowShop(const std::shared_ptr<const ProductionLine> production_line, JobBuffer&& job_buffer)
 		: m_prod_line(production_line)
 		, m_jobs(job_buffer.jobs())
-	{ warn_on_empty_input(); }
-
+	{
+		validate_stages();
+		warn_on_empty_input(); 
+	}
+	
 	auto FlexibleFlowShop::get_bottleneck() const -> std::expected<const Stage, Error>
 	{
 		const auto result = get_bottleneck_index();
@@ -82,6 +91,15 @@ namespace sl
 		} 
 		if (m_jobs->empty()) {
 			SL_WARNING("Flexible flow shop: No jobs provided");
+		}
+	}
+
+	void FlexibleFlowShop::validate_stages() const 
+	{
+		for (const auto& stage : m_prod_line->stages()) {
+			if (stage.machine_count() == 0) {
+				SL_ERROR("No machines present at stage '{}'.", stage.name());
+			}
 		}
 	}
 

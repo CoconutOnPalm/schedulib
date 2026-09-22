@@ -9,8 +9,8 @@ namespace sl::_internal
 		, m_stage_index(stage_index)
 		, m_machine_index(machine_index)
 		, m_position(stage_index, job_index)
-		, m_left_parent(std::move(predecessor))
-		, m_job_data(std::move(job_data))
+		, m_left_parent(predecessor)
+		, m_job_data(job_data)
 	{}
 	
 } // namespace sl::_internal

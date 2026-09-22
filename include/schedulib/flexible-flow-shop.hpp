@@ -56,6 +56,7 @@ namespace sl
 
 		auto get_bottleneck_index() const -> std::expected<index_t, Error>;
 		void warn_on_empty_input() const;
+		void validate_stages() const;
 
 	};
 	

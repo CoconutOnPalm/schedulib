@@ -8,7 +8,7 @@ namespace sl
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
-		auto cost = [this, w_norm](const float tardiness, const float makespan) -> float {
+		const auto cost = [this, &w_norm](const float tardiness, const float makespan) -> float {
 			return tardiness * w_norm.a + makespan * w_norm.b;
 		};
 		float target_cost = cost(tardiness(), makespan());

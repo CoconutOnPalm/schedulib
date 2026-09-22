@@ -15,7 +15,7 @@
 
 namespace sl 
 {
-	enum class Neighborhood
+	enum class Neighborhood : uint8_t
 	{
 		Complete,
 		N5,

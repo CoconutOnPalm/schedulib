@@ -4,7 +4,7 @@
 
 namespace sl
 {
-	enum class ErrorCode
+	enum class ErrorCode : uint8_t
 	{
 		NULL_INDEX,
 		NULL_VARIABLE,
@@ -75,7 +75,7 @@ namespace sl
 template <typename char_T>
 struct std::formatter<sl::Error, char_T> : std::formatter<std::string>
 {
-	auto format(const sl::Error err, std::format_context& ctx) const
+	auto format(const sl::Error& err, std::format_context& ctx) const
 	{
 		return std::formatter<std::string>::format(std::format("{}", err.debug_string()), ctx);
 	}

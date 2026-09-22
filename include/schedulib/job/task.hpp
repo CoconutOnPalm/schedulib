@@ -40,10 +40,11 @@ namespace sl
 		~Task() = default;
 
 		Task& operator=(const Task& other) 
-		{ 
-			m_stage_index = other.m_stage_index; 
+		{
+			if (this == &other) { return *this; }
 			m_setup_time = other.m_setup_time; 
 			m_processing_time = other.m_processing_time; 
+			m_stage_index = other.m_stage_index; 
 			m_family_uuid = other.m_family_uuid;
 			m_setup_policy = other.m_setup_policy->clone();
 			return *this; 

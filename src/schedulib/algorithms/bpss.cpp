@@ -12,7 +12,7 @@
 namespace sl
 {
 
-	float atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float machine_speed, const float avg_p, const float avg_s, const float K1)
+	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float machine_speed, const float avg_p, const float avg_s, const float K1)
 	{
 		const double wspt = job.weight() / (setup_time + job[stage_index].processing_time() / machine_speed);
 		const double tardiness_cost = 
@@ -25,7 +25,7 @@ namespace sl
 			// ? 0 
 			// : static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
 
-		const float atcs =  wspt * std::exp(-tardiness_cost) * std::exp(-setup_cost);
+		const double atcs = wspt * std::exp(-tardiness_cost) * std::exp(-setup_cost);
 		return atcs;
 	}
 

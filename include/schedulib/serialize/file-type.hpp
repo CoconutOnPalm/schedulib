@@ -4,7 +4,7 @@
 
 namespace sl
 {
-	enum class FileType {
+	enum class FileType : uint8_t {
 		YAML,
 		TOML,
 		JSON,

@@ -44,10 +44,10 @@ namespace sl
 		}
 	} // namespace _internal
 
-	template <typename T>
+	template <std::floating_point T>
 	struct Normalized {
-		T a;
-		T b;
+		T a {0.5};
+		T b {0.5};
 
 		Normalized(const T _a, const T _b) {
 			if (!_internal::float_equal(_a + _b, 1.f, std::numeric_limits<float>::epsilon())) {
