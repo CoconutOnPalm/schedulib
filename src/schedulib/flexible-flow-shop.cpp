@@ -84,7 +84,7 @@ namespace sl
 	{
 		bool ok = true;
 		std::unordered_set<std::string> job_names;
-		for (const auto& job : *m_jobs) {
+		for (const Job& job : *m_jobs) {
 			if (job_names.contains(job.name())) {
 				SL_WARNING("duplicate job name '{}'", job.name());
 				ok = false;
@@ -101,12 +101,12 @@ namespace sl
 				SL_WARNING("invalid weight = {} of job '{}'", job.weight(), job.name());
 				ok = false;
 			}
-			for (const auto& task : job.tasks()) {
-				if (_internal::float_invalid(task.processing_time())) {
+			for (const Task& task : job.tasks()) {
+				if (_internal::float_invalid(task.processing_time()) || task.processing_time() < 0) {
 					SL_WARNING("invalid p = {} of task [{}] of job '{}'", task.processing_time(), task.stage_index(), job.name());
 					ok = false;
 				}
-				if (_internal::float_invalid(task.setup_time())) {
+				if (_internal::float_invalid(task.setup_time()) || task.setup_time() < 0) {
 					SL_WARNING("invalid s = {} of task [{}] of job '{}'", task.setup_time(), task.stage_index(), job.name());
 					ok = false;
 				}
