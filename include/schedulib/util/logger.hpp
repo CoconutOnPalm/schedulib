@@ -60,9 +60,6 @@ namespace sl::_internal
 		template <typename... Args>
 		static void warning(const std::format_string<Args...> format_str, Args&&... args)
 		{
-			if constexpr (is_release) {
-				return;
-			}
 			std::lock_guard lock(print_mutex);
 			std::print(std::cerr, "{}{}{} ", PREFIX_COLOR, prefix, RESET);
 			std::println(std::cerr, "{}[warning]{}: {}", YELLOW, RESET, std::format(format_str, std::forward<Args>(args)...));
@@ -71,9 +68,6 @@ namespace sl::_internal
 		template <typename... Args>
 		static void error(const std::format_string<Args...> format_str, Args&&... args)
 		{
-			if constexpr (is_release) {
-				return;
-			}
 			std::lock_guard lock(print_mutex);
 			std::print(std::cerr, "{}{}{} ", PREFIX_COLOR, prefix, RESET);
 			std::println(std::cerr, "{}[error]{}: {}", RED, RESET, std::format(format_str, std::forward<Args>(args)...));

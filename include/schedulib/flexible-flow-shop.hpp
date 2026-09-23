@@ -52,11 +52,12 @@ namespace sl
 			return Schedule{ m_prod_line, m_jobs, job_indicies };
 		}
 
+		bool validate() const;
+
 	private:
 
 		auto get_bottleneck_index() const -> std::expected<index_t, Error>;
-		void warn_on_empty_input() const;
-		void validate_stages() const;
+		bool validate_jobs() const;
 
 	};
 	

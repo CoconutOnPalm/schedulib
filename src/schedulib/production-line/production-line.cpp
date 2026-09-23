@@ -1,8 +1,11 @@
 #include <schedulib/production-line/production-line.hpp>
 
 #include <vector>
+#include <unordered_set>
+#include <set>
 
 #include <schedulib/util/macros.hpp>
+#include <schedulib/util/misc.hpp>
 
 
 namespace sl
@@ -63,7 +66,47 @@ namespace sl
 		return m_stages.at(stage_index);
 	}
 
-    void ProductionLine::recalculate_machine_count() const
+    bool ProductionLine::validate() const
+    {
+		bool ok = true;
+		std::unordered_set<std::string> stage_names;
+
+		if (m_stages.empty()) {
+			SL_WARNING("production line is empty");
+			ok = false;
+		}
+
+        for (const auto& stage : m_stages) {
+			if (stage_names.contains(stage.name())) {
+				SL_WARNING("duplicate stage name: '{}'", stage.name());
+				ok = false;
+			} else {
+				stage_names.insert(stage.name());
+			}
+
+			if (machine_count() == 0) {
+				SL_WARNING("no machines present at stage '{}'", stage.name());
+				ok = false;
+			}
+
+			std::set<std::string> machine_names; // smaller #, use std::set
+			for (const auto& machine : stage.machines()) {
+				if (machine_names.contains(machine.name())) {
+					SL_WARNING("duplicate machine name: '{}'", machine.name());
+					ok = false;
+				} else {
+					machine_names.insert(machine.name());
+				}
+				if (std::isnan(machine.speed()) || std::isinf(machine.speed()) || machine.speed() <= 0) {
+					SL_WARNING("invalid machine speed = {}", machine.speed());
+					ok = false;
+				}
+			}
+		}
+		return ok;
+    }
+
+void ProductionLine::recalculate_machine_count() const
     {
 		if (m_machine_count_cached) [[likely]] { return; }
 		m_machine_count = 0;

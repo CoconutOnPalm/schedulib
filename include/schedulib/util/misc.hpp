@@ -13,10 +13,14 @@ namespace sl
 		// Source - https://stackoverflow.com/a/253874
 		// Posted by mch, modified by community. See post 'Timeline' for change history
 		// Retrieved 2026-05-28, License - CC BY-SA 3.0
-		template <typename T> requires std::is_floating_point_v<T>
-		bool float_equal(const T a, const T b, const T eps)
-		{
+		template <std::floating_point T>
+		bool float_equal(const T a, const T b, const T eps) {
 			return std::abs(a - b) <= (std::abs(a) < std::abs(b) ? std::abs(b) : std::abs(a) * eps);
+		}
+
+		template <std::floating_point T>
+		bool float_invalid(const T x) {
+			return std::isnan(x) || std::isinf(x);
 		}
 
 		template <typename T> requires std::is_trivially_copy_assignable_v<T>

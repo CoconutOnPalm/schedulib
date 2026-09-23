@@ -1,6 +1,7 @@
 #include <schedulib/flexible-flow-shop.hpp>
 
 #include <filesystem>
+#include <unordered_set>
 
 #include <schedulib/util/macros.hpp>
 #include <schedulib/serialize/extension-mapper.hpp>
@@ -12,26 +13,17 @@ namespace sl
 	FlexibleFlowShop::FlexibleFlowShop(const ProductionLine& production_line, JobBuffer&& job_buffer)
 		: m_prod_line(std::make_shared<ProductionLine>(production_line))
 		, m_jobs(job_buffer.jobs())
-	{
-		validate_stages();
-		warn_on_empty_input(); 
-	}
+	{}
 
 	FlexibleFlowShop::FlexibleFlowShop(ProductionLine&& production_line, JobBuffer&& job_buffer)
 		: m_prod_line(std::make_shared<ProductionLine>(std::move(production_line)))
 		, m_jobs(job_buffer.jobs())
-	{
-		validate_stages();
-		warn_on_empty_input(); 
-	}
+	{}
 	
     FlexibleFlowShop::FlexibleFlowShop(const std::shared_ptr<const ProductionLine> production_line, JobBuffer&& job_buffer)
 		: m_prod_line(production_line)
 		, m_jobs(job_buffer.jobs())
-	{
-		validate_stages();
-		warn_on_empty_input(); 
-	}
+	{}
 	
 	auto FlexibleFlowShop::get_bottleneck() const -> std::expected<const Stage, Error>
 	{
@@ -56,6 +48,10 @@ namespace sl
     const ProductionLine& FlexibleFlowShop::production_line() const
     {
 		return *m_prod_line;
+	}
+
+	bool FlexibleFlowShop::validate() const {
+		return m_prod_line->validate() && validate_jobs();
 	}
 
 	auto FlexibleFlowShop::get_bottleneck_index() const -> std::expected<index_t, Error>
@@ -84,23 +80,39 @@ namespace sl
 		return max_p_stage;
 	}
 
-	void FlexibleFlowShop::warn_on_empty_input() const 
+	bool FlexibleFlowShop::validate_jobs() const 
 	{
-		if (m_prod_line->stages().empty()) {
-			SL_WARNING("Flexible flow shop: empty production line");
-		} 
-		if (m_jobs->empty()) {
-			SL_WARNING("Flexible flow shop: No jobs provided");
-		}
-	}
-
-	void FlexibleFlowShop::validate_stages() const 
-	{
-		for (const auto& stage : m_prod_line->stages()) {
-			if (stage.machine_count() == 0) {
-				SL_ERROR("No machines present at stage '{}'.", stage.name());
+		bool ok = true;
+		std::unordered_set<std::string> job_names;
+		for (const auto& job : *m_jobs) {
+			if (job_names.contains(job.name())) {
+				SL_WARNING("duplicate job name '{}'", job.name());
+				ok = false;
+			}
+			if (_internal::float_invalid(job.release_date())) {
+				SL_WARNING("invalid release date = {} of job '{}'", job.release_date(), job.name());
+				ok = false;
+			}
+			if (_internal::float_invalid(job.due_date())) {
+				SL_WARNING("invalid due date = {} of job '{}'", job.due_date(), job.name());
+				ok = false;
+			}
+			if (_internal::float_invalid(job.weight())) {
+				SL_WARNING("invalid weight = {} of job '{}'", job.weight(), job.name());
+				ok = false;
+			}
+			for (const auto& task : job.tasks()) {
+				if (_internal::float_invalid(task.processing_time())) {
+					SL_WARNING("invalid p = {} of task [{}] of job '{}'", task.processing_time(), task.stage_index(), job.name());
+					ok = false;
+				}
+				if (_internal::float_invalid(task.setup_time())) {
+					SL_WARNING("invalid s = {} of task [{}] of job '{}'", task.setup_time(), task.stage_index(), job.name());
+					ok = false;
+				}
 			}
 		}
+		return ok;
 	}
 
 } // namespace sl

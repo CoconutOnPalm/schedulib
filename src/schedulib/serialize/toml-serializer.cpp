@@ -141,7 +141,9 @@ namespace sl
 				stage_buffer.emplace_back(stage_name->get(), std::move(machines));
 			}
 
-			return FlexibleFlowShop(ProductionLine(std::move(stage_buffer)), std::move(job_buffer));
+			FlexibleFlowShop flexible_flow_shop = FlexibleFlowShop(ProductionLine(std::move(stage_buffer)), std::move(job_buffer));
+			flexible_flow_shop.validate();
+			return flexible_flow_shop;
 		} catch (const toml::parse_error& error) {
 			return std::unexpected(Error(ErrorCode::PARSE_ERROR, "failed to parse the toml file"));
 		}

@@ -389,12 +389,6 @@ namespace sl::_internal
 				critical_block->jobs.push_back(node_pos.col);
 				push_children(*current, critical_block);
 			}
-
-			if (node_queue.empty() && current->position().row > 0) {
-				const SGNode& node = *current;
-				auto new_block = critical_blocks_vec.emplace_back(std::make_shared<CriticalBlock>(node.up().row, std::vector<index_t>{}));
-				node_queue.push({&up(node), node.job().setup_start, new_block});
-			}
 		}
 
 		critical_blocks_vec = std::ranges::to<std::vector>(critical_blocks_vec

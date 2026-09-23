@@ -26,6 +26,11 @@ void test(const std::string_view test_name, sl::Schedule&& schedule, const std::
 
 int main()
 {
+	auto hfs = sl::load_from_file<sl::YamlSerializer>("10_normal.yaml").value();
+	auto s = hfs.bpss(2.0, 2.0);
+	s.dump_to_file("10_normal_schedule.yaml");
+	return 0;
+
 	std::vector<JobTestInput> test_input = {
 		{ 16, 1,  30, 2 },
 		{ 24, 5,  35, 2 },

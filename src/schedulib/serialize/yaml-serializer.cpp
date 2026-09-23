@@ -138,7 +138,9 @@ namespace sl
 				stage_buffer.emplace_back(stage_name.as<std::string>(), std::move(machine_buffer));
 			}
 
-			return FlexibleFlowShop(ProductionLine(std::move(stage_buffer)), std::move(job_buffer));
+			FlexibleFlowShop flexible_flow_shop = FlexibleFlowShop(ProductionLine(std::move(stage_buffer)), std::move(job_buffer));
+			flexible_flow_shop.validate();
+			return flexible_flow_shop;
 		} catch (const YAML::Exception& error) {
 			return std::unexpected(Error(ErrorCode::PARSE_ERROR, std::format("Could not parse YAML document: {}", error.what())));
 		}
