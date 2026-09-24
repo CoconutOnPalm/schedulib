@@ -118,10 +118,6 @@ time_t Schedule::tardiness() const
 		using namespace sl::_internal;
 		ScheduleGraph graph = base_graph;
 
-		if (start_stage == 0) {
-			return graph;
-		}
-
 		graph.clear_stages(start_stage, order);
 
 		std::vector<const Job*> jobs; jobs.reserve(order.size());
@@ -129,10 +125,20 @@ time_t Schedule::tardiness() const
 			jobs.emplace_back(&m_jobs->at(i));
 		}
 
-		const index_t stage_before = start_stage - 1;
+		if (order == base_graph.partial_order(start_stage)) {
+			return base_graph;
+		}
+		
 		std::vector<time_t> stage_release_dates(order.size(), 0);
-		for (const size_t job_index: order) {
-			stage_release_dates[job_index] = base_graph.makespan_at(stage_before, job_index).value_or(m_jobs->at(job_index).release_date());
+		if (start_stage == 0) {
+			for (const size_t job_index : order) {
+				stage_release_dates[job_index] = m_jobs->at(job_index).release_date();
+			}
+		} else {
+			const index_t stage_before = start_stage - 1;
+			for (const size_t job_index: order) {
+				stage_release_dates[job_index] = base_graph.makespan_at(stage_before, job_index).value_or(m_jobs->at(job_index).release_date());
+			}
 		}
 
 		using namespace sl::_internal;
