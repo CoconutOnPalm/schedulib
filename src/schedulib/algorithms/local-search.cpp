@@ -1,6 +1,10 @@
 #include <schedulib/schedule/schedule.hpp>
 
 #include <ranges>
+#include <future>
+#include <thread>
+
+#include <schedulib/util/options.hpp>
 
 namespace sl
 {
@@ -16,24 +20,39 @@ namespace sl
 		m_schedule_graph->update();
 		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(*m_schedule_graph);
 
+		std::mutex update_mutex;
+
 		for (size_t i = 0; i < max_iterations; i++) {
 			bool improvement = false;
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
 				std::vector<index_t> order = best_graph->partial_order(stage);
 				std::unique_ptr<ScheduleGraph> best_iteration_graph = std::make_unique<ScheduleGraph>(*best_graph);
 				auto moves = best_graph->moves(stage, neighborhood);
+				std::vector<std::future<void>> threads;
+				threads.reserve(moves.size());
 				for (const auto& [a, b] : moves) {
-					auto new_order = order;
-					std::swap(new_order[a], new_order[b]);
-					std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
-					new_graph->update();
-					const float new_cost = cost(new_graph->tardiness(), new_graph->makespan());
-					if (new_cost < target_cost) {
-						SL_DEBUG("pass {}: improving move = [{}]({}, {})", i, stage, a, b);
-						improvement = true;
-						best_iteration_graph = std::move(new_graph);
-						target_cost = new_cost;
+					auto eval = [&]() {
+						auto new_order = order;
+						std::swap(new_order[a], new_order[b]);
+						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
+						new_graph->update();
+						const float new_cost = cost(new_graph->tardiness(), new_graph->makespan());
+						std::lock_guard lock(update_mutex);
+						if (new_cost < target_cost) {
+							SL_DEBUG("pass {}: improving move = [{}]({}, {})", i, stage, a, b);
+							improvement = true;
+							best_iteration_graph = std::move(new_graph);
+							target_cost = new_cost;
+						}
+					};
+					if (options::multithread) {
+						threads.emplace_back(std::async(std::move(eval)));
+					} else {
+						eval();
 					}
+				}
+				for (auto& thread : threads) {
+					thread.wait();
 				}
 				best_graph = std::move(best_iteration_graph);
 			}

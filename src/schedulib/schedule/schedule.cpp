@@ -165,6 +165,7 @@ time_t Schedule::tardiness() const
     void Schedule::replace_graph(std::unique_ptr<_internal::ScheduleGraph>&& new_graph)
     {
 		m_schedule_graph = std::move(new_graph);
+		m_schedule_graph->update();
 		update_makespan();
 		update_tardiness();
     }

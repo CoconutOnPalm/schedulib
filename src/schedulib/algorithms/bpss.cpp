@@ -58,6 +58,7 @@ namespace sl
 			return Schedule{ m_prod_line, m_jobs, job_indicies };
 		}
 		const index_t bottleneck_index = _bottleneck_candidate.value();
+		SL_INFO("bpss: bottleneck = '{}'", m_prod_line->at(bottleneck_index).name());
 
 		// STEP II: bottleneck release/due calculation
 		std::vector<time_t> bottleneck_release(job_indicies.size(), 0);

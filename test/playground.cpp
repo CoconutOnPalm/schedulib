@@ -24,12 +24,23 @@ void test(const std::string_view test_name, sl::Schedule&& schedule, const std::
 }
 
 
-int main()
+int main(const int argc, const char* const argv[])
 {
-	// auto hfs = sl::load_from_file<sl::YamlSerializer>("12_uniform.yaml").value();
-	// auto s = hfs.bpss(2.0, 2.0);
-	// s.dump_to_file("12_uniform_schedule.yaml");
-	// return 0;
+	if (argc == 2) {
+		sl::options::multithread = true;
+		std::chrono::high_resolution_clock clock;
+		const auto start = clock.now();
+		std::filesystem::path path = argv[1];
+		auto hfs = sl::load_from_file<sl::YamlSerializer>(std::move(path)).value();
+		auto schedule = hfs.bpss(2.0, 2.0);
+		schedule.local_search(1000, sl::Neighborhood::Complete);
+		const auto end = clock.now();
+		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
+		SL_INFO("makespan: {}", schedule.makespan());
+		SL_INFO("tardiness: {}", schedule.tardiness());
+		schedule.dump_to_file("graph.yaml");
+		return 0;
+	}
 
 	std::vector<JobTestInput> test_input = {
 		{ 16, 1,  30, 2 },
