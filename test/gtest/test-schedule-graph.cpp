@@ -141,7 +141,7 @@ TEST_F(TestScheduleGraph, TestPartialOrder)
 	EXPECT_DEATH(graph_empty.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
 }
 
-TEST_F(TestScheduleGraph, TestGeneratesAllMoves)
+TEST_F(TestScheduleGraph, TestNeighborhoodComplete)
 {
 	const std::vector<std::pair<sl::index_t, sl::index_t>> expected{
 		{0, 1}, {0, 2}, {0, 3}, {0, 4},
@@ -152,6 +152,13 @@ TEST_F(TestScheduleGraph, TestGeneratesAllMoves)
 
 	EXPECT_EQ(graph_0.all_moves(), expected);
 	EXPECT_TRUE(graph_empty.all_moves().empty());
+}
+
+TEST_F(TestScheduleGraph, TestNeighborhoodAdjacent)
+{
+	const std::vector<std::pair<size_t, size_t>> expected = { {0, 1}, {1, 2}, {2, 3}, {3, 4} };
+	EXPECT_EQ(graph_0.adjacent_moves(), expected);
+	EXPECT_TRUE(graph_empty.adjacent_moves().empty());
 }
 
 TEST_F(TestScheduleGraph, TestClearsStages)

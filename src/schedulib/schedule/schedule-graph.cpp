@@ -157,7 +157,8 @@ namespace sl::_internal
     std::vector<std::pair<index_t, index_t>> ScheduleGraph::moves(const index_t stage, const Neighborhood neighborhood) const
     {
 		const static std::map<Neighborhood, std::function<std::vector<std::pair<index_t, index_t>>(const ScheduleGraph&, const index_t)>> func_map = {
-			{ Neighborhood::Complete, [](const ScheduleGraph& graph, const index_t stage) { return graph.all_moves(stage); } },
+			{ Neighborhood::Complete, [](const ScheduleGraph& graph, const index_t) { return graph.all_moves(); } },
+			{ Neighborhood::Adjacent, [](const ScheduleGraph& graph, const index_t) { return graph.adjacent_moves(); } },
 			{ Neighborhood::N5, [](const ScheduleGraph& graph, const index_t stage) { return graph.n5_moves(stage); } },
 		};
 
@@ -202,6 +203,19 @@ namespace sl::_internal
 			}
 		}
 
+		return moves;
+	}
+
+	std::vector<std::pair<size_t, size_t>> ScheduleGraph::adjacent_moves(const index_t stage) const
+	{
+		if (m_jobs.empty()) { return {}; }
+
+		std::vector<std::pair<size_t, size_t>> moves;
+		const size_t n = m_jobs.size();
+		moves.reserve(n - 1);
+		for (size_t i = 0; i < n - 1; i++) {
+			moves.push_back({i, i + 1});
+		}
 		return moves;
 	}
 

@@ -18,6 +18,7 @@ namespace sl
 	enum class Neighborhood : uint8_t
 	{
 		Complete,
+		Adjacent,
 		N5,
 
 		_Count,
@@ -67,6 +68,7 @@ namespace sl::_internal
 		std::vector<std::pair<index_t, index_t>> moves(const index_t stage, const Neighborhood neighborhood) const;
 
 		std::vector<std::pair<index_t, index_t>> n5_moves(const index_t stage) const;
+		std::vector<std::pair<index_t, index_t>> adjacent_moves(const index_t = {}) const;
 		std::vector<std::pair<index_t, index_t>> all_moves(const index_t = {}) const;
 
 		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
