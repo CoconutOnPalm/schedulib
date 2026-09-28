@@ -41,6 +41,7 @@ namespace sl
 		void dump_to_stream(std::ostream& ostream, const FileType file_type) const;
 
 		Schedule& local_search(const size_t max_iterations, const Neighborhood neighborhood, const float tardiness_weight = 0.5f, const float makespan_weight = 0.5f);
+		Schedule& tabu_search(const size_t max_iterations, const Neighborhood neighborhood, const size_t tabu_size, const float tardiness_weight = 0.5f, const float makespan_weight = 0.5f);
 
 	protected:
 

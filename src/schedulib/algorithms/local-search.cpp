@@ -17,8 +17,8 @@ namespace sl
 		};
 		m_schedule_graph->update();
 		float target_cost = cost(tardiness(), makespan());
-		m_schedule_graph->update();
 		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(*m_schedule_graph);
+		std::vector<std::pair<size_t, size_t>> tabu_list;
 
 		std::mutex update_mutex;
 
