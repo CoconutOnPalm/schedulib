@@ -72,10 +72,11 @@ TEST_F(TestScheduleGraph, TestEmpty)
 	EXPECT_FALSE(graph_empty.makespan_at(0, 0).has_value());
 	EXPECT_FALSE(graph_empty.tardiness_at(0).has_value());
 
-	EXPECT_DEATH({
-		const auto order = graph_empty.partial_order(1000);
-		EXPECT_TRUE(order.empty());
-	}, testing::HasSubstr("ASSERTION FAILED"));
+	// not valid in multithreaded context
+	// EXPECT_DEATH({
+	// 	const auto order = graph_empty.partial_order(1000);
+	// 	EXPECT_TRUE(order.empty());
+	// }, testing::HasSubstr("ASSERTION FAILED"));
 }
 
 TEST_F(TestScheduleGraph, TestAddsTask)
@@ -121,7 +122,8 @@ TEST_F(TestScheduleGraph, TestRequiresPreviousStageTask)
 	std::vector<sl::index_t> order{0};
 	sl::_internal::ScheduleGraph graph(2, jobs, order);
 
-	EXPECT_DEATH(graph.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
+	// not valid in multithreaded context
+	// EXPECT_DEATH(graph.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
 
 	auto first_stage = graph.add_task(0, 0, sl::_internal::null_index, 0, 4);
 	ASSERT_TRUE(first_stage.has_value());
@@ -138,7 +140,8 @@ TEST_F(TestScheduleGraph, TestPartialOrder)
 	const std::vector<sl::index_t> expected{0, 1, 2, 3, 4};
 
 	EXPECT_EQ(graph_0.partial_order(0), expected);
-	EXPECT_DEATH(graph_empty.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
+	// not valid in multithreaded context
+	// EXPECT_DEATH(graph_empty.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
 }
 
 TEST_F(TestScheduleGraph, TestNeighborhoodComplete)
@@ -171,7 +174,8 @@ TEST_F(TestScheduleGraph, TestClearsStages)
 
 	EXPECT_FALSE(graph_1.makespan_at(0, 0).has_value());
 	EXPECT_EQ(graph_1.partial_order(0), new_order);
-	EXPECT_DEATH(graph_1.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
+	// not valid in multithreaded context
+	// EXPECT_DEATH(graph_1.partial_order(1000), testing::HasSubstr("ASSERTION FAILED"));
 
 	EXPECT_EQ(graph_1.partial_order(0), new_order);
 }

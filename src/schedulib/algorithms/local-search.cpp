@@ -4,11 +4,13 @@
 #include <future>
 #include <thread>
 
+#include <BS_thread_pool.hpp>
+
 #include <schedulib/util/options.hpp>
 
 namespace sl
 {
-	Schedule& Schedule::local_search(const size_t max_iterations, const Neighborhood neighborhood, const float tardiness_weight, const float makespan_weight)
+	Schedule& Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const float tardiness_weight, const float makespan_weight)
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
@@ -24,14 +26,16 @@ namespace sl
 
 		for (size_t i = 0; i < max_iterations; i++) {
 			bool improvement = false;
+			SL_INFO("starting local search pass [{}]", i);
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
-				std::vector<index_t> order = best_graph->partial_order(stage);
+				const std::vector<index_t>& order = best_graph->partial_order(stage);
 				std::unique_ptr<ScheduleGraph> best_iteration_graph = std::make_unique<ScheduleGraph>(*best_graph);
 				auto moves = best_graph->moves(stage, neighborhood);
 				std::vector<std::future<void>> threads;
 				threads.reserve(moves.size());
+				BS::thread_pool pool(options::max_threads);
 				for (const auto& [a, b] : moves) {
-					auto eval = [&]() {
+					threads.emplace_back(pool.submit_task([&, a, b]() {
 						auto new_order = order;
 						std::swap(new_order[a], new_order[b]);
 						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
@@ -44,16 +48,9 @@ namespace sl
 							best_iteration_graph = std::move(new_graph);
 							target_cost = new_cost;
 						}
-					};
-					if (options::multithread) {
-						threads.emplace_back(std::async(std::move(eval)));
-					} else {
-						eval();
-					}
+					}));
 				}
-				for (auto& thread : threads) {
-					thread.wait();
-				}
+				pool.wait();
 				best_graph = std::move(best_iteration_graph);
 			}
 

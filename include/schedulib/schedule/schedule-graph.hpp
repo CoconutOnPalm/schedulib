@@ -63,7 +63,8 @@ namespace sl::_internal
 		auto tardiness_at(const index_t job_index) const -> std::expected<time_t, Error>;
 		float tardiness() const;
 
-		std::vector<index_t> partial_order(const index_t stage) const;
+		const std::vector<index_t>& partial_order(const index_t stage) const;
+		const std::vector<std::vector<index_t>>& graph_order() const { return m_order; }
 
 		std::vector<std::pair<index_t, index_t>> moves(const index_t stage, const Neighborhood neighborhood) const;
 

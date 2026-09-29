@@ -4,11 +4,46 @@
 #include <future>
 #include <thread>
 
+#include <BS_thread_pool.hpp>
+
 #include <schedulib/util/options.hpp>
 
 namespace sl
 {
-	Schedule& Schedule::tabu_search(const size_t max_iterations, const Neighborhood neighborhood, const size_t tabu_size, const float tardiness_weight, const float makespan_weight)
+	using order_t = std::vector<std::vector<index_t>>;
+
+	class TabuList {
+		std::vector<order_t> m_tabu_list;
+		size_t m_pointer{0};
+		size_t m_size{0};
+
+	public:
+
+		TabuList(const size_t tabu_size)
+			: m_tabu_list(tabu_size, order_t{})
+		{}
+
+		void add(const order_t& graph_order) {
+			SL_ASSERT(m_pointer < m_tabu_list.size());
+			const size_t n = m_tabu_list.size();
+			m_tabu_list[m_pointer] = graph_order;
+			m_pointer = (m_pointer + 1) % n;
+			m_size = std::min(m_size + 1, n);
+		}
+
+		bool contains(const order_t& graph_order) {
+			SL_ASSERT(m_size <= m_tabu_list.size());
+			for (size_t i = 0; i < m_size; i++) {
+				if (m_tabu_list[i] == graph_order) {
+					SL_DEBUG("tabu hit");
+					return true;
+				}
+			}
+			return false;
+		}
+	};
+
+	Schedule& Schedule::tabu_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const size_t tabu_size, const float tardiness_weight, const float makespan_weight)
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
@@ -20,20 +55,30 @@ namespace sl
 		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(*m_schedule_graph);
 
 		std::mutex update_mutex;
+		
+		TabuList tabu_list{tabu_size};
 
+		size_t stagnation = 0;
 		for (size_t i = 0; i < max_iterations; i++) {
 			bool improvement = false;
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
-				std::vector<index_t> order = best_graph->partial_order(stage);
+				const std::vector<index_t>& order = best_graph->partial_order(stage);
 				std::unique_ptr<ScheduleGraph> best_iteration_graph = std::make_unique<ScheduleGraph>(*best_graph);
 				auto moves = best_graph->moves(stage, neighborhood);
 				std::vector<std::future<void>> threads;
 				threads.reserve(moves.size());
+				BS::thread_pool pool{options::max_threads};
 				for (const auto& [a, b] : moves) {
-					auto eval = [&]() {
+					threads.emplace_back(pool.submit_task([&, a, b]() {
 						auto new_order = order;
 						std::swap(new_order[a], new_order[b]);
 						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
+						{
+							std::lock_guard lock(update_mutex);
+							if (tabu_list.contains(new_graph->graph_order())) {
+								return;
+							}
+						}
 						new_graph->update();
 						const float new_cost = cost(new_graph->tardiness(), new_graph->makespan());
 						std::lock_guard lock(update_mutex);
@@ -43,20 +88,16 @@ namespace sl
 							best_iteration_graph = std::move(new_graph);
 							target_cost = new_cost;
 						}
-					};
-					if (options::multithread) {
-						threads.emplace_back(std::async(std::move(eval)));
-					} else {
-						eval();
-					}
+					}));
 				}
-				for (auto& thread : threads) {
-					thread.wait();
-				}
+				pool.wait();
 				best_graph = std::move(best_iteration_graph);
+				tabu_list.add(best_graph->graph_order());
 			}
 
-			if (!improvement) {
+			if (improvement) {
+				stagnation = 0;
+			} else if (++stagnation > stagnation_tolerance) {
 				SL_DEBUG("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
 				break;
 			}

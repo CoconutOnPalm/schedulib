@@ -27,13 +27,13 @@ void test(const std::string_view test_name, sl::Schedule&& schedule, const std::
 int main(const int argc, const char* const argv[])
 {
 	if (argc == 2) {
-		sl::options::multithread = true;
+		// sl::options::max_threads = 1;
 		std::chrono::high_resolution_clock clock;
 		const auto start = clock.now();
 		std::filesystem::path path = argv[1];
 		auto hfs = sl::load_from_file<sl::YamlSerializer>(std::move(path)).value();
-		auto schedule = hfs.bpss(2.0, 2.0);
-		schedule.local_search(1000, sl::Neighborhood::Complete);
+		auto schedule = hfs.wspt();
+		schedule.tabu_search(sl::Neighborhood::N5, 1000, 20, 7);
 		const auto end = clock.now();
 		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
 		SL_INFO("makespan: {}", schedule.makespan());
@@ -101,7 +101,7 @@ int main(const int argc, const char* const argv[])
 	test("rand", ffshop.random(std::mt19937{0}), "dev/rand.yaml");
 
 	sl::Schedule schedule = ffshop.bpss(2, 2);
-	schedule.local_search(100, sl::Neighborhood::Complete, 0.5f, 0.5f);
+	schedule.local_search(sl::Neighborhood::Complete, 100, 10, 0.5f, 0.5f);
 	SL_INFO("new makespan: {}", schedule.makespan());
 	SL_INFO("new tardiness: {}", schedule.tardiness());
 	// ffshop.erd().local_search(100);

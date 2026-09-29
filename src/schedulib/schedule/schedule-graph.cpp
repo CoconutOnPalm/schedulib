@@ -148,7 +148,7 @@ namespace sl::_internal
 	}
 
 
-	std::vector<index_t> ScheduleGraph::partial_order(const index_t stage) const
+	const std::vector<index_t>& ScheduleGraph::partial_order(const index_t stage) const
 	{
 		SL_ASSERT(stage < m_order.size());
 		return m_order[stage];

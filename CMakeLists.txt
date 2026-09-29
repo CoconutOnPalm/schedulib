@@ -26,22 +26,31 @@ FetchContent_Declare (
    GIT_TAG yaml-cpp-0.9.0
 )
 
-FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp)
+FetchContent_Declare (
+   threadpool
+   GIT_REPOSITORY https://github.com/bshoshany/thread-pool.git
+   GIT_TAG v5.1.0
+)
+   
+   
+FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp threadpool)
+   
+add_library(threadpool INTERFACE)
+target_include_directories(threadpool INTERFACE ${threadpool_SOURCE_DIR}/include)
 
-
-file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp)
+file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp ${threadpool_SOURCE_DIR}/tests/BS_thread_pool_test.cpp)
 
 # release
 add_library(schedulib SHARED ${SCHEDULIB_SRC})
 target_compile_options(schedulib PRIVATE ${FLAGS_RELEASE})
-target_link_libraries(schedulib PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp)
+target_link_libraries(schedulib PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp threadpool)
 target_include_directories(schedulib PUBLIC include)
 set_target_properties(schedulib PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
 # debug
 add_library(schedulib_dbg SHARED ${SCHEDULIB_SRC})
 target_compile_options(schedulib_dbg PRIVATE ${FLAGS_DEBUG})
-target_link_libraries(schedulib_dbg PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp)
+target_link_libraries(schedulib_dbg PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp threadpool)
 target_include_directories(schedulib_dbg PUBLIC include)
 set_target_properties(schedulib_dbg PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
