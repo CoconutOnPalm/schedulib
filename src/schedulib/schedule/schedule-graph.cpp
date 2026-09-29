@@ -177,7 +177,6 @@ namespace sl::_internal
 		std::vector<std::pair<size_t, size_t>> moves;
 		const auto& blocks = m_critical_blocks.at(stage);
 		for (const auto& [stage, jobs] : blocks) {
-			SL_INFO("ORDER: [{}]", m_order[stage]);
 			if (jobs.size() < 2) { 
 				continue; 
 			}
@@ -381,7 +380,7 @@ namespace sl::_internal
 		while (!node_queue.empty()) {
 			SL_ASSERT(node_queue.front().node);
 
-			auto& [current, time, critical_block] = node_queue.front();
+			auto [current, time, critical_block] = std::move(node_queue.front());
 			// SGNode* const current = node_queue.front().node;
 			// const time_t time = node_queue.front().time;
 			// nnull_shared_ptr<CriticalBlock> critical_block = std::move(node_queue.front().critical_block);
