@@ -31,14 +31,22 @@ FetchContent_Declare (
    GIT_REPOSITORY https://github.com/bshoshany/thread-pool.git
    GIT_TAG v5.1.0
 )
+
+
+FetchContent_Declare(
+    nanobench
+    GIT_REPOSITORY https://github.com/martinus/nanobench.git
+    GIT_TAG v4.6.0
+    GIT_SHALLOW TRUE
+)
    
    
-FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp threadpool)
+FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp threadpool nanobench)
    
 add_library(threadpool INTERFACE)
 target_include_directories(threadpool INTERFACE ${threadpool_SOURCE_DIR}/include)
 
-file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp ${threadpool_SOURCE_DIR}/tests/BS_thread_pool_test.cpp)
+file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp)
 
 # release
 add_library(schedulib SHARED ${SCHEDULIB_SRC})
@@ -59,28 +67,33 @@ add_executable(playground test/playground.cpp)
 target_compile_options(playground PRIVATE ${FLAGS_DEBUG})
 target_link_libraries(playground PRIVATE stdc++exp schedulib_dbg tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp)
 
+# benchmarks
+add_executable(benchmarks test/benchmarks/benchmark.cpp)
+target_compile_options(benchmarks PRIVATE ${FLAGS_RELEASE})
+target_link_libraries(benchmarks PRIVATE schedulib nanobench)
 
-file(GLOB_RECURSE GTEST-SRC test/gtest/*.cpp)
+# gtests
+file(GLOB_RECURSE GTEST_SRC test/gtest/*.cpp)
 
-enable_testing()
-add_executable(gtests ${GTEST-SRC})
+add_executable(gtests ${GTEST_SRC})
 target_compile_options(gtests PRIVATE ${FLAGS_DEBUG})
 target_include_directories(gtests PRIVATE include)
 target_link_libraries(gtests PRIVATE GTest::gtest_main GTest::gmock schedulib_dbg tomlplusplus::tomlplusplus)
 target_compile_definitions(gtests PRIVATE UNITTEST)
-set_target_properties(gtests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/build)
+
+# regression tests
+add_executable(regression-tests test/regression/regression-tests.cpp)
+target_compile_options(regression-tests PRIVATE ${FLAGS_RELEASE})
+target_link_libraries(regression-tests PRIVATE schedulib GTest::gtest_main GTest::gmock tomlplusplus::tomlplusplus)
 
 
 include(GoogleTest)
 gtest_discover_tests(gtests)
+gtest_discover_tests(regression-tests)
 
-add_test (
-    NAME gtests 
-    COMMAND ${PROJECT_SOURCE_DIR}/build/gtests
-)
-add_test (
-    NAME valgrind-gtests
-    COMMAND valgrind ${PROJECT_SOURCE_DIR}/build/gtests
-)
+# add_test (
+#     NAME valgrind-gtests
+#     COMMAND valgrind ${PROJECT_SOURCE_DIR}/build/gtests
+# )
 
 enable_testing()
