@@ -22,7 +22,7 @@ namespace sl::_internal
 	// @return task finish time
 	auto ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error>
 	{
-		m_cp_cached = false;
+		m_critical_path_cached = false;
 		SL_SOFT_ASSERT(job_index != null_index, ErrorCode::NULL_INDEX, "job index is null");
 		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
@@ -336,7 +336,7 @@ namespace sl::_internal
 	void ScheduleGraph::update_critical_path()
 	{
 		if (m_graph.empty()) { return; }
-		if (m_cp_cached) { return; }
+		if (m_critical_path_cached && m_caching_enabled) { return; }
 
 		// find max makespan node
 		index_t Cmax_node_index = 0;
@@ -381,11 +381,8 @@ namespace sl::_internal
 			SL_ASSERT(node_queue.front().node);
 
 			auto [current, time, critical_block] = std::move(node_queue.front());
-			// SGNode* const current = node_queue.front().node;
-			// const time_t time = node_queue.front().time;
-			// nnull_shared_ptr<CriticalBlock> critical_block = std::move(node_queue.front().critical_block);
-
 			node_queue.pop();
+			
 			SGNode::Position node_pos = current->position();
 
 			if (*current == null_node || !is_position_valid(node_pos)) { 
@@ -418,7 +415,7 @@ namespace sl::_internal
 			m_critical_blocks[block->stage].emplace_back(*block);
 		}
 
-		m_cp_cached = true;
+		m_critical_path_cached = true;
 	}
 
 } // namespace sl::_internal

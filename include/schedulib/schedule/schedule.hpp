@@ -30,7 +30,7 @@ namespace sl
 	public:
 
 		Schedule(const Schedule& other);
-		~Schedule() = default;
+		virtual ~Schedule() = default;
 
 		time_t tardiness() const;
 		time_t makespan() const;
@@ -43,11 +43,12 @@ namespace sl
 		Schedule& local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const float tardiness_weight = 0.5f, const float makespan_weight = 0.5f);
 		Schedule& tabu_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const size_t tabu_size, const float tardiness_weight = 0.5f, const float makespan_weight = 0.5f);
 
+		// "private":
+		_internal::ScheduleGraph& __schedule_graph() { SL_ASSERT(m_schedule_graph); return *m_schedule_graph; }
+
 	protected:
 
 		Schedule(const nnull_shared_ptr<const ProductionLine>& prod_line, const nnull_shared_ptr<const std::vector<Job>> jobs, const std::span<const index_t> job_order);
-
-	private:
 
 		void update_tardiness();
 		void update_makespan();

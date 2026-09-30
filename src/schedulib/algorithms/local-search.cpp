@@ -24,6 +24,7 @@ namespace sl
 
 		std::mutex update_mutex;
 
+		size_t stagnation = 0;
 		for (size_t i = 0; i < max_iterations; i++) {
 			bool improvement = false;
 			SL_INFO("starting local search pass [{}]", i);
@@ -54,7 +55,9 @@ namespace sl
 				best_graph = std::move(best_iteration_graph);
 			}
 
-			if (!improvement) {
+			if (improvement) {
+				stagnation = 0;
+			} else if (++stagnation > stagnation_tolerance) {
 				SL_DEBUG("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
 				break;
 			}

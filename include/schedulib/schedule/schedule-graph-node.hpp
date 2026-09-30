@@ -149,8 +149,11 @@ namespace sl::_internal
 		void user_set(T&& val) { m_user_data = std::make_any<T>(std::forward<T>(val)); }
 		template <typename T>
 		auto user_get() const -> std::expected<T, Error> {
-			T* dataptr = std::any_cast<T*>(&m_user_data);
-			SL_SOFT_ASSERT(dataptr, ErrorCode::BAD_CAST, "node user data is not of type '{}'", typeid(T).name());
+			try {
+				return std::any_cast<T>(m_user_data);
+			} catch (const std::bad_any_cast& e) {
+				return std::unexpected(Error(ErrorCode::BAD_CAST, std::format("node user data is not of type '{}'", typeid(T).name())));
+			}
 		}
 		void user_clear() { m_user_data.reset(); }
 

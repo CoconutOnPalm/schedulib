@@ -31,12 +31,15 @@ namespace sl
 			m_size = std::min(m_size + 1, n);
 		}
 
-		bool contains(const order_t& graph_order) {
+		bool contains(const order_t& graph_order, const size_t stage) {
 			SL_ASSERT(m_size <= m_tabu_list.size());
 			for (size_t i = 0; i < m_size; i++) {
-				if (m_tabu_list[i] == graph_order) {
-					SL_DEBUG("tabu hit");
-					return true;
+				SL_ASSERT(stage < m_tabu_list[i].size());
+				for (size_t s = 0; s <= stage; s++) {
+					if (m_tabu_list[i][s] == graph_order[s]) {
+						SL_DEBUG("tabu hit");
+						return true;
+					}
 				}
 			}
 			return false;
@@ -75,7 +78,7 @@ namespace sl
 						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
 						{
 							std::lock_guard lock(update_mutex);
-							if (tabu_list.contains(new_graph->graph_order())) {
+							if (tabu_list.contains(new_graph->graph_order(), stage)) {
 								return;
 							}
 						}

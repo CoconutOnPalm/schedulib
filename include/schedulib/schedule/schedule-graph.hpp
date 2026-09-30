@@ -41,7 +41,8 @@ namespace sl::_internal
 		std::vector<std::unordered_map<index_t, SGNode>> m_graph; // need const-time access
 		const std::vector<Job>& m_jobs; // guaranteed not to change, lifetime OK
 		std::vector<std::vector<index_t>> m_order; // topological order in each stage
-		mutable bool m_cp_cached { false }; // critical path cached? 
+		mutable bool m_critical_path_cached { false }; // critical path cached? 
+		bool m_caching_enabled { true };
 
 		std::unordered_map<index_t, std::vector<CriticalBlock>> m_critical_blocks;
 
@@ -74,6 +75,8 @@ namespace sl::_internal
 
 		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
 
+		void enable_caching(const bool flag) { m_caching_enabled = flag; }
+
 	private:
 
 		SGNode& from_position(const SGNode::Position& position);
@@ -87,3 +90,19 @@ namespace sl::_internal
 	};
 
 } // namespace sl::_internal
+
+template <typename char_T>
+struct std::formatter<sl::Neighborhood, char_T> : std::formatter<std::string>
+{
+	auto format(const sl::Neighborhood& neighborhood, std::format_context& ctx) const
+	{
+		std::string str;
+		switch (neighborhood) {
+		case sl::Neighborhood::Adjacent: str = "Adjacent"; break;
+		case sl::Neighborhood::Complete: str = "Complete"; break;
+		case sl::Neighborhood::N5: str = "N5"; break;
+		default: SL_UNREACHABLE;
+		}
+		return std::formatter<std::string>::format(str, ctx);
+	}
+};
