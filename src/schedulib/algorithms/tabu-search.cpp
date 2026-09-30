@@ -68,33 +68,32 @@ namespace sl
 				const std::vector<index_t>& order = best_graph->partial_order(stage);
 				std::unique_ptr<ScheduleGraph> best_iteration_graph = std::make_unique<ScheduleGraph>(*best_graph);
 				auto moves = best_graph->moves(stage, neighborhood);
-				std::vector<std::future<void>> threads;
+				std::vector<std::future<std::unique_ptr<ScheduleGraph>>> threads;
 				threads.reserve(moves.size());
 				BS::thread_pool pool{options::max_threads};
 				for (const auto& [a, b] : moves) {
-					threads.emplace_back(pool.submit_task([&, a, b]() {
+					threads.emplace_back(pool.submit_task([&, a, b]() -> std::unique_ptr<ScheduleGraph> {
 						auto new_order = order;
 						std::swap(new_order[a], new_order[b]);
 						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
-						{
-							std::lock_guard lock(update_mutex);
-							if (tabu_list.contains(new_graph->graph_order(), stage)) {
-								return;
-							}
+						if (tabu_list.contains(new_graph->graph_order(), stage)) {
+							return nullptr;
 						}
 						new_graph->update();
-						const float new_cost = cost(new_graph->tardiness(), new_graph->makespan());
-						std::lock_guard lock(update_mutex);
-						if (new_cost < target_cost) {
-							SL_DEBUG("pass {}: improving move = [{}]({}, {})", i, stage, a, b);
-							improvement = true;
-							best_iteration_graph = std::move(new_graph);
-							target_cost = new_cost;
-						}
+						return new_graph;
 					}));
 				}
 				pool.wait();
-				best_graph = std::move(best_iteration_graph);
+				for (auto& future : threads) {
+					std::unique_ptr<ScheduleGraph> graph = future.get();
+					if (!graph) { continue; }
+					const float new_cost = cost(graph->tardiness(), graph->makespan());
+					if (new_cost < target_cost) {
+						improvement = true;
+						best_graph = std::move(graph);
+						target_cost = new_cost;
+					}
+				};
 				tabu_list.add(best_graph->graph_order());
 			}
 
