@@ -32,8 +32,8 @@ int main(const int argc, const char* const argv[])
 		const auto start = clock.now();
 		std::filesystem::path path = argv[1];
 		auto hfs = sl::load_from_file<sl::YamlSerializer>(std::move(path)).value();
-		auto schedule = hfs.wspt();
-		schedule.local_search(sl::Neighborhood::N5, 1000, 0);
+		auto schedule = hfs.random(std::mt19937_64{0});
+		schedule.tabu_search(sl::Neighborhood::N5, 1000, 10, 7);
 		const auto end = clock.now();
 		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
 		SL_INFO("makespan: {}", schedule.makespan());

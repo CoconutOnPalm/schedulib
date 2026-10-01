@@ -43,7 +43,7 @@ namespace
 					SL_WARNING("{}: {} != {}", path, actual_number, expected_number);
 				}
 				if (std::abs(actual_number - expected_number) > result_tolerance) {
-					return testing::AssertionFailure() << std::format("{}.{}.{}: values differ ({} vs {})", path, result_name, field, actual_number, expected_number);
+					return testing::AssertionFailure() << std::format("{}.{}.{}: values differ (act vs exp): ({} vs {})", path, result_name, field, actual_number, expected_number);
 				}
 			}
 		}

@@ -37,7 +37,7 @@ namespace sl
 				SL_ASSERT(stage < m_tabu_list[i].size());
 				for (size_t s = 0; s <= stage; s++) {
 					if (m_tabu_list[i][s] == graph_order[s]) {
-						SL_DEBUG("tabu hit");
+						// SL_DEBUG("tabu hit");
 						return true;
 					}
 				}
@@ -53,9 +53,12 @@ namespace sl
 		const auto cost = [this, &w_norm](const float tardiness, const float makespan) -> float {
 			return tardiness * w_norm.a + makespan * w_norm.b;
 		};
+		
 		m_schedule_graph->update();
-		float target_cost = cost(tardiness(), makespan());
+		const float entry_cost = cost(tardiness(), makespan());
+		float lowest_cost = entry_cost;
 		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(*m_schedule_graph);
+		std::unique_ptr<ScheduleGraph> best_iteration_graph = std::make_unique<ScheduleGraph>(*best_graph);
 
 		std::mutex update_mutex;
 		
@@ -63,19 +66,26 @@ namespace sl
 
 		size_t stagnation = 0;
 		for (size_t i = 0; i < max_iterations; i++) {
-			bool improvement = false;
+			SL_INFO("starting tabu search iteration [{}]", i);
+			// bool improvement = false;
+			float iteration_lowest_cost = std::numeric_limits<float>::max();
+
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
-				const std::vector<index_t>& order = best_graph->partial_order(stage);
-				std::unique_ptr<ScheduleGraph> best_iteration_graph = std::make_unique<ScheduleGraph>(*best_graph);
-				auto moves = best_graph->moves(stage, neighborhood);
+				float stage_lowest_cost = std::numeric_limits<float>::max();
+				std::unique_ptr<ScheduleGraph> best_stage_graph;
+				SL_ASSERT(best_iteration_graph);
+				const std::vector<index_t>& order = best_iteration_graph->partial_order(stage);
+				auto moves = best_iteration_graph->moves(stage, neighborhood);
+				
 				std::vector<std::future<std::unique_ptr<ScheduleGraph>>> threads;
 				threads.reserve(moves.size());
 				BS::thread_pool pool{options::max_threads};
+
 				for (const auto& [a, b] : moves) {
 					threads.emplace_back(pool.submit_task([&, a, b]() -> std::unique_ptr<ScheduleGraph> {
 						auto new_order = order;
 						std::swap(new_order[a], new_order[b]);
-						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, stage, std::move(new_order)));
+						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_iteration_graph, stage, std::move(new_order)));
 						if (tabu_list.contains(new_graph->graph_order(), stage)) {
 							return nullptr;
 						}
@@ -84,21 +94,31 @@ namespace sl
 					}));
 				}
 				pool.wait();
+
 				for (auto& future : threads) {
 					std::unique_ptr<ScheduleGraph> graph = future.get();
 					if (!graph) { continue; }
 					const float new_cost = cost(graph->tardiness(), graph->makespan());
-					if (new_cost < target_cost) {
-						improvement = true;
-						best_graph = std::move(graph);
-						target_cost = new_cost;
+					if (new_cost < stage_lowest_cost) {
+						best_stage_graph = std::move(graph);
+						stage_lowest_cost = new_cost;
+						SL_DEBUG("improvement in stage [{}]", stage);
 					}
 				};
-				tabu_list.add(best_graph->graph_order());
+
+				if (stage_lowest_cost < iteration_lowest_cost) {
+					best_iteration_graph = std::move(best_stage_graph);
+					iteration_lowest_cost = stage_lowest_cost;
+				}
 			}
 
-			if (improvement) {
+			tabu_list.add(best_iteration_graph->graph_order());
+
+			if (iteration_lowest_cost < lowest_cost) {
+				best_graph = std::make_unique<ScheduleGraph>(*best_iteration_graph);
+				lowest_cost = iteration_lowest_cost;
 				stagnation = 0;
+				SL_DEBUG("iteration [{}]: improvement", i);
 			} else if (++stagnation > stagnation_tolerance) {
 				SL_DEBUG("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
 				break;
@@ -107,6 +127,7 @@ namespace sl
 
 		m_schedule = best_graph->partial_order(0); // the order may change in the later stages, but ig it's better than just not updating it
 		
+		// size_t stagnation = 0;
 		// for (size_t i = 0; i < max_iterations; i++) {
 		// 	auto moves = best_graph->moves(0, neighborhood);
 		// 	std::vector<index_t> order = best_graph->partial_order(0);
