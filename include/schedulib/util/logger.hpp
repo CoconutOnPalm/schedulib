@@ -12,6 +12,13 @@
 
 namespace sl::_internal
 {
+	enum class LogLevel : uint8_t {
+		Debug,
+		Info,
+		Warning,
+		Error,
+		None,
+	};
 
 	class GlobalLogger
 	{
@@ -33,12 +40,17 @@ namespace sl::_internal
 		constexpr static inline const char* const PREFIX_COLOR = BLUE;
 		const static inline std::string prefix = "[schedulib]";
 
+		static inline LogLevel log_level = is_debug ? LogLevel::Info : LogLevel::None;
+
 	public:
 
 		template <typename... Args>
 		static void debug(const std::format_string<Args...> format_str, Args&&... args)
 		{
 			if constexpr (is_release) {
+				return;
+			}
+			if (!in_level(LogLevel::Debug)) {
 				return;
 			}
 			std::lock_guard lock(print_mutex);
@@ -49,7 +61,7 @@ namespace sl::_internal
 		template <typename... Args>
 		static void info(const std::format_string<Args...> format_str, Args&&... args)
 		{
-			if constexpr (is_release) {
+			if (!in_level(LogLevel::Info)) {
 				return;
 			}
 			std::lock_guard lock(print_mutex);
@@ -60,6 +72,9 @@ namespace sl::_internal
 		template <typename... Args>
 		static void warning(const std::format_string<Args...> format_str, Args&&... args)
 		{
+			if (!in_level(LogLevel::Warning)) {
+				return;
+			}
 			std::lock_guard lock(print_mutex);
 			std::print(std::cerr, "{}{}{} ", PREFIX_COLOR, prefix, RESET);
 			std::println(std::cerr, "{}[warning]{}: {}", YELLOW, RESET, std::format(format_str, std::forward<Args>(args)...));
@@ -68,6 +83,9 @@ namespace sl::_internal
 		template <typename... Args>
 		static void error(const std::format_string<Args...> format_str, Args&&... args)
 		{
+			if (!in_level(LogLevel::Error)) {
+				return;
+			}
 			std::lock_guard lock(print_mutex);
 			std::print(std::cerr, "{}{}{} ", PREFIX_COLOR, prefix, RESET);
 			std::println(std::cerr, "{}[error]{}: {}", RED, RESET, std::format(format_str, std::forward<Args>(args)...));
@@ -99,7 +117,9 @@ namespace sl::_internal
 		GlobalLogger() = default;
 		~GlobalLogger() = default;
 
-		// static GlobalLogger& get_instance();
+		inline static bool in_level(const LogLevel level) {
+			return static_cast<uint8_t>(level) >= static_cast<uint8_t>(log_level);
+		}
 
 	};
 

@@ -128,31 +128,6 @@ namespace sl
 
 		m_schedule = best_graph->partial_order(0); // the order may change in the later stages, but ig it's better than just not updating it
 		
-		// size_t stagnation = 0;
-		// for (size_t i = 0; i < max_iterations; i++) {
-		// 	auto moves = best_graph->moves(0, neighborhood);
-		// 	std::vector<index_t> order = best_graph->partial_order(0);
-		// 	bool improvement = false;
-		// 	for (const auto& [a, b] : moves) {
-		// 		auto new_order = order;
-		// 		std::swap(new_order[a], new_order[b]);
-		// 		// for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
-		// 		std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, 0, std::move(new_order)));
-		// 		// }
-		// 		const double new_cost = cost(new_graph->tardiness(), new_graph->makespan());
-		// 		if (new_cost < target_cost) {
-		// 			improvement = true;
-		// 			best_graph = std::move(new_graph);
-		// 			target_cost = new_cost;
-		// 		}
-		// 	}
-
-		// 	if (!improvement) {
-		// 		SL_DEBUG("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
-		// 		break;
-		// 	}
-		// }
-		
 		SL_DEBUG("NEW MAKESPAN:  {}", best_graph->makespan());
 		SL_DEBUG("NEW TARDINESS: {}", best_graph->tardiness());
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");

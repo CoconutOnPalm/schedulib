@@ -17,7 +17,7 @@
 // Logs error message - does not abort
 #define SL_ERROR(msg, ...) 		do { ::sl::_internal::GlobalLogger::error(msg, ## __VA_ARGS__); } while (false)
 // Logs error message - aborts
-#define SL_FATAL(exit_code, msg, ...) 	do { ::sl::_internal::GlobalLogger::fatal(exit_code, msg, ## __VA_ARGS__); std::exit(exit_code); } while (false)
+#define SL_FATAL(exit_code, msg, ...) 	do { ::sl::_internal::GlobalLogger::fatal(msg, ## __VA_ARGS__); std::exit(exit_code); } while (false)
 // Logs internal error message - aborts
 #define SL_INTERNAL_ERROR(msg, ...) 	do { ::sl::_internal::GlobalLogger::internal_error(__FILE__, __LINE__, msg, ## __VA_ARGS__); } while (false)
 
