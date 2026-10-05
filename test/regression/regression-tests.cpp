@@ -150,6 +150,12 @@ protected:
 				result.improved_tardiness = schedule.tardiness();
 			}
 		},
+		{ "simulated-annealing", [](sl::Schedule& schedule, const sl::Neighborhood neighborhood, TestResult& result) {
+				schedule.simulated_annealing(neighborhood, 100, 10, 100, 0.95);
+				result.improved_makespan = schedule.makespan();
+				result.improved_tardiness = schedule.tardiness();
+			}
+		},
 	};
 	
 	public:

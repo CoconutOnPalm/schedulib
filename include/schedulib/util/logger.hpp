@@ -111,6 +111,11 @@ namespace sl::_internal
 				RED, RESET, std::format(format_str, std::forward<Args>(args)...));
 		}
 
+		static void set_level(const LogLevel level)
+		{
+			log_level = level;
+		}
+
 
 	private:
 
