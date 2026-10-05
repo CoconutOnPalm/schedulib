@@ -74,12 +74,11 @@ namespace sl::_internal
 		}
 
 		template <typename... Args>
-		static void fatal(const int exit_code, const std::format_string<Args...> format_str, Args&&... args)
+		static void fatal(const std::format_string<Args...> format_str, Args&&... args)
 		{
 			std::lock_guard lock(print_mutex);
 			std::print(std::cerr, "{}{}{} ", PREFIX_COLOR, prefix, RESET);
 			std::println(std::cerr, "{}[fatal]{}: {}", MAGENTA, RESET, std::format(format_str, std::forward<Args>(args)...));
-			std::exit(exit_code);
 		}
 
 		template <typename... Args>

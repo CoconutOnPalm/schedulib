@@ -78,7 +78,7 @@ namespace sl::_internal
 				m_post_start = m_pre_start + slack();
 				m_is_critical = slack() <= 0; // can get negative
 				const float tolerance = std::max(slack() / 1000.f, std::numeric_limits<float>::epsilon());
-				SL_ASSERT(_internal::float_equal(m_post_finish - m_pre_finish, m_post_start - m_pre_start, tolerance));
+				SL_ASSERT(_internal::float_equal(m_post_finish - m_pre_finish, m_post_start - m_pre_start, tolerance), "{} != {}", m_post_finish - m_pre_finish, m_post_start - m_pre_start);
 				m_pass_complete = true;
 			}
 			
