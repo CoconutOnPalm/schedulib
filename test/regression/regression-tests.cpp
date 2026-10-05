@@ -60,10 +60,10 @@ class RegressionTests : public testing::TestWithParam<std::filesystem::path> {
 protected:
 
 	struct TestResult {
-		float initial_makespan;
-		float initial_tardiness;
-		float improved_makespan;
-		float improved_tardiness;
+		double initial_makespan;
+		double initial_tardiness;
+		double improved_makespan;
+		double improved_tardiness;
 	};
 
 	struct TestCase {

@@ -21,7 +21,7 @@ protected:
 
 
 	TestMachineInternalSchedule()
-		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
+		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.0)}) })
 		, prod_line_0(std::move(stages_0))
 		, jobs_0(std::vector<sl::Job>{
 			sl::Job(prod_line_0.stage_count(), "J0", 5,  0, std::vector<sl::Task>{sl::Task{0, 00, 00, 0}}),
@@ -52,11 +52,11 @@ TEST_F(TestMachineInternalSchedule, TestStartsEmpty)
 {
 	EXPECT_EQ(machine_schedule_0.current_time(), 0);
 	EXPECT_EQ(machine_schedule_0.last_scheduled(), sl::_internal::null_index);
-	EXPECT_EQ(machine_schedule_0.speed(), 2.f);
+	EXPECT_EQ(machine_schedule_0.speed(), 2.0);
 	
 	EXPECT_EQ(machine_schedule_empty.current_time(), 0);
 	EXPECT_EQ(machine_schedule_empty.last_scheduled(), sl::_internal::null_index);
-	EXPECT_EQ(machine_schedule_empty.speed(), 1.f);
+	EXPECT_EQ(machine_schedule_empty.speed(), 1.0);
 }
 TEST_F(TestMachineInternalSchedule, TestSchedulesTasks)
 {

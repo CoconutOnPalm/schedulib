@@ -18,7 +18,7 @@ namespace sl
 		const std::string m_name;
 		const time_t m_release_date;
 		const time_t m_due_date;
-		const float m_weight;
+		const double m_weight;
 
 		const size_t m_stage_count;
 		std::vector<Task> m_tasks;
@@ -27,9 +27,9 @@ namespace sl
 
 	public:
 
-		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const float weight = 1.f);
-		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight = 1.f);
-		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const float weight = 1.f);
+		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const double weight = 1.0);
+		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const double weight = 1.0);
+		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const double weight = 1.0);
 
 		Job& add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family = "");
 		Job& add_task(const time_t processing_time, const time_t setup_time, const std::string_view family = "");
@@ -37,7 +37,7 @@ namespace sl
 		inline std::string name() const { return m_name; }
 		inline time_t release_date() const { return m_release_date; }
 		inline time_t due_date() const { return m_due_date; }
-		inline float weight() const { return m_weight; }
+		inline double weight() const { return m_weight; }
 
 		const Task& task_at(const index_t stage_index) const;
 		const Task& operator[](const index_t stage_index) const { return task_at(stage_index); }

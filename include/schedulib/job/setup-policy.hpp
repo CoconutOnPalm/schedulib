@@ -48,9 +48,9 @@ namespace sl::setup_policy
 
 	template <typename Policy_T>
 	concept IsSetupPolicy = requires (Policy_T policy) {
-		{ policy.on_default(0.f, 0.f) } -> std::convertible_to<time_t>;
-		{ policy.on_same_family(0.f, 0.f) } -> std::convertible_to<time_t>;
-		{ policy.on_first(0.f) } -> std::convertible_to<time_t>;
+		{ policy.on_default(0.0, 0.0) } -> std::convertible_to<time_t>;
+		{ policy.on_same_family(0.0, 0.0) } -> std::convertible_to<time_t>;
+		{ policy.on_first(0.0) } -> std::convertible_to<time_t>;
 		{ policy.clone() } -> std::same_as<std::unique_ptr<SetupPolicyBase>>;
 	};
 
@@ -61,8 +61,8 @@ namespace sl::setup_policy
 	struct Default : SetupPolicyBase
 	{
 		time_t on_default(const time_t prev_s, const time_t this_s) const override { return this_s; }
-		time_t on_same_family(const time_t prev_s, const time_t this_s) const override { return static_cast<time_t>(0.f); }
-		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.f); }
+		time_t on_same_family(const time_t prev_s, const time_t this_s) const override { return static_cast<time_t>(0.0); }
+		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.0); }
 	
 	protected:
 		SL_SETUP_POLICY_GEN(Default)
@@ -74,8 +74,8 @@ namespace sl::setup_policy
 	struct Pinedo : SetupPolicyBase
 	{
 		time_t on_default(const time_t prev_s, const time_t this_s) const override { return std::abs(prev_s - this_s); }
-		time_t on_same_family(const time_t prev_s, const time_t this_s) const override { return static_cast<time_t>(0.f); }
-		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.f); }
+		time_t on_same_family(const time_t prev_s, const time_t this_s) const override { return static_cast<time_t>(0.0); }
+		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.0); }
 	
 	protected:
 		SL_SETUP_POLICY_GEN(Pinedo)

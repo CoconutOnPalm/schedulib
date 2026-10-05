@@ -13,7 +13,7 @@ namespace sl::_internal
 	{
 	private:
 
-		const float m_speed {1.f}; // machine speed
+		const double m_speed {1.0}; // machine speed
 		index_t m_last_scheduled_job_index {null_index};
 		time_t m_current_time {0};
 
@@ -22,7 +22,7 @@ namespace sl::_internal
 
 	public:
 
-		MachineInternalSchedule(const float speed, const std::vector<const Job*>& jobs, const index_t stage_index);
+		MachineInternalSchedule(const double speed, const std::vector<const Job*>& jobs, const index_t stage_index);
 		~MachineInternalSchedule() = default;
 		
 		void push_task(const index_t job_index, const time_t release_date);

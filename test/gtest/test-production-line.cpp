@@ -22,9 +22,9 @@ protected:
 
 	TestProductionLine()
 		: stages({
-			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 4.f)}),
-			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M2", 1.f), sl::Machine("M3", 1.f)}),
-			sl::Stage("Stage 3", std::vector<sl::Machine>{sl::Machine("M4", 4.f)})
+			sl::Stage("Stage 1", std::vector<sl::Machine>{sl::Machine("M1", 4.0)}),
+			sl::Stage("Stage 2", std::vector<sl::Machine>{sl::Machine("M2", 1.0), sl::Machine("M3", 1.0)}),
+			sl::Stage("Stage 3", std::vector<sl::Machine>{sl::Machine("M4", 4.0)})
 		})
 		, t_prod_line_0(std::move(std::vector<sl::Stage>(stages)))
 		, t_prod_line_0_a(t_prod_line_0)

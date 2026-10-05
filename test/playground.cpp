@@ -7,7 +7,7 @@ struct JobTestInput
 	sl::time_t p;
 	sl::time_t r;
 	sl::time_t d;
-	float w;
+	double w;
 };
 
 
@@ -27,13 +27,13 @@ void test(const std::string_view test_name, sl::Schedule&& schedule, const std::
 int main(const int argc, const char* const argv[])
 {
 	if (argc == 2) {
-		// sl::options::max_threads = 1;
+		sl::options::max_threads = std::thread::hardware_concurrency() / 2;
 		std::chrono::high_resolution_clock clock;
 		const auto start = clock.now();
 		std::filesystem::path path = argv[1];
 		auto hfs = sl::load_from_file<sl::YamlSerializer>(std::move(path)).value();
 		auto schedule = hfs.random(std::mt19937_64{0});
-		schedule.tabu_search(sl::Neighborhood::N5, 1000, 10, 7);
+		schedule.tabu_search(sl::Neighborhood::Adjacent, 1000, 5, 7);
 		const auto end = clock.now();
 		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
 		SL_INFO("makespan: {}", schedule.makespan());
@@ -62,14 +62,14 @@ int main(const int argc, const char* const argv[])
 
 	sl::ProductionLine prod_line = sl::ProductionLine(std::vector<sl::Stage>{
 		sl::Stage("Stage 1", std::vector<sl::Machine>{
-			sl::Machine("M1", 4.f)
+			sl::Machine("M1", 4.0)
 		}),
 		sl::Stage("Stage 2", std::vector<sl::Machine>{
-			sl::Machine("M2", 1.f),
-				sl::Machine("M3", 1.f)
+			sl::Machine("M2", 1.0),
+				sl::Machine("M3", 1.0)
 		}),
 		sl::Stage("Stage 3", std::vector<sl::Machine>{
-			sl::Machine("M4", 4.f)
+			sl::Machine("M4", 4.0)
 		}),
 	});
 

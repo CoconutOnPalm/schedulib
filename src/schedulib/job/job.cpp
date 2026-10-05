@@ -7,7 +7,7 @@
 namespace sl
 {
 	
-	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const float weight)
+	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const double weight)
 		: m_name(name)
 		, m_release_date(release_date)
 		, m_due_date(due_date)
@@ -17,7 +17,7 @@ namespace sl
 		preload_tasks();
 	}
 
-	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight)
+	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const double weight)
 		: m_name(name)
 		, m_release_date(release_date)
 		, m_due_date(due_date)
@@ -26,7 +26,7 @@ namespace sl
 		, m_tasks(std::move(tasks))
 	{}
 
-	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const float weight)
+	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const double weight)
 		: m_name(name)
 		, m_release_date(release_date)
 		, m_due_date(due_date)

@@ -5,12 +5,12 @@
 
 TEST(TestJob, TestStartsWithDefaultTasks)
 {
-	sl::Job job(2, "job", 1, 30, 2.f);
+	sl::Job job(2, "job", 1, 30, 2.0);
 
 	EXPECT_EQ(job.name(), "job");
 	EXPECT_EQ(job.release_date(), 1);
 	EXPECT_EQ(job.due_date(), 30);
-	EXPECT_FLOAT_EQ(job.weight(), 2.f);
+	EXPECT_FLOAT_EQ(job.weight(), 2.0);
 	ASSERT_EQ(job.tasks().size(), 2);
 	EXPECT_EQ(job[0], sl::Task(0, 0, 0));
 	EXPECT_EQ(job[1], sl::Task(1, 0, 0));
@@ -85,7 +85,7 @@ TEST(TestJob, TestCalculatesDefaultSetupTime)
 
 TEST(TestJob, TestFormats)
 {
-	sl::Job job(0, "job", 1, 30, 2.f);
+	sl::Job job(0, "job", 1, 30, 2.0);
 
 	EXPECT_EQ(std::format("{}", job), "Job{name='job', r=1, d=30, w=2}");
 }

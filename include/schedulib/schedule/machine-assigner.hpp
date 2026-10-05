@@ -17,8 +17,8 @@ namespace sl::_internal
 
 		struct Range 
 		{ 
-			float a{0}; float b{0};
-			bool contains(const float x) const { return x >= a && x <= b; } 
+			double a{0}; double b{0};
+			bool contains(const double x) const { return x >= a && x <= b; } 
 		};
 
 		std::unordered_map<index_t, Range> m_machine_speeds; // maps machine index to its speed
@@ -32,11 +32,11 @@ namespace sl::_internal
 		MachineAssigner(const index_t stage_index, const std::span<const Machine> machines, const std::span<const Job* const> jobs);
 		~MachineAssigner() = default;
 
-		index_t assign(const float current_time, const index_t job_index, const std::span<const MachineInternalSchedule> machine_availability) const ;
+		index_t assign(const double current_time, const index_t job_index, const std::span<const MachineInternalSchedule> machine_availability) const ;
 
 	private:
 
-		float distance(const index_t job_index, const index_t machine_index) const;
+		double distance(const index_t job_index, const index_t machine_index) const;
 
 	};
 	

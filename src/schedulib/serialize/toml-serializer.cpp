@@ -113,7 +113,7 @@ namespace sl
 					SL_QUIET_ASSERT(processing_time != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.p' not formulated");
 					tasks.emplace_back(static_cast<index_t>(stage_index->get()), static_cast<time_t>(processing_time->get()), static_cast<time_t>(setup_time->get()));
 				}
-				job_buffer.push(name->get(), static_cast<time_t>(release->get()), static_cast<time_t>(due->get()), std::move(tasks), static_cast<float>(weight->get()));
+				job_buffer.push(name->get(), static_cast<time_t>(release->get()), static_cast<time_t>(due->get()), std::move(tasks), static_cast<double>(weight->get()));
 			}
 
 			std::vector<Stage> stage_buffer;
@@ -136,7 +136,7 @@ namespace sl
 					const auto* speed = machine.get_as<double>("v");
 					SL_QUIET_ASSERT(machine_name != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'machine.name' not formulated");
 					SL_QUIET_ASSERT(speed != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'machine.v' not formulated");
-					machines.emplace_back(machine_name->get(), static_cast<float>(speed->get()));
+					machines.emplace_back(machine_name->get(), static_cast<double>(speed->get()));
 				}
 				stage_buffer.emplace_back(stage_name->get(), std::move(machines));
 			}

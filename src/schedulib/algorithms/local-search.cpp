@@ -10,17 +10,17 @@
 
 namespace sl
 {
-	Schedule& Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const float tardiness_weight, const float makespan_weight)
+	Schedule& Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double tardiness_weight, const double makespan_weight)
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
-		const auto cost = [this, &w_norm](const float tardiness, const float makespan) -> float {
+		const auto cost = [this, &w_norm](const double tardiness, const double makespan) -> double {
 			return tardiness * w_norm.a + makespan * w_norm.b;
 		};
 
 		m_schedule_graph->update();
-		const float entry_cost = cost(tardiness(), makespan());
-		float lowest_cost = entry_cost;
+		const double entry_cost = cost(tardiness(), makespan());
+		double lowest_cost = entry_cost;
 		std::unique_ptr<ScheduleGraph> best_graph = std::make_unique<ScheduleGraph>(*m_schedule_graph);
 		std::unique_ptr<ScheduleGraph> best_iteration_graph = std::make_unique<ScheduleGraph>(*best_graph);
 
@@ -30,10 +30,10 @@ namespace sl
 		for (size_t i = 0; i < max_iterations; i++) {
 			SL_INFO("starting tabu search iteration [{}]", i);
 			// bool improvement = false;
-			float iteration_lowest_cost = std::numeric_limits<float>::max();
+			double iteration_lowest_cost = std::numeric_limits<double>::max();
 
 			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
-				float stage_lowest_cost = std::numeric_limits<float>::max();
+				double stage_lowest_cost = std::numeric_limits<double>::max();
 				std::unique_ptr<ScheduleGraph> best_stage_graph;
 				SL_ASSERT(best_iteration_graph);
 				const std::vector<index_t>& order = best_iteration_graph->partial_order(stage);
@@ -57,11 +57,11 @@ namespace sl
 				for (auto& future : threads) {
 					std::unique_ptr<ScheduleGraph> graph = future.get();
 					if (!graph) { continue; }
-					const float new_cost = cost(graph->tardiness(), graph->makespan());
+					const double new_cost = cost(graph->tardiness(), graph->makespan());
 					if (new_cost < stage_lowest_cost) {
 						best_stage_graph = std::move(graph);
 						stage_lowest_cost = new_cost;
-						SL_DEBUG("improvement in stage [{}]", stage);
+						// SL_DEBUG("improvement in stage [{}]", stage);
 					}
 				};
 
@@ -94,7 +94,7 @@ namespace sl
 		// 		// for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
 		// 		std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_graph, 0, std::move(new_order)));
 		// 		// }
-		// 		const float new_cost = cost(new_graph->tardiness(), new_graph->makespan());
+		// 		const double new_cost = cost(new_graph->tardiness(), new_graph->makespan());
 		// 		if (new_cost < target_cost) {
 		// 			improvement = true;
 		// 			best_graph = std::move(new_graph);

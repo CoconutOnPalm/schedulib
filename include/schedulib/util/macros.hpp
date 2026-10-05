@@ -72,6 +72,6 @@ namespace sl::_internal
 
 #define SL_RETURN_ON_ERROR(expression, error_code, msg, ...) if (!(expression)) { SL_ERROR(msg, ## __VA_ARGS__); return std::unexpected(::sl::Error(error_code, std::format(msg, ## __VA_ARGS__))); }
 
-#define SL_FLOAT_EQ(a, b) ::sl::_internal::float_equal<float>(a, b, std::numeric_limits<float>::epsilon())
+#define SL_FLOAT_EQ(a, b) ::sl::_internal::float_equal<double>(a, b, std::numeric_limits<double>::epsilon())
 
 #define SL_RESTORER(var) const ::sl::_internal::Restorer<typename std::decay<decltype(var)>::type> __sl_restorer_##var(var)

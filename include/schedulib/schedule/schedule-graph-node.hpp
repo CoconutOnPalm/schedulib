@@ -24,7 +24,7 @@ namespace sl::_internal
 			const time_t start { 0 };
 			const time_t finish { 0 };
 			const time_t due_date { 0 };
-			const float weight { 1.f };
+			const double weight { 1.0 };
 
 			JobData(const time_t real_proc_time, const time_t setup_time, const time_t setup_start, const time_t start, const time_t finish, const Job& job)
 				: p(real_proc_time)
@@ -77,7 +77,7 @@ namespace sl::_internal
 				m_post_finish = finish;
 				m_post_start = m_pre_start + slack();
 				m_is_critical = slack() <= 0; // can get negative
-				const float tolerance = std::max(slack() / 1000.f, std::numeric_limits<float>::epsilon());
+				const double tolerance = std::max(slack() / 1000.0, std::numeric_limits<double>::epsilon());
 				SL_ASSERT(_internal::float_equal(m_post_finish - m_pre_finish, m_post_start - m_pre_start, tolerance), "{} != {}", m_post_finish - m_pre_finish, m_post_start - m_pre_start);
 				m_pass_complete = true;
 			}
@@ -134,7 +134,7 @@ namespace sl::_internal
 		}
 
 		inline time_t makespan() const { return m_job_data.finish; }
-		inline float tardiness() const { return m_job_data.weight * std::max(makespan() - m_job_data.due_date, 0.f); }
+		inline double tardiness() const { return m_job_data.weight * std::max(makespan() - m_job_data.due_date, 0.0); }
 
 		inline void critical_path_forward(const time_t early_start, const time_t early_finish) {
 			m_critical_path.forward_pass(early_start, early_finish);

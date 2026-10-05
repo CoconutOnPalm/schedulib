@@ -16,12 +16,12 @@ protected:
 		, job_buffer_pinedo(3)
 	{
 		prod_line_pinedo.add_stage("Stage 0")
-			.add_machine("Machine 0", 4.f);
+			.add_machine("Machine 0", 4.0);
 		prod_line_pinedo.add_stage("Stage 1")
-			.add_machine("Machine 0", 1.f)
-			.add_machine("Machine 1", 1.f);
+			.add_machine("Machine 0", 1.0)
+			.add_machine("Machine 1", 1.0);
 		prod_line_pinedo.add_stage("Stage 2")
-			.add_machine("Machine 0", 4.f);
+			.add_machine("Machine 0", 4.0);
 
 		std::vector<std::vector<sl::Task>> tasks = {
 			{{0, 16, 4}, {1, 16, 3}, {2, 16, 2}},

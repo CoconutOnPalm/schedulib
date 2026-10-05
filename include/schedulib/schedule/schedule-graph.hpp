@@ -60,9 +60,9 @@ namespace sl::_internal
 		void update();
 
 		auto makespan_at(const index_t stage_index, const index_t job_index) const -> std::expected<time_t, Error>;
-		float makespan() const;
+		double makespan() const;
 		auto tardiness_at(const index_t job_index) const -> std::expected<time_t, Error>;
-		float tardiness() const;
+		double tardiness() const;
 
 		const std::vector<index_t>& partial_order(const index_t stage) const;
 		const std::vector<std::vector<index_t>>& graph_order() const { return m_order; }

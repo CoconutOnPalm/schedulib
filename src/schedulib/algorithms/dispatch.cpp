@@ -7,11 +7,11 @@ namespace sl
 	{
 		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
 		const auto& jobs = *m_jobs;
-		std::vector<time_t> wspt_index(job_indicies.size(), 0.f);
+		std::vector<time_t> wspt_index(job_indicies.size(), 0.0);
 		for (size_t i = 0; i < wspt_index.size(); i++) {
 			wspt_index[i] = jobs[i].weight() / std::ranges::fold_left(
 				jobs[i].tasks() | std::views::transform([](const Task& t) -> time_t { return t.processing_time(); }), 
-				0.f, std::plus<time_t>{}
+				0.0, std::plus<time_t>{}
 			);
 		}
 		std::ranges::stable_sort(job_indicies, [&wspt_index](const index_t left, const index_t right) -> bool {
@@ -24,11 +24,11 @@ namespace sl
 	{
 		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
 		const auto& jobs = *m_jobs;
-		std::vector<time_t> wlpt_index(job_indicies.size(), 0.f);
+		std::vector<time_t> wlpt_index(job_indicies.size(), 0.0);
 		for (size_t i = 0; i < wlpt_index.size(); i++) {
 			wlpt_index[i] = jobs[i].weight() * std::ranges::fold_left(
 				jobs[i].tasks() | std::views::transform([](const Task& t) -> time_t { return t.processing_time(); }), 
-				0.f, std::plus<time_t>{}
+				0.0, std::plus<time_t>{}
 			);
 		}
 		std::ranges::stable_sort(job_indicies, [&wlpt_index](const index_t left, const index_t right) -> bool {

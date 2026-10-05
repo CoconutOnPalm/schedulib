@@ -12,7 +12,7 @@
 namespace sl
 {
 
-	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const float machine_speed, const float avg_p, const float avg_s, const float K1)
+	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1)
 	{
 		const double wspt = job.weight() / (setup_time + job[stage_index].processing_time() / machine_speed);
 		const double tardiness_cost = 
@@ -30,7 +30,7 @@ namespace sl
 	}
 
 
-	Schedule FlexibleFlowShop::bpss(const float safety_factor, const float K1) const
+	Schedule FlexibleFlowShop::bpss(const double safety_factor, const double K1) const
 	{
 		using namespace _internal;
 
@@ -85,17 +85,17 @@ namespace sl
 
 		// STEP IV: ATCS schedule
 		const Stage& bottleneck_stage = m_prod_line->at(bottleneck_index);
-		const float avg_machine_speed = bottleneck_stage.avg_machine_speed();
+		const double avg_machine_speed = bottleneck_stage.avg_machine_speed();
 
 		StageScheduler stage_scheduler(bottleneck_stage, bottleneck_index, jobs);
-		std::vector<float> atcs_values(job_indicies.size(), 0.f); // index relative to job
+		std::vector<double> atcs_values(job_indicies.size(), 0.0); // index relative to job
 
 		for (size_t i = 0; i < job_indicies.size(); i++) {
 			// already scheduled jobs will be placed at the front of the job_indicies vector
 			// that's why we only update jobs i..n-1
 
-			time_t avg_setup_time = 0.f;
-			time_t avg_processing_time = 0.f;
+			time_t avg_setup_time = 0.0;
+			time_t avg_processing_time = 0.0;
 			for (size_t j = i; j < job_indicies.size(); j++) {
 				const Job& job = jobs[job_indicies[j]];
 				avg_setup_time += job[bottleneck_index].setup_time();

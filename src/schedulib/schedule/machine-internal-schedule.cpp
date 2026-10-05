@@ -3,7 +3,7 @@
 namespace sl::_internal
 {
 	
-	MachineInternalSchedule::MachineInternalSchedule(const float speed, const std::vector<const Job*>& jobs, const index_t stage_index)
+	MachineInternalSchedule::MachineInternalSchedule(const double speed, const std::vector<const Job*>& jobs, const index_t stage_index)
 		: m_speed(speed), m_jobs(jobs), m_stage_index(stage_index)
 	{}
 	

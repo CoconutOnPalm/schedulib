@@ -38,7 +38,7 @@ protected:
 
 
 	TestSchedule()
-		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M1", 2.f), sl::Machine("M0", 1.f)}) })
+		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M1", 2.0), sl::Machine("M0", 1.0)}) })
 		, stages_empty({ sl::Stage("Stage empty", std::vector<sl::Machine>{}) })
 		, prod_line_0(std::make_unique<const sl::ProductionLine>(std::move(stages_0)))
 		, prod_line_empty(std::make_unique<const sl::ProductionLine>())

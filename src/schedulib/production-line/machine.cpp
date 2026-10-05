@@ -5,7 +5,7 @@
 namespace sl
 {
 	
-    Machine::Machine(const std::string_view name, const float speed)
+    Machine::Machine(const std::string_view name, const double speed)
 		: m_name(name), m_speed(speed)
     {
 		if (speed <= 0) {

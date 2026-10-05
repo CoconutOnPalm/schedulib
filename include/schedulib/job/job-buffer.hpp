@@ -20,11 +20,11 @@ namespace sl
 		JobBuffer(JobBuffer&&) = default;
 		~JobBuffer() = default;
 
-		Job& push(const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const float weight = 1.f) {
+		Job& push(const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const double weight = 1.0) {
 			return m_jobs->emplace_back(m_stage_count, name, release_date, due_date, std::move(tasks), weight);
 		}
 		
-		// Job& push(const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const float weight = 1.f) {
+		// Job& push(const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const double weight = 1.0) {
 		// 	return m_jobs->emplace_back(m_stage_count, name, release_date, due_date, tasks, weight);
 		// }
 

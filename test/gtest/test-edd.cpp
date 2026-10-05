@@ -37,6 +37,6 @@ TEST_F(TestEDD, TestEmpty)
 	ASSERT_EQ(ffs.stage_count(), 0);
 	ASSERT_EQ(ffs.production_line().machine_count(), 0);
 	sl::Schedule schedule = ffs.edd();
-	EXPECT_EQ(schedule.makespan(), 0.f);
-	EXPECT_EQ(schedule.tardiness(), 0.f);
+	EXPECT_EQ(schedule.makespan(), 0.0);
+	EXPECT_EQ(schedule.tardiness(), 0.0);
 }

@@ -37,7 +37,7 @@ namespace sl
 
 		void dump(std::filesystem::path&& filename);
 
-		Schedule bpss(const float safety_factor, const float K1) const;
+		Schedule bpss(const double safety_factor, const double K1) const;
 
 		Schedule wspt() const;
 		Schedule wlpt() const;

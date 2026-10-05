@@ -30,9 +30,9 @@ protected:
 
 
 	TestScheduleGraph()
-		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
-		, stages_1({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 1.f), sl::Machine("M1", 2.f)}) })
-		, stages_2({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f), sl::Machine("M1", 2.f)}) })
+		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.0)}) })
+		, stages_1({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 1.0), sl::Machine("M1", 2.0)}) })
+		, stages_2({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.0), sl::Machine("M1", 2.0)}) })
 		, stages_empty({ sl::Stage("Stage empty", std::vector<sl::Machine>{}) })
 		, prod_line_0(std::move(stages_0))
 		, prod_line_1(std::move(stages_1))
@@ -67,8 +67,8 @@ protected:
 
 TEST_F(TestScheduleGraph, TestEmpty)
 {
-	EXPECT_FLOAT_EQ(graph_empty.makespan(), 0.f);
-	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.f);
+	EXPECT_FLOAT_EQ(graph_empty.makespan(), 0.0);
+	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.0);
 	EXPECT_FALSE(graph_empty.makespan_at(0, 0).has_value());
 	EXPECT_FALSE(graph_empty.tardiness_at(0).has_value());
 
@@ -83,17 +83,17 @@ TEST_F(TestScheduleGraph, TestAddsTask)
 {
 	auto result = graph_1.add_task(0, 0, sl::_internal::null_index, 1, jobs_1[0][0].processing_time());
 	ASSERT_TRUE(result.has_value());
-	EXPECT_FLOAT_EQ(*result, 9.f);
+	EXPECT_FLOAT_EQ(*result, 9.0);
 
 	auto makespan = graph_1.makespan_at(0, 0);
 	ASSERT_TRUE(makespan.has_value());
-	EXPECT_FLOAT_EQ(*makespan, 9.f);
+	EXPECT_FLOAT_EQ(*makespan, 9.0);
 
 	auto tardiness = graph_1.tardiness_at(0);
 	ASSERT_TRUE(tardiness.has_value());
-	EXPECT_FLOAT_EQ(*tardiness, 6.f);
-	EXPECT_FLOAT_EQ(graph_1.makespan(), 9.f);
-	EXPECT_FLOAT_EQ(graph_1.tardiness(), 6.f);
+	EXPECT_FLOAT_EQ(*tardiness, 6.0);
+	EXPECT_FLOAT_EQ(graph_1.makespan(), 9.0);
+	EXPECT_FLOAT_EQ(graph_1.tardiness(), 6.0);
 }
 
 TEST_F(TestScheduleGraph, TestRejectsInvalidTask)
@@ -107,11 +107,11 @@ TEST_F(TestScheduleGraph, TestRejectsInvalidTask)
 
 	auto makespan = graph_1.makespan_at(0, 0);
 	ASSERT_TRUE(makespan.has_value());
-	EXPECT_FLOAT_EQ(*makespan, 9.f);
+	EXPECT_FLOAT_EQ(*makespan, 9.0);
 
 	auto tardiness = graph_1.tardiness_at(0);
 	ASSERT_TRUE(tardiness.has_value());
-	EXPECT_FLOAT_EQ(*tardiness, 6.f);
+	EXPECT_FLOAT_EQ(*tardiness, 6.0);
 }
 
 TEST_F(TestScheduleGraph, TestRequiresPreviousStageTask)
@@ -127,12 +127,12 @@ TEST_F(TestScheduleGraph, TestRequiresPreviousStageTask)
 
 	auto first_stage = graph.add_task(0, 0, sl::_internal::null_index, 0, 4);
 	ASSERT_TRUE(first_stage.has_value());
-	EXPECT_FLOAT_EQ(*first_stage, 9.f);
+	EXPECT_FLOAT_EQ(*first_stage, 9.0);
 
 	auto second_stage = graph.add_task(1, 0, sl::_internal::null_index, 0, 3);
 	ASSERT_TRUE(second_stage.has_value());
-	EXPECT_FLOAT_EQ(*second_stage, 12.f);
-	EXPECT_FLOAT_EQ(graph.makespan(), 12.f);
+	EXPECT_FLOAT_EQ(*second_stage, 12.0);
+	EXPECT_FLOAT_EQ(graph.makespan(), 12.0);
 }
 
 TEST_F(TestScheduleGraph, TestPartialOrder)
@@ -185,6 +185,6 @@ TEST_F(TestScheduleGraph, TestRejectsEmptyGraphTask)
 	EXPECT_FALSE(graph_empty.add_task(0, 0, sl::_internal::null_index, 0, 1).has_value());
 	EXPECT_FALSE(graph_empty.makespan_at(0, 0).has_value());
 	EXPECT_FALSE(graph_empty.tardiness_at(0).has_value());
-	EXPECT_FLOAT_EQ(graph_empty.makespan(), 0.f);
-	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.f);
+	EXPECT_FLOAT_EQ(graph_empty.makespan(), 0.0);
+	EXPECT_FLOAT_EQ(graph_empty.tardiness(), 0.0);
 }

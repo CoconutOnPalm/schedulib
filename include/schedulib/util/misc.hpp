@@ -54,11 +54,11 @@ namespace sl
 		T b {0.5};
 
 		Normalized(const T _a, const T _b) {
-			if (!_internal::float_equal(_a + _b, 1.f, std::numeric_limits<float>::epsilon())) {
-				if (_a < 0.f || _b < 0.f || (_a == 0.f && _b == 0.f)) {
+			if (!_internal::float_equal(_a + _b, 1.0, std::numeric_limits<double>::epsilon())) {
+				if (_a < 0.0 || _b < 0.0 || (_a == 0.0 && _b == 0.0)) {
 					_internal::GlobalLogger::warning("Invalid normalized input a={}, b={}, defaulting to {{0.5, 0.5}}", _a, _b);
 				} else {
-					const float max = std::max(_a, _b);
+					const double max = std::max(_a, _b);
 					a = _a / max;
 					b = _b / max;
 				}

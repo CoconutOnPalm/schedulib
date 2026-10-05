@@ -20,7 +20,7 @@ protected:
 	constexpr static size_t big_stage = 100'000;
 
 	TestStage()
-		: machines({sl::Machine("M0"), sl::Machine("M1", 2.f), sl::Machine("M2", 4.f)})
+		: machines({sl::Machine("M0"), sl::Machine("M1", 2.0), sl::Machine("M2", 4.0)})
 		, t_stage_0("S0", std::move(std::vector<sl::Machine>(machines)))
 		, t_stage_0_a(t_stage_0)
 		, t_stage_1("S1", std::span<const sl::Machine>{machines})
@@ -79,27 +79,27 @@ TEST_F(TestStage, TestAddsMachines) {
 	sl::Stage stage("stage");
 
 	EXPECT_EQ(&stage.add_machine("M0"), &stage);
-	EXPECT_EQ(&stage.add_machine(sl::Machine("M1", 2.f)), &stage);
-	const sl::Machine machine("M2", 4.f);
+	EXPECT_EQ(&stage.add_machine(sl::Machine("M1", 2.0)), &stage);
+	const sl::Machine machine("M2", 4.0);
 	EXPECT_EQ(&stage.add_machine(machine), &stage);
 
 	ASSERT_EQ(stage.machine_count(), 3);
 	EXPECT_EQ(stage.machine(0), sl::Machine("M0"));
-	EXPECT_EQ(stage.machine(1), sl::Machine("M1", 2.f));
+	EXPECT_EQ(stage.machine(1), sl::Machine("M1", 2.0));
 	EXPECT_EQ(stage.machine(2), machine);
 }
 
 
 TEST_F(TestStage, TestThroughputCalculation)
 {
-	EXPECT_FLOAT_EQ(t_stage_0.machine_speed(), (1.f + 2.f + 4.f));
-	EXPECT_FLOAT_EQ(t_stage_0.avg_machine_speed(), (1.f + 2.f + 4.f) / 3.f);
+	EXPECT_FLOAT_EQ(t_stage_0.machine_speed(), (1.0 + 2.0 + 4.0));
+	EXPECT_FLOAT_EQ(t_stage_0.avg_machine_speed(), (1.0 + 2.0 + 4.0) / 3.0);
 
-	EXPECT_FLOAT_EQ(t_stage_empty.machine_speed(), 0.f);
-	EXPECT_FLOAT_EQ(t_stage_empty.avg_machine_speed(), 0.f);
+	EXPECT_FLOAT_EQ(t_stage_empty.machine_speed(), 0.0);
+	EXPECT_FLOAT_EQ(t_stage_empty.avg_machine_speed(), 0.0);
 
 	EXPECT_FLOAT_EQ(t_stage_big.machine_speed(), static_cast<sl::time_t>(big_stage));
-	EXPECT_FLOAT_EQ(t_stage_big.avg_machine_speed(), 1.f);
+	EXPECT_FLOAT_EQ(t_stage_big.avg_machine_speed(), 1.0);
 }
 
 

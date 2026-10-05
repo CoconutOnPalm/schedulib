@@ -30,7 +30,7 @@ namespace sl
 		return m_machines.at(index);
 	}
 
-	Stage& Stage::add_machine(const std::string_view name, const float speed)
+	Stage& Stage::add_machine(const std::string_view name, const double speed)
 	{
 		m_machines.emplace_back(name, speed);
 		return *this;

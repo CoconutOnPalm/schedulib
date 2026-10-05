@@ -31,7 +31,7 @@ namespace sl
 		const Machine& machine(const size_t index) const;
 		size_t machine_count() const { return m_machines.size(); }
 
-		Stage& add_machine(const std::string_view name, const float speed = 1.f);
+		Stage& add_machine(const std::string_view name, const double speed = 1.0);
 		Stage& add_machine(const Machine& machine);
 		Stage& add_machine(Machine&& machine);
 

@@ -108,7 +108,7 @@ namespace sl::_internal
 		return node.makespan();
 	}
 
-	float ScheduleGraph::makespan() const
+	double ScheduleGraph::makespan() const
 	{
 		if (m_graph.empty()) { return 0; }
 
@@ -135,12 +135,12 @@ namespace sl::_internal
 		return node.tardiness();
 	}
 
-	float ScheduleGraph::tardiness() const
+	double ScheduleGraph::tardiness() const
 	{
 		if (m_graph.empty()) { return 0; }
 		const size_t last_stage = m_graph.size() - 1;
 		
-		float sum = 0.f;
+		double sum = 0.0;
 		for (index_t job_index : m_order[last_stage]) {
 			sum += tardiness_at(job_index).value_or(0);
 		}
@@ -302,7 +302,7 @@ namespace sl::_internal
 					{"s", node.job().setup},
 					{"p", node.job().p},
 					{"critical", node.is_critical()},
-					{"slack", std::min(0.f, node.slack())}
+					{"slack", std::min(0.0, node.slack())}
 				};
 				t_stage_schedule.push_back(std::move(t_task));
 			}
@@ -340,7 +340,7 @@ namespace sl::_internal
 
 		// find max makespan node
 		index_t Cmax_node_index = 0;
-		time_t max_makespan = 0.f;
+		time_t max_makespan = 0.0;
 		for (auto& [j, node] : m_graph.back()) {
 			if (node.makespan() > max_makespan) {
 				max_makespan = node.makespan();

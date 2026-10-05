@@ -30,9 +30,9 @@ protected:
 
 
 	TestStageScheduler()
-		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f)}) })
-		, stages_1({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 1.f), sl::Machine("M1", 2.f)}) })
-		, stages_2({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.f), sl::Machine("M1", 2.f)}) })
+		: stages_0({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.0)}) })
+		, stages_1({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 1.0), sl::Machine("M1", 2.0)}) })
+		, stages_2({ sl::Stage("Stage 0", std::vector<sl::Machine>{sl::Machine("M0", 2.0), sl::Machine("M1", 2.0)}) })
 		, stages_empty({ sl::Stage("Stage empty", std::vector<sl::Machine>{}) })
 		, prod_line_0(std::move(stages_0))
 		, prod_line_1(std::move(stages_1))

@@ -13,17 +13,17 @@ namespace sl
 	private:
 
 		const std::string m_name {};
-		const float m_speed {1.f};
+		const double m_speed {1.0};
 
 	public:
 
-		Machine(const std::string_view name, const float speed = 1.f);
+		Machine(const std::string_view name, const double speed = 1.0);
 		Machine(const Machine& other) = default;
 		Machine(Machine&& moved) = default;
 		~Machine() = default;
 
 		inline std::string name() const { return m_name; }
-		inline float speed() const { return m_speed; }
+		inline double speed() const { return m_speed; }
 
 		friend bool operator==(const Machine& left, const Machine& right) { return left.m_name == right.m_name && left.m_speed == right.m_speed; }
 		friend bool operator!=(const Machine& left, const Machine& right) { return !(left == right); }

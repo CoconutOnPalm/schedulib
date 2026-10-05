@@ -113,7 +113,7 @@ namespace sl
 					SL_QUIET_ASSERT(processing_time && processing_time.IsScalar(), ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.p' not formulated");
 					task_buffer.emplace_back(stage_index.as<index_t>(), processing_time.as<time_t>(), setup_time.as<time_t>());
 				}
-				job_buffer.push(name.as<std::string>(), release.as<time_t>(), due.as<time_t>(), std::move(task_buffer), weight.as<float>());
+				job_buffer.push(name.as<std::string>(), release.as<time_t>(), due.as<time_t>(), std::move(task_buffer), weight.as<double>());
 			}
 
 			std::vector<Stage> stage_buffer;
@@ -133,7 +133,7 @@ namespace sl
 					const YAML::Node speed = machine["v"];
 					SL_QUIET_ASSERT(machine_name && machine_name.IsScalar(), ErrorCode::PARSE_ERROR, "Invalid file structure: 'machine.name' not formulated");
 					SL_QUIET_ASSERT(speed && speed.IsScalar(), ErrorCode::PARSE_ERROR, "Invalid file structure: 'machine.v' not formulated");
-					machine_buffer.emplace_back(machine_name.as<std::string>(), speed.as<float>());
+					machine_buffer.emplace_back(machine_name.as<std::string>(), speed.as<double>());
 				}
 				stage_buffer.emplace_back(stage_name.as<std::string>(), std::move(machine_buffer));
 			}
