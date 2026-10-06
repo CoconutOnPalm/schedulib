@@ -43,7 +43,8 @@ namespace sl
 		Schedule& local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double tardiness_weight = 0.5, const double makespan_weight = 0.5);
 		Schedule& tabu_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const size_t tabu_size, const double tardiness_weight = 0.5, const double makespan_weight = 0.5);
 		Schedule& simulated_annealing(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double initial_temperature, const double cooling_coefficient, const uint64_t rng_seed = 0, const double tardiness_weight = 0.5, const double makespan_weight = 0.5);
-		// "private":
+
+		// 'private'
 		_internal::ScheduleGraph& __schedule_graph() { SL_ASSERT(m_schedule_graph); return *m_schedule_graph; }
 
 	protected:

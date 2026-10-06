@@ -37,14 +37,20 @@ namespace sl
 
 		void dump(std::filesystem::path&& filename);
 
+		[[nodiscard("schedule instance")]]
 		Schedule bpss(const double safety_factor, const double K1) const;
 
+		[[nodiscard("schedule instance")]]
 		Schedule wspt() const;
+		[[nodiscard("schedule instance")]]
 		Schedule wlpt() const;
+		[[nodiscard("schedule instance")]]
 		Schedule edd() const;
+		[[nodiscard("schedule instance")]]
 		Schedule erd() const;
 
 		template <class RandomEngine_T> 
+		[[nodiscard("schedule instance")]]
 		Schedule random(RandomEngine_T&& random_engine) const
 		{
 			std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
