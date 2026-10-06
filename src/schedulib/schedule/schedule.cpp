@@ -185,9 +185,9 @@ time_t Schedule::tardiness() const
 
 	void Schedule::dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const
 	{
-		const static std::function<void(std::ostream& ostr, toml::table&&)> toml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::toml_formatter{table}; };
-		const static std::function<void(std::ostream& ostr, toml::table&&)> yaml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::yaml_formatter{table}; };
-		const static std::function<void(std::ostream& ostr, toml::table&&)> json_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::json_formatter{table}; };
+		const static std::function<void(std::ostream& ostr, toml::table&&)> toml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::toml_formatter{table} << std::endl; };
+		const static std::function<void(std::ostream& ostr, toml::table&&)> yaml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::yaml_formatter{table} << std::endl; };
+		const static std::function<void(std::ostream& ostr, toml::table&&)> json_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::json_formatter{table} << std::endl; };
 		const static std::map<FileType, std::function<void(std::ostream& ofstr, toml::table&&)>> formatter_map = {
 			{FileType::TOML, toml_formatter},
 			{FileType::YAML, yaml_formatter},

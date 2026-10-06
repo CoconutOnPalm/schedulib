@@ -42,7 +42,7 @@ namespace sl
 			SL_ERROR("Could not save to file '{}'", filename.string());
 		}
 		std::ofstream ofstr(std::move(filename));
-		ofstr << serializer->serialize(*m_prod_line, *m_jobs).value_or("");
+		ofstr << serializer->serialize(*m_prod_line, *m_jobs).value_or("") << std::endl;
     }
 
     const ProductionLine& FlexibleFlowShop::production_line() const
