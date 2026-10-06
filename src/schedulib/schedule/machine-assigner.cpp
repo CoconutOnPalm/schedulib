@@ -21,10 +21,10 @@ namespace sl::_internal
 
 		std::ranges::stable_sort(m_machine_order, [&machines](const index_t left, const index_t right) -> bool {
 			return machines[left].speed() < machines[right].speed();
-			});
+		});
 		std::ranges::stable_sort(m_job_order, [&jobs, stage_index](const index_t left, const index_t right) -> bool {
 			return jobs[left]->task_at(stage_index).processing_time() < jobs[right]->task_at(stage_index).processing_time();
-			});
+		});
 
 		double total_machine_speed = 0;
 		for (const Machine& m : machines) {
