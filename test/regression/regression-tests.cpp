@@ -166,6 +166,8 @@ protected:
 		for (const auto& file : std::filesystem::directory_iterator{samples_dir}) {
 			if (file.is_regular_file() && file.path().extension() == ".yaml") {
 				paths.push_back(file.path());
+			} else {
+				SL_ERROR("{} is not a regular file", std::filesystem::relative(file.path()).string());
 			}
 		}
 		return paths;

@@ -1,0 +1,103 @@
+environment:
+  stage-count: 3
+  job-count: 6
+  stages:
+    - name: Stage 1
+      machines:
+        - name: M1
+          v: 4
+    - name: Stage 2
+      machines:
+        - name: M2
+          v: 1
+        - name: M3
+          v: 1
+    - name: Stage 3
+      machines:
+        - name: M4
+          v: 4
+  jobs:
+    - name: Job 0
+      release: 1
+      due: 30
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 4
+          p: 16
+        - stage-index: 1
+          s: 3
+          p: 16
+        - stage-index: 2
+          s: 2
+          p: 16
+    - name: Job 1
+      release: 5
+      due: 35
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 2
+          p: 24
+        - stage-index: 1
+          s: 4
+          p: 24
+        - stage-index: 2
+          s: 2
+          p: 24
+    - name: Job 2
+      release: 9
+      due: 60
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 3
+          p: 20
+        - stage-index: 1
+          s: 1
+          p: 20
+        - stage-index: 2
+          s: 4
+          p: 20
+    - name: Job 3
+      release: 7
+      due: 71
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 1
+          p: 32
+        - stage-index: 1
+          s: 3
+          p: 32
+        - stage-index: 2
+          s: 1
+          p: 32
+    - name: Job 4
+      release: 15
+      due: 27
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 4
+          p: 28
+        - stage-index: 1
+          s: 1
+          p: 28
+        - stage-index: 2
+          s: 2
+          p: 28
+    - name: Job 5
+      release: 6
+      due: 63
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 2
+          p: 22
+        - stage-index: 1
+          s: 3
+          p: 22
+        - stage-index: 2
+          s: 3
+          p: 22
