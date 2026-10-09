@@ -39,7 +39,7 @@ namespace sl
     {
 		auto serializer = ExtensionMapper::serializer(filename);
 		if (!serializer) {
-			SL_ERROR("Could not save to file '{}'", filename.string());
+			SL_ERROR("Could not save to file '{}'", filename);
 		}
 		std::ofstream ofstr(std::move(filename));
 		ofstr << serializer->serialize(*m_prod_line, *m_jobs).value_or("") << std::endl;

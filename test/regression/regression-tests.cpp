@@ -167,7 +167,7 @@ protected:
 			if (file.is_regular_file() && file.path().extension() == ".yaml") {
 				paths.push_back(file.path());
 			} else {
-				SL_ERROR("{} is not a regular file", std::filesystem::relative(file.path()).string());
+				SL_ERROR("{} is not a regular file", file.path());
 			}
 		}
 		return paths;
@@ -209,8 +209,8 @@ TEST_P(RegressionTests, RunRegression) {
 
 	const auto golden_path = golden_dir / (name + ".yaml");
 	ASSERT_TRUE(std::filesystem::exists(golden_path));
-	const YAML::Node artifact = YAML::LoadFile(artifact_path.string());
-	const YAML::Node golden = YAML::LoadFile(golden_path.string());
+	const YAML::Node artifact = YAML::LoadFile(artifact_path);
+	const YAML::Node golden = YAML::LoadFile(golden_path);
 	ASSERT_TRUE(artifact["results"]);
 	ASSERT_TRUE(golden["results"]);
 	EXPECT_TRUE(compare_yaml(artifact["results"], golden["results"], "results"));

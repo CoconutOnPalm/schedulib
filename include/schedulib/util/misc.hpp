@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <concepts>
+#include <filesystem>
 
 #include "../global.hpp"
 #include "logger.hpp"
@@ -70,3 +71,10 @@ namespace sl
 	};
 
 } // namespace sl
+
+template <typename char_T>
+struct std::formatter<std::filesystem::path, char_T> : std::formatter<std::string> {
+	auto format(const std::filesystem::path& path, std::format_context& ctx) const {
+		return std::formatter<std::string>::format(std::filesystem::relative(path).string(), ctx);
+	}
+};

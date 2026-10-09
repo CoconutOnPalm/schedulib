@@ -13,13 +13,13 @@ namespace sl
 	auto load_from_file(const std::filesystem::path& path) -> std::expected<FlexibleFlowShop, Error>
 	{
 		if (!std::filesystem::exists(path)) {
-			SL_ERROR("Could not load file '{}'. Reason: file does not exist", path.string());
-			return std::unexpected(Error(ErrorCode::FILE_NOT_FOUND, std::format("Could not load file '{}'", path.string())));
+			SL_ERROR("Could not load file '{}'. Reason: file does not exist", path);
+			return std::unexpected(Error(ErrorCode::FILE_NOT_FOUND, std::format("Could not load file '{}'", path)));
 		}
 
 		std::ifstream floader(path);
 		if (!floader.is_open()) {
-			return std::unexpected(Error(ErrorCode::PARSE_ERROR, std::format("Could not load file '{}'", path.string())));
+			return std::unexpected(Error(ErrorCode::PARSE_ERROR, std::format("Could not load file '{}'", path)));
 		}
 		std::stringstream isstream;
 		isstream << floader.rdbuf();
