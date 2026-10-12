@@ -32,6 +32,12 @@ FetchContent_Declare (
    GIT_TAG v5.1.0
 )
 
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.12.0
+)
+
 
 FetchContent_Declare(
     nanobench
@@ -41,7 +47,7 @@ FetchContent_Declare(
 )
    
    
-FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp threadpool nanobench)
+FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp threadpool nanobench nlohmann_json)
    
 add_library(threadpool INTERFACE)
 target_include_directories(threadpool INTERFACE ${threadpool_SOURCE_DIR}/include)
@@ -51,14 +57,14 @@ file(GLOB_RECURSE SCHEDULIB_SRC src/schedulib/*.cpp)
 # release
 add_library(schedulib SHARED ${SCHEDULIB_SRC})
 target_compile_options(schedulib PRIVATE ${FLAGS_RELEASE})
-target_link_libraries(schedulib PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp threadpool)
+target_link_libraries(schedulib PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp nlohmann_json::nlohmann_json threadpool)
 target_include_directories(schedulib PUBLIC include)
 set_target_properties(schedulib PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
 # debug
 add_library(schedulib_dbg SHARED ${SCHEDULIB_SRC})
 target_compile_options(schedulib_dbg PRIVATE ${FLAGS_DEBUG})
-target_link_libraries(schedulib_dbg PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp threadpool)
+target_link_libraries(schedulib_dbg PUBLIC stdc++exp tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp nlohmann_json::nlohmann_json threadpool)
 target_include_directories(schedulib_dbg PUBLIC include)
 set_target_properties(schedulib_dbg PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 

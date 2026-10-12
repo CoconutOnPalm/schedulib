@@ -12,6 +12,7 @@
 #include "serializer-base.hpp"
 #include "yaml-serializer.hpp"
 #include "toml-serializer.hpp"
+#include "json-serializer.hpp"
 #include "file-type.hpp"
 
 namespace sl
@@ -29,7 +30,7 @@ namespace sl
 		};
 
 		const inline static std::map<FileType, std::shared_ptr<SerializerBase>> s_serializer_map = {
-			{FileType::JSON, nullptr},
+			{FileType::JSON, std::make_shared<JsonSerializer>()},
 			{FileType::YAML, std::make_shared<YamlSerializer>()},
 			{FileType::TOML, std::make_shared<TomlSerializer>()},
 		};

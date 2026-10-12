@@ -5,6 +5,7 @@
 #include "serializer-base.hpp"
 #include "yaml-serializer.hpp"
 #include "toml-serializer.hpp"
+#include "json-serializer.hpp"
 
 namespace sl
 {
@@ -35,7 +36,7 @@ namespace sl
 			{ ".yaml", load_from_file<YamlSerializer> },
 			{ ".yml",  load_from_file<YamlSerializer> },
 			{ ".toml", load_from_file<TomlSerializer> },
-			// { ".json", load_from_file<JsonSerializer> }, // TBA
+			{ ".json", load_from_file<JsonSerializer> },
 		};
 		const auto it = ext_map.find(path.extension().string());
 		if (it == ext_map.end()) {

@@ -4,6 +4,7 @@
 #include <unordered_set>
 
 #include <schedulib/util/macros.hpp>
+#include <schedulib/util/misc.hpp>
 #include <schedulib/serialize/extension-mapper.hpp>
 
 
@@ -35,20 +36,18 @@ namespace sl
 		return m_prod_line->at(result.value());
 	}
 
-    void FlexibleFlowShop::dump(std::filesystem::path&& filename)
+    void FlexibleFlowShop::dump(const std::filesystem::path& filename)
     {
 		auto serializer = ExtensionMapper::serializer(filename);
 		if (!serializer) {
 			SL_ERROR("Could not save to file '{}'", filename);
 		}
 		std::ofstream ofstr(std::move(filename));
-		ofstr << serializer->serialize(*m_prod_line, *m_jobs).value_or("") << std::endl;
+		std::println(ofstr, "{}", serializer->serialize(*m_prod_line, *m_jobs).value_or([&]() -> std::string {
+			SL_ERROR("Could not serialize {}", filename);
+			return "";
+		}()));
     }
-
-    const ProductionLine& FlexibleFlowShop::production_line() const
-    {
-		return *m_prod_line;
-	}
 
 	bool FlexibleFlowShop::validate() const {
 		return m_prod_line->validate() && validate_jobs();

@@ -2,59 +2,59 @@
 #include <gtest/gtest.h>
 #include <yaml-cpp/yaml.h>
 
-namespace
-{
-	constexpr double result_tolerance = 0.1;
+#include "../utils.hpp"
 
-	testing::AssertionResult compare_yaml(const YAML::Node& actual, const YAML::Node& expected, const std::string& path = {})
-	{
-		if (!actual || !expected) {
-			return testing::AssertionFailure() << std::format("{}: missing results", path);
-		}
-		if (!actual.IsMap() || !expected.IsMap()) {
-			return testing::AssertionFailure() << std::format("{}: results are not maps", path);
-		}
-		if (actual.size() != expected.size()) {
-			return testing::AssertionFailure() << std::format("{}: result counts differ", path);
-		}
+constexpr double result_tolerance = 0.1;
 
-		const std::array fields{
-			"initial-makespan",
-			"initial-tardiness",
-			"improved-makespan",
-			"improved-tardiness",
-		};
-		for (const auto& entry : expected) {
-			const std::string result_name = entry.first.Scalar();
-			const auto actual_result = actual[result_name];
-			if (!actual_result) {
-				return testing::AssertionFailure() << std::format("{}: missing result '{}'", path, result_name);
-			}
-			for (const auto field : fields) {
-				const auto actual_value = actual_result[field];
-				const auto expected_value = entry.second[field];
-				if (!actual_value || !expected_value) {
-					return testing::AssertionFailure() << std::format("{}.{}: missing field '{}'", path, result_name, field);
-				}
-
-				const double actual_number = std::stod(actual_value.Scalar());
-				const double expected_number = std::stod(expected_value.Scalar());
-				if (actual_number != expected_number) {
-					SL_WARNING("{}: {} != {}", path, actual_number, expected_number);
-				}
-				if (std::abs(actual_number - expected_number) > result_tolerance) {
-					return testing::AssertionFailure() << std::format("{}.{}.{}: values differ (act vs exp): ({} vs {})", path, result_name, field, actual_number, expected_number);
-				}
-			}
-		}
-
-		return testing::AssertionSuccess();
-	}
-}
-
-const std::filesystem::path samples_dir = std::filesystem::path{__FILE__}.parent_path().parent_path() / "samples";
 const std::filesystem::path golden_dir = std::filesystem::path{__FILE__}.parent_path() / "golden";
 const std::filesystem::path artifact_dir = "test-artifacts/";
+
+
+testing::AssertionResult compare_yaml(const YAML::Node& actual, const YAML::Node& expected, const std::string& path = {})
+{
+	if (!actual || !expected) {
+		return testing::AssertionFailure() << std::format("{}: missing results", path);
+	}
+	if (!actual.IsMap() || !expected.IsMap()) {
+		return testing::AssertionFailure() << std::format("{}: results are not maps", path);
+	}
+	if (actual.size() != expected.size()) {
+		return testing::AssertionFailure() << std::format("{}: result counts differ", path);
+	}
+
+	const std::array fields{
+		"initial-makespan",
+		"initial-tardiness",
+		"improved-makespan",
+		"improved-tardiness",
+	};
+	for (const auto& entry : expected) {
+		const std::string result_name = entry.first.Scalar();
+		const auto actual_result = actual[result_name];
+		if (!actual_result) {
+			return testing::AssertionFailure() << std::format("{}: missing result '{}'", path, result_name);
+		}
+		for (const auto field : fields) {
+			const auto actual_value = actual_result[field];
+			const auto expected_value = entry.second[field];
+			if (!actual_value || !expected_value) {
+				return testing::AssertionFailure() << std::format("{}.{}: missing field '{}'", path, result_name, field);
+			}
+
+			const double actual_number = std::stod(actual_value.Scalar());
+			const double expected_number = std::stod(expected_value.Scalar());
+			if (actual_number != expected_number) {
+				SL_WARNING("{}: {} != {}", path, actual_number, expected_number);
+			}
+			if (std::abs(actual_number - expected_number) > result_tolerance) {
+				return testing::AssertionFailure() << std::format("{}.{}.{}: values differ (act vs exp): ({} vs {})", path, result_name, field, actual_number, expected_number);
+			}
+		}
+	}
+
+	return testing::AssertionSuccess();
+}
+
 
 class RegressionTests : public testing::TestWithParam<std::filesystem::path> {
 protected:
@@ -216,6 +216,9 @@ TEST_P(RegressionTests, RunRegression) {
 	EXPECT_TRUE(compare_yaml(artifact["results"], golden["results"], "results"));
 }
 
+void PrintTo(const std::filesystem::path& path, std::ostream* os) {
+    *os << path.stem().string();
+}
 
 INSTANTIATE_TEST_SUITE_P(
 	Samples, 

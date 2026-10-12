@@ -28,14 +28,15 @@ namespace sl
 		FlexibleFlowShop(const std::shared_ptr<const ProductionLine> production_line, JobBuffer&& job_buffer);
 		~FlexibleFlowShop() = default;
 
-		const ProductionLine& production_line() const;
+		const ProductionLine& production_line() const { return *m_prod_line; };
+		const std::vector<Job>& jobs() const { return *m_jobs; };
 
 		size_t stage_count() const { return m_prod_line->stage_count(); }
 		size_t job_count() const { return m_jobs->size(); }
 
 		auto get_bottleneck() const -> std::expected<const Stage, Error>;
 
-		void dump(std::filesystem::path&& filename);
+		void dump(const std::filesystem::path& filename);
 
 		[[nodiscard("schedule instance")]]
 		Schedule bpss(const double safety_factor, const double K1) const;
