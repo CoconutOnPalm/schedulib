@@ -42,7 +42,7 @@ namespace sl
 		if (!serializer) {
 			SL_ERROR("Could not save to file '{}'", filename);
 		}
-		std::ofstream ofstr(std::move(filename));
+		std::ofstream ofstr(filename);
 		std::println(ofstr, "{}", serializer->serialize(*m_prod_line, *m_jobs).value_or([&]() -> std::string {
 			SL_ERROR("Could not serialize {}", filename);
 			return "";

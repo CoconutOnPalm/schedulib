@@ -37,7 +37,7 @@ namespace sl
 
 		std::vector<Job> order() const;
 
-		void dump_to_file(std::filesystem::path&& path) const;
+		void dump_to_file(const std::filesystem::path& path) const;
 		void dump_to_stream(std::ostream& ostream, const FileType file_type) const;
 
 		Schedule& local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double tardiness_weight = 0.5, const double makespan_weight = 0.5);
@@ -58,7 +58,7 @@ namespace sl
 
 		void replace_graph(std::unique_ptr<_internal::ScheduleGraph>&& new_graph);
 
-		void dump_to_file_impl(const _internal::ScheduleGraph& graph, std::filesystem::path&& path) const;
+		void dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::filesystem::path& path) const;
 		void dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const;
 
 		friend class FlexibleFlowShop;

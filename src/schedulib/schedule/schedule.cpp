@@ -59,7 +59,7 @@ time_t Schedule::tardiness() const
 	}
 
 	
-	void Schedule::dump_to_file(std::filesystem::path&& path) const
+	void Schedule::dump_to_file(const std::filesystem::path& path) const
 	{
 		dump_to_file_impl(*m_schedule_graph, std::move(path));
 	}
@@ -170,7 +170,7 @@ time_t Schedule::tardiness() const
 		update_tardiness();
     }
 
-	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, std::filesystem::path&& path) const
+	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::filesystem::path& path) const
 	{
 		std::ofstream fout(path);
 
