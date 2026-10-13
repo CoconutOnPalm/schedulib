@@ -28,7 +28,7 @@ namespace sl
 
 		size_t stagnation = 0;
 		for (size_t i = 0; i < max_iterations; i++) {
-			SL_INFO("starting tabu search iteration [{}]", i);
+			SL_DEBUG("starting tabu search iteration [{}]", i);
 			// bool improvement = false;
 			double iteration_lowest_cost = std::numeric_limits<double>::max();
 

@@ -43,7 +43,7 @@ namespace sl
 		double T {initial_temperature}; // temperature
 
 		for (size_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
-			SL_INFO("starting simulated annealing stage [{}]", stage);
+			SL_DEBUG("starting simulated annealing stage [{}]", stage);
 			size_t stagnation = 0;
 			const auto moves = best_graph->moves(stage, neighborhood);
 			std::unique_ptr<ScheduleGraph> current_graph = std::make_unique<ScheduleGraph>(*best_graph);
