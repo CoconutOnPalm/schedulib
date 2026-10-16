@@ -39,7 +39,7 @@ namespace sl
 		void dump(const std::filesystem::path& filename);
 
 		[[nodiscard("schedule instance")]]
-		Schedule bpss(const double safety_factor, const double K1) const;
+		Schedule bpss(const double safety_factor = 2.0, std::optional<double> K1 = std::nullopt, std::optional<double> K2 = std::nullopt) const;
 
 		[[nodiscard("schedule instance")]]
 		Schedule wspt() const;

@@ -46,9 +46,11 @@ testing::AssertionResult compare_yaml(const YAML::Node& actual, const YAML::Node
 			if (actual_number != expected_number) {
 				SL_WARNING("{}: {} != {}", path, actual_number, expected_number);
 			}
-			if (std::abs(actual_number - expected_number) > result_tolerance) {
-				return testing::AssertionFailure() << std::format("{}.{}.{}: values differ (act vs exp): ({} vs {})", path, result_name, field, actual_number, expected_number);
-			}
+			EXPECT_FLOAT_EQ(actual_number, expected_number);
+			// EXPECT_TRUE(std::abs(actual_number - expected_number) > result_tolerance);
+			// if (std::abs(actual_number - expected_number) > result_tolerance) {
+			// 	return testing::AssertionFailure() << std::format("{}.{}.{}: values differ (act vs exp): ({} vs {})", path, result_name, field, actual_number, expected_number);
+			// }
 		}
 	}
 
@@ -95,7 +97,7 @@ protected:
 
 	const inline  static std::vector<DispatchTest> dispatches = {
 		{ "bpss", [](const sl::FlexibleFlowShop& solver, TestResult& result) {
-				sl::Schedule schedule = solver.bpss(2.0, 2.0);
+				sl::Schedule schedule = solver.bpss(2.0);
 				result.initial_makespan = schedule.makespan();
 				result.initial_tardiness = schedule.tardiness();
 				return schedule;
