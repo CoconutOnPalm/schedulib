@@ -22,7 +22,7 @@ testing::AssertionResult compare_yaml(const YAML::Node& actual, const YAML::Node
 		return testing::AssertionFailure() << std::format("{}: result counts differ", path);
 	}
 
-	const std::array fields{
+	const std::array<std::string_view, 4> fields {
 		"initial-makespan",
 		"initial-tardiness",
 		"improved-makespan",
@@ -34,7 +34,7 @@ testing::AssertionResult compare_yaml(const YAML::Node& actual, const YAML::Node
 		if (!actual_result) {
 			return testing::AssertionFailure() << std::format("{}: missing result '{}'", path, result_name);
 		}
-		for (const auto field : fields) {
+		for (const std::string_view field : fields) {
 			const auto actual_value = actual_result[field];
 			const auto expected_value = entry.second[field];
 			if (!actual_value || !expected_value) {
@@ -46,7 +46,7 @@ testing::AssertionResult compare_yaml(const YAML::Node& actual, const YAML::Node
 			if (actual_number != expected_number) {
 				SL_WARNING("{}: {} != {}", path, actual_number, expected_number);
 			}
-			EXPECT_FLOAT_EQ(actual_number, expected_number);
+			EXPECT_FLOAT_EQ(actual_number, expected_number) << field;
 			// EXPECT_TRUE(std::abs(actual_number - expected_number) > result_tolerance);
 			// if (std::abs(actual_number - expected_number) > result_tolerance) {
 			// 	return testing::AssertionFailure() << std::format("{}.{}.{}: values differ (act vs exp): ({} vs {})", path, result_name, field, actual_number, expected_number);

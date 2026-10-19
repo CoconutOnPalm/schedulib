@@ -34,14 +34,7 @@ namespace sl
 		double K1{};
 		double K2{};
 	};
-	BPSSParams compute_parameters(const std::vector<Job>& jobs, const std::vector<Stage>& stages, const double makespan_estimate) {
-		SL_ASSERT(makespan_estimate > 0.0);
-		const double avg_due_date = std::ranges::fold_left(jobs, 0, [](const double total, const Job& job) -> double { return total + job.due_date(); }) / static_cast<double>(jobs.size());
-		const double due_tightness_factor = 1.0 - avg_due_date / makespan_estimate;
-		const double max_due_date = std::ranges::max(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
-		const double min_due_date = std::ranges::min(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
-		const double due_range_factor = (max_due_date - min_due_date) / makespan_estimate;
-
+	BPSSParams compute_parameters(const std::vector<Job>& jobs, const std::vector<Stage>& stages, const double initial_makespan_estimate) {
 		time_t avg_s = 0.0;
 		time_t avg_p = 0.0;
 		for (size_t i = 0; i < stages.size(); i++) {
@@ -51,13 +44,20 @@ namespace sl
 				avg_p += job[i].processing_time() / avg_machine_speed;
 			}
 		}
+		const double makespan_estimate = initial_makespan_estimate + ((avg_p + avg_s) * stages.size());
+		SL_ASSERT(makespan_estimate > 0.0);
+		const double avg_due_date = std::ranges::fold_left(jobs, 0, [](const double total, const Job& job) -> double { return total + job.due_date(); }) / static_cast<double>(jobs.size());
+		const double due_tightness_factor = 1.0 - avg_due_date / makespan_estimate;
+		const double max_due_date = std::ranges::max(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
+		const double min_due_date = std::ranges::min(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
+		const double due_range_factor = (max_due_date - min_due_date) / makespan_estimate;
 		avg_s /= jobs.size() * stages.size();
 		avg_p /= jobs.size() * stages.size();
 		const double setup_severity_factor = avg_s / avg_p;
 
 		return BPSSParams {
-			.K1 = due_range_factor < 0.5 ? 4.5 + due_range_factor : 6 - 2 * due_range_factor,
-			.K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
+			.K1 = due_range_factor < 0.5 ? 2.0 + due_range_factor : 6 - 2 * due_range_factor,
+			.K2 = due_tightness_factor / (std::sqrt(setup_severity_factor)),
 		};
 	}
 
@@ -79,15 +79,15 @@ namespace sl
 		const std::vector<Job>& jobs = *m_jobs;
 
 		// compute K1, K2 if not overriden
-		const double makespan_estimate = wspt().makespan();
-		const BPSSParams parameters = compute_parameters(jobs, m_prod_line->stages(), makespan_estimate);
+		const BPSSParams parameters = compute_parameters(jobs, m_prod_line->stages(), erd().makespan());
 		if (!K1) { K1 = parameters.K1; }
 		if (!K2) { K2 = parameters.K2; }
+		SL_DEBUG("K1={}, K2={}", K1.value(), K2.value());
 
 		// sort jobs by release dates;
 		std::ranges::stable_sort(job_indicies, [&jobs](const size_t left, const size_t right) -> bool {
 			return jobs.at(left).release_date() < jobs.at(right).release_date();
-			});
+		});
 
 		// STEP I: bottleneck identification
 		const auto _bottleneck_candidate = get_bottleneck_index();

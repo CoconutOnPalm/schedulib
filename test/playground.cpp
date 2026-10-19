@@ -95,7 +95,7 @@ int main(const int argc, const char* const argv[])
 
 	ffshop.dump("dump.yaml");
 
-	test("bpss", ffshop.bpss(2.0f, 2.0f), "dev/bpss.yaml");
+	test("bpss", ffshop.bpss(2.0f), "dev/bpss.yaml");
 	test("wspt", ffshop.wspt(), "dev/wspt.yaml");
 	test("wlpt", ffshop.wlpt(), "dev/wlpt.yaml");
 	test("edd", ffshop.edd(), "dev/edd.yaml");
