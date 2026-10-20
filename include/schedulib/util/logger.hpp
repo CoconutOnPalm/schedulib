@@ -40,7 +40,7 @@ namespace sl::_internal
 		constexpr static inline const char* const PREFIX_COLOR = BLUE;
 		const static inline std::string prefix = "[schedulib]";
 
-		static inline LogLevel log_level = is_debug ? LogLevel::Info : LogLevel::None;
+		static inline LogLevel log_level = is_debug ? LogLevel::Debug : LogLevel::Info;
 
 	public:
 
