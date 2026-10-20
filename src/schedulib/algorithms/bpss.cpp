@@ -12,7 +12,7 @@
 namespace sl
 {
 
-	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1, const double K2 = 0.0)
+	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1, const double K2)
 	{
 		const double wspt = job.weight() / (setup_time + job[stage_index].processing_time() / machine_speed);
 		const double tardiness_cost = 
@@ -47,17 +47,18 @@ namespace sl
 		const double makespan_estimate = initial_makespan_estimate + ((avg_p + avg_s) * stages.size());
 		SL_ASSERT(makespan_estimate > 0.0);
 		const double avg_due_date = std::ranges::fold_left(jobs, 0, [](const double total, const Job& job) -> double { return total + job.due_date(); }) / static_cast<double>(jobs.size());
-		const double due_tightness_factor = 1.0 - avg_due_date / makespan_estimate;
+		[[maybe_unused]] const double due_tightness_factor = 1.0 - avg_due_date / makespan_estimate;
 		const double max_due_date = std::ranges::max(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
 		const double min_due_date = std::ranges::min(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
 		const double due_range_factor = (max_due_date - min_due_date) / makespan_estimate;
 		avg_s /= jobs.size() * stages.size();
 		avg_p /= jobs.size() * stages.size();
-		const double setup_severity_factor = avg_s / avg_p;
+		[[maybe_unused]] const double setup_severity_factor = avg_s / avg_p;
 
 		return BPSSParams {
-			.K1 = due_range_factor < 0.5 ? 2.0 + due_range_factor : 6 - 2 * due_range_factor,
-			.K2 = due_tightness_factor / (std::sqrt(setup_severity_factor)),
+			.K1 = due_range_factor < 0.5 ? 2.0 + due_range_factor : 3.5 - 2 * due_range_factor,
+			.K2 = 0.0, // ATC yields better results than ATCS
+			// .K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
 		};
 	}
 
