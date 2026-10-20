@@ -12,7 +12,7 @@
 namespace sl
 {
 
-	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1)
+	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1, const double K2)
 	{
 		const double wspt = job.weight() / (setup_time + job[stage_index].processing_time() / machine_speed);
 		const double tardiness_cost = 
@@ -20,17 +20,50 @@ namespace sl
 			? 0 
 			: static_cast<double>(std::max(bottleneck_due_date - (job[stage_index].processing_time() / machine_speed) - current_time, static_cast<time_t>(0))) / static_cast<double>(K1 * avg_p);
 		// due to the current setup time model we incorporated setup_time into wspt rule
-		const double setup_cost = 0;
-			// (SL_FLOAT_EQ(K2, 0) || SL_FLOAT_EQ(avg_s, 0)) 
-			// ? 0 
-			// : static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
+		const double setup_cost = 
+			(SL_FLOAT_EQ(K2, 0) || SL_FLOAT_EQ(avg_s, 0)) 
+			? 0 
+			: static_cast<double>(setup_time) / static_cast<double>(K2 * avg_s);
 
 		const double atcs = wspt * std::exp(-tardiness_cost) * std::exp(-setup_cost);
 		return atcs;
 	}
 
 
-	Schedule FlexibleFlowShop::bpss(const double safety_factor, const double K1) const
+	struct BPSSParams {
+		double K1{};
+		double K2{};
+	};
+	BPSSParams compute_parameters(const std::vector<Job>& jobs, const std::vector<Stage>& stages, const double initial_makespan_estimate) {
+		time_t avg_s = 0.0;
+		time_t avg_p = 0.0;
+		for (size_t i = 0; i < stages.size(); i++) {
+			const double avg_machine_speed = stages[i].avg_machine_speed();
+			for (const Job& job : jobs) {
+				avg_s += job[i].setup_time();
+				avg_p += job[i].processing_time() / avg_machine_speed;
+			}
+		}
+		const double makespan_estimate = initial_makespan_estimate + ((avg_p + avg_s) * stages.size());
+		SL_ASSERT(makespan_estimate > 0.0);
+		const double avg_due_date = std::ranges::fold_left(jobs, 0, [](const double total, const Job& job) -> double { return total + job.due_date(); }) / static_cast<double>(jobs.size());
+		[[maybe_unused]] const double due_tightness_factor = 1.0 - avg_due_date / makespan_estimate;
+		const double max_due_date = std::ranges::max(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
+		const double min_due_date = std::ranges::min(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
+		const double due_range_factor = (max_due_date - min_due_date) / makespan_estimate;
+		avg_s /= jobs.size() * stages.size();
+		avg_p /= jobs.size() * stages.size();
+		[[maybe_unused]] const double setup_severity_factor = avg_s / avg_p;
+
+		return BPSSParams {
+			.K1 = due_range_factor < 0.5 ? 2.0 + due_range_factor : 3.5 - 2 * due_range_factor,
+			.K2 = 0.0, // ATC yields better results than ATCS
+			// .K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
+		};
+	}
+
+
+	Schedule FlexibleFlowShop::bpss(const double safety_factor, std::optional<double> K1, std::optional<double> K2) const
 	{
 		using namespace _internal;
 
@@ -46,10 +79,16 @@ namespace sl
 		// const ProductionLine& prod_line = *m_prod_line;
 		const std::vector<Job>& jobs = *m_jobs;
 
+		// compute K1, K2 if not overriden
+		const BPSSParams parameters = compute_parameters(jobs, m_prod_line->stages(), erd().makespan());
+		if (!K1) { K1 = parameters.K1; }
+		if (!K2) { K2 = parameters.K2; }
+		SL_DEBUG("K1={}, K2={}", K1.value(), K2.value());
+
 		// sort jobs by release dates;
 		std::ranges::stable_sort(job_indicies, [&jobs](const size_t left, const size_t right) -> bool {
 			return jobs.at(left).release_date() < jobs.at(right).release_date();
-			});
+		});
 
 		// STEP I: bottleneck identification
 		const auto _bottleneck_candidate = get_bottleneck_index();
@@ -128,7 +167,7 @@ namespace sl
 					std::max(bottleneck_release[job_index], stage_scheduler.current_time())
 					+ s + job[bottleneck_index].processing_time() / avg_machine_speed;
 
-				atcs_values[job_indicies[j]] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_index], avg_machine_speed, avg_processing_time, avg_setup_time, K1);
+				atcs_values[job_indicies[j]] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_index], avg_machine_speed, avg_processing_time, avg_setup_time, *K1, *K2);
 			}
 
 			std::sort(job_indicies.begin() + i, job_indicies.end(), [&atcs_values](const index_t left, const index_t right) -> bool {

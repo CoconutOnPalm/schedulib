@@ -10,12 +10,12 @@ results:
     initial-makespan: 378.05824398434112
     initial-tardiness: 53.69257143932839
   3_normal-Adjacent-bpss-simulated-annealing: 
-    improved-makespan: 375.92570804989288
-    improved-tardiness: 26.06775325385496
+    improved-makespan: 359.7482210891967
+    improved-tardiness: 0.0
     initial-makespan: 378.05824398434112
     initial-tardiness: 53.69257143932839
   3_normal-Adjacent-bpss-tabu-search: 
-    improved-makespan: 342.71980579327584
+    improved-makespan: 344.80653547680328
     improved-tardiness: 0.0
     initial-makespan: 378.05824398434112
     initial-tardiness: 53.69257143932839
