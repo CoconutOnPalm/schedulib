@@ -31,16 +31,23 @@ struct TestSample {
 
 class SerializerTests : public testing::TestWithParam<TestSample> {
 public:
-	static auto sample_paths() -> std::vector<std::filesystem::path> {
+	static std::vector<std::filesystem::path> sample_paths() {
 		std::vector<std::filesystem::path> paths;
-		for (const auto& file : std::filesystem::directory_iterator{samples_dir}) {
-			if (file.is_regular_file() && file.path().extension() == ".yaml") {
+		sample_paths_impl(samples_dir, paths);
+		return paths;
+	}
+
+private:
+	static void sample_paths_impl(const std::filesystem::path& path, std::vector<std::filesystem::path>& paths) {
+		for (const auto& file : std::filesystem::directory_iterator{path}) {
+			if (file.is_directory()) {
+				sample_paths_impl(file.path(), paths);
+			} else if (file.is_regular_file() && file.path().extension() == ".yaml") {
 				paths.push_back(file.path());
 			} else {
 				SL_ERROR("{} is not a regular file", file.path());
 			}
 		}
-		return paths;
 	}
 };
 
@@ -128,6 +135,5 @@ void PrintTo(const TestSample& sample, std::ostream* os) {
 INSTANTIATE_TEST_SUITE_P(
 	Serializers,
 	SerializerTests,
-	testing::ValuesIn(test_samples()),
-	[](const testing::TestParamInfo<TestSample>& info) { return info.param.test_name; }
+	testing::ValuesIn(test_samples())
 );
