@@ -16,13 +16,17 @@ namespace sl
 		}
 	}
 
-	Schedule& Schedule::simulated_annealing(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double initial_temperature, const double cooling_coefficient, const uint64_t rng_seed, const double tardiness_weight, const double makespan_weight)
+	Schedule& Schedule::simulated_annealing(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double initial_temperature, const double cooling_coefficient, size_t depth, const uint64_t rng_seed, const double tardiness_weight, const double makespan_weight)
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
 		const auto cost = [this, &w_norm](const double tardiness, const double makespan) -> double {
 			return tardiness * w_norm.a + makespan * w_norm.b;
 		};
+
+		if (depth == 0 || depth > m_prod_line->stage_count()) {
+			depth = m_prod_line->stage_count();
+		}
 
 		if (float_invalid(initial_temperature) || initial_temperature <= 1.0) {
 			SL_ERROR("Simulated annealing: invalid initial temperature T={}", initial_temperature);
@@ -42,7 +46,7 @@ namespace sl
 
 		double T {initial_temperature}; // temperature
 
-		for (size_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
+		for (size_t stage = 0; stage < m_prod_line->stage_count() && stage < depth; stage++) {
 			SL_DEBUG("starting simulated annealing stage [{}]", stage);
 			size_t stagnation = 0;
 			const auto moves = best_graph->moves(stage, neighborhood);

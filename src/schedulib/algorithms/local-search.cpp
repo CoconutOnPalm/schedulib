@@ -10,13 +10,17 @@
 
 namespace sl
 {
-	Schedule& Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double tardiness_weight, const double makespan_weight)
+	Schedule& Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, size_t depth, const double tardiness_weight, const double makespan_weight)
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
 		const auto cost = [this, &w_norm](const double tardiness, const double makespan) -> double {
 			return tardiness * w_norm.a + makespan * w_norm.b;
 		};
+
+		if (depth == 0 || depth > m_prod_line->stage_count()) {
+			depth = m_prod_line->stage_count();
+		}
 
 		m_schedule_graph->update();
 		const double entry_cost = cost(tardiness(), makespan());
@@ -32,7 +36,7 @@ namespace sl
 			// bool improvement = false;
 			double iteration_lowest_cost = std::numeric_limits<double>::max();
 
-			for (index_t stage = 0; stage < m_prod_line->stage_count(); stage++) {
+			for (index_t stage = 0; stage < m_prod_line->stage_count() && stage < depth; stage++) {
 				double stage_lowest_cost = std::numeric_limits<double>::max();
 				std::unique_ptr<ScheduleGraph> best_stage_graph;
 				SL_ASSERT(best_iteration_graph);
