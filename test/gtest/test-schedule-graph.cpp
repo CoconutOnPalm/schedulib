@@ -153,15 +153,15 @@ TEST_F(TestScheduleGraph, TestNeighborhoodComplete)
 		{{{3, 4}}}
 	};
 
-	EXPECT_EQ(graph_0.all_moves(), expected);
-	EXPECT_TRUE(graph_empty.all_moves().empty());
+	EXPECT_EQ(graph_0.moves({}, sl::Neighborhood::Complete), expected);
+	EXPECT_TRUE(graph_empty.moves({}, sl::Neighborhood::Complete).empty());
 }
 
 TEST_F(TestScheduleGraph, TestNeighborhoodAdjacent)
 {
 	const std::vector<sl::_internal::NeighborhoodMove> expected = { {{{0, 1}}}, {{{1, 2}}}, {{{2, 3}}}, {{{3, 4}}} };
-	EXPECT_EQ(graph_0.adjacent_moves(), expected);
-	EXPECT_TRUE(graph_empty.adjacent_moves().empty());
+	EXPECT_EQ(graph_0.moves({}, sl::Neighborhood::Adjacent), expected);
+	EXPECT_TRUE(graph_empty.moves({}, sl::Neighborhood::Adjacent).empty());
 }
 
 TEST_F(TestScheduleGraph, TestClearsStages)

@@ -84,6 +84,12 @@ namespace sl::_internal
 
 		std::vector<NeighborhoodMove> moves(const index_t stage, const Neighborhood neighborhood) const;
 
+		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
+
+		void enable_caching(const bool flag) { m_caching_enabled = flag; }
+
+	private:
+
 		std::vector<NeighborhoodMove> ct_moves(const index_t stage) const;
 		std::vector<NeighborhoodMove> n5_moves(const index_t stage) const;
 		std::vector<NeighborhoodMove> ecet_moves(const index_t stage) const;
@@ -91,12 +97,6 @@ namespace sl::_internal
 		std::vector<NeighborhoodMove> ict_moves(const index_t stage) const;
 		std::vector<NeighborhoodMove> adjacent_moves(const index_t = {}) const;
 		std::vector<NeighborhoodMove> all_moves(const index_t = {}) const;
-
-		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
-
-		void enable_caching(const bool flag) { m_caching_enabled = flag; }
-
-	private:
 
 		SGNode& from_position(const SGNode::Position& position);
 		inline SGNode& left(const SGNode& node)  { return from_position(node.left());  }
