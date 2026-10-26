@@ -20,6 +20,7 @@ namespace sl
 		Complete,
 		Adjacent,
 		N5,
+		CE3P,
 
 		_Count,
 	};
@@ -32,6 +33,16 @@ namespace sl::_internal
 	{
 		const index_t stage;
 		std::vector<index_t> jobs;
+	};
+
+	struct NeighborhoodMove {
+		struct Swap {
+			index_t i{}, j{};
+			friend bool operator==(const Swap&, const Swap&) = default;
+		};
+		std::vector<Swap> swaps;
+
+		friend bool operator==(const NeighborhoodMove&, const NeighborhoodMove&) = default;
 	};
 
 	class ScheduleGraph
@@ -67,11 +78,12 @@ namespace sl::_internal
 		const std::vector<index_t>& partial_order(const index_t stage) const;
 		const std::vector<std::vector<index_t>>& graph_order() const { return m_order; }
 
-		std::vector<std::pair<index_t, index_t>> moves(const index_t stage, const Neighborhood neighborhood) const;
+		std::vector<NeighborhoodMove> moves(const index_t stage, const Neighborhood neighborhood) const;
 
-		std::vector<std::pair<index_t, index_t>> n5_moves(const index_t stage) const;
-		std::vector<std::pair<index_t, index_t>> adjacent_moves(const index_t = {}) const;
-		std::vector<std::pair<index_t, index_t>> all_moves(const index_t = {}) const;
+		std::vector<NeighborhoodMove> n5_moves(const index_t stage) const;
+		std::vector<NeighborhoodMove> ce3p_moves(const index_t stage) const;
+		std::vector<NeighborhoodMove> adjacent_moves(const index_t = {}) const;
+		std::vector<NeighborhoodMove> all_moves(const index_t = {}) const;
 
 		auto dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>;
 
@@ -101,7 +113,8 @@ struct std::formatter<sl::Neighborhood, char_T> : std::formatter<std::string>
 		case sl::Neighborhood::Adjacent: str = "Adjacent"; break;
 		case sl::Neighborhood::Complete: str = "Complete"; break;
 		case sl::Neighborhood::N5: str = "N5"; break;
-		default: SL_UNREACHABLE;
+		case sl::Neighborhood::CE3P: str = "CE3P"; break;
+		case sl::Neighborhood::_Count: SL_UNREACHABLE;
 		}
 		return std::formatter<std::string>::format(str, ctx);
 	}

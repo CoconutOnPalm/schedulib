@@ -5,11 +5,11 @@
 namespace sl
 {
 	enum class FileType : uint8_t {
-		YAML,
-		TOML,
-		JSON,
+		Yaml,
+		Toml,
+		Json,
 
-		_COUNT // keep last
+		_Count // keep last
 	};
 } // namespace sl
 
@@ -22,18 +22,17 @@ struct std::formatter<sl::FileType, char_T> : std::formatter<std::string>
 		std::string str;
 		switch (file_type)
 		{
-		case sl::FileType::YAML:
+		case sl::FileType::Yaml:
 			str = "yaml";
 			break;
-		case sl::FileType::TOML:
+		case sl::FileType::Toml:
 			str = "toml";
 			break;
-		case sl::FileType::JSON:
+		case sl::FileType::Json:
 			str = "json";
 			break;
-		default:
-			str = "FileType::undefined";
-			break;
+		case sl::FileType::_Count:
+			SL_UNREACHABLE;
 		}
 		return std::formatter<std::string>::format(std::format("{}", str), ctx);
 	}

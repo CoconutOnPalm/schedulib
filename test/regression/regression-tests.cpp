@@ -47,10 +47,6 @@ testing::AssertionResult compare_yaml(const YAML::Node& actual, const YAML::Node
 				SL_WARNING("{}: {} != {}", path, actual_number, expected_number);
 			}
 			EXPECT_FLOAT_EQ(actual_number, expected_number) << field;
-			// EXPECT_TRUE(std::abs(actual_number - expected_number) > result_tolerance);
-			// if (std::abs(actual_number - expected_number) > result_tolerance) {
-			// 	return testing::AssertionFailure() << std::format("{}.{}.{}: values differ (act vs exp): ({} vs {})", path, result_name, field, actual_number, expected_number);
-			// }
 		}
 	}
 
@@ -91,6 +87,7 @@ protected:
 	
 	const inline static std::vector<sl::Neighborhood> neighborhoods = {
 		sl::Neighborhood::N5,
+		sl::Neighborhood::CE3P, 
 		sl::Neighborhood::Adjacent, 
 		// sl::Neighborhood::Complete, 
 	};

@@ -189,10 +189,10 @@ time_t Schedule::tardiness() const
 		const static std::function<void(std::ostream& ostr, toml::table&&)> yaml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::yaml_formatter{table} << std::endl; };
 		const static std::function<void(std::ostream& ostr, toml::table&&)> json_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::json_formatter{table} << std::endl; };
 		const static std::map<FileType, std::function<void(std::ostream& ofstr, toml::table&&)>> formatter_map = {
-			{FileType::TOML, toml_formatter},
-			{FileType::YAML, yaml_formatter},
-			{FileType::YAML, yaml_formatter},
-			{FileType::JSON, json_formatter},
+			{FileType::Toml, toml_formatter},
+			{FileType::Yaml, yaml_formatter},
+			{FileType::Yaml, yaml_formatter},
+			{FileType::Json, json_formatter},
 		};
 
 		auto dump_table = graph.dump(m_prod_line);

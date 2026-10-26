@@ -71,44 +71,43 @@ namespace sl
 		size_t stagnation = 0;
 		for (size_t i = 0; i < max_iterations; i++) {
 			SL_DEBUG("starting tabu search iteration [{}]", i);
-			// bool improvement = false;
 			double iteration_lowest_cost = std::numeric_limits<double>::max();
 
 			for (index_t stage = 0; stage < m_prod_line->stage_count() && stage < depth; stage++) {
 				double stage_lowest_cost = std::numeric_limits<double>::max();
 				std::unique_ptr<ScheduleGraph> best_stage_graph;
+				size_t best_index{null_index}; // enforce determinism
 				SL_ASSERT(best_iteration_graph);
 				const std::vector<index_t>& order = best_iteration_graph->partial_order(stage);
 				auto moves = best_iteration_graph->moves(stage, neighborhood);
 				
-				std::vector<std::future<std::unique_ptr<ScheduleGraph>>> threads;
+				std::vector<std::future<void>> threads;
 				threads.reserve(moves.size());
 				BS::thread_pool pool{options::max_threads};
 
-				for (const auto& [a, b] : moves) {
-					threads.emplace_back(pool.submit_task([&, a, b]() -> std::unique_ptr<ScheduleGraph> {
+				for (size_t index; const auto& move : moves) {
+					threads.emplace_back(pool.submit_task([&, index, move]() -> void {
 						auto new_order = order;
-						std::swap(new_order[a], new_order[b]);
+						for (const auto& [a, b] : move.swaps) {
+							std::swap(new_order[a], new_order[b]);
+						}
 						std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*best_iteration_graph, stage, std::move(new_order)));
 						if (tabu_list.contains(new_graph->graph_order(), stage)) {
-							return nullptr;
+							return;
 						}
 						new_graph->update();
-						return new_graph;
+						const double new_cost = cost(new_graph->tardiness(), new_graph->makespan());
+						std::lock_guard lock{update_mutex};
+						if ((new_cost < stage_lowest_cost) || (new_cost == stage_lowest_cost && index < best_index)) {
+							best_stage_graph = std::move(new_graph);
+							stage_lowest_cost = new_cost;
+							best_index = index;
+							SL_DEBUG("improvement in stage [{}]", stage);
+						}
 					}));
+					index++;
 				}
 				pool.wait();
-
-				for (auto& future : threads) {
-					std::unique_ptr<ScheduleGraph> graph = future.get();
-					if (!graph) { continue; }
-					const double new_cost = cost(graph->tardiness(), graph->makespan());
-					if (new_cost < stage_lowest_cost) {
-						best_stage_graph = std::move(graph);
-						stage_lowest_cost = new_cost;
-						// SL_DEBUG("improvement in stage [{}]", stage);
-					}
-				};
 
 				if (stage_lowest_cost < iteration_lowest_cost) {
 					best_iteration_graph = std::move(best_stage_graph);

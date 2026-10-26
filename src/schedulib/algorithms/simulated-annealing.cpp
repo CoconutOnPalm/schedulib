@@ -58,11 +58,48 @@ namespace sl
 				continue;
 			}
 			
+			// for (size_t i = 0; i < max_iterations && T > 1.0; i++) {
+			// 	SL_ASSERT(current_graph);
+			// 	const auto move = moves[select_move(rng)];
+			// 	auto order = current_graph->partial_order(stage);
+			// 	std::swap(order[move.first], order[move.second]);
+			// 	std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*current_graph, stage, std::move(order)));
+			// 	new_graph->update();
+			// 	const double new_cost = cost(new_graph->tardiness(), new_graph->makespan());
+
+			// 	if (new_cost < lowest_cost) {
+			// 		stagnation = 0;
+			// 		best_graph = std::move(new_graph);
+			// 		current_graph = std::make_unique<ScheduleGraph>(*best_graph);
+			// 		lowest_cost = new_cost;
+			// 		current_cost = new_cost;
+			// 		SL_DEBUG("improvement: cost={}", lowest_cost);
+			// 	} else if (new_cost < current_cost) {
+			// 		stagnation = 0;
+			// 		current_graph = std::move(new_graph);
+			// 		current_cost = new_cost;
+			// 	} else {
+			// 		stagnation++;
+			// 		if (P(current_cost, new_cost, T, rng)) {
+			// 			current_graph = std::move(new_graph);
+			// 			current_cost = new_cost;
+			// 		}
+			// 	}
+
+			// 	if (stagnation > stagnation_tolerance) {
+			// 		break;
+			// 	}
+
+			// 	T *= cooling_coefficient;
+			// }
+
 			for (size_t i = 0; i < max_iterations && T > 1.0; i++) {
 				SL_ASSERT(current_graph);
 				const auto move = moves[select_move(rng)];
 				auto order = current_graph->partial_order(stage);
-				std::swap(order[move.first], order[move.second]);
+				for (const auto& [a, b] : move.swaps) {
+					std::swap(order[a], order[b]);
+				}
 				std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*current_graph, stage, std::move(order)));
 				new_graph->update();
 				const double new_cost = cost(new_graph->tardiness(), new_graph->makespan());

@@ -23,16 +23,16 @@ namespace sl
 	private:
 
 		const inline static std::map<std::string, FileType> s_formatter_map = {
-			{".toml", FileType::TOML},
-			{".yaml", FileType::YAML},
-			{".yml",  FileType::YAML},
-			{".json", FileType::JSON},
+			{".toml", FileType::Toml},
+			{".yaml", FileType::Yaml},
+			{".yml",  FileType::Yaml},
+			{".json", FileType::Json},
 		};
 
 		const inline static std::map<FileType, std::shared_ptr<SerializerBase>> s_serializer_map = {
-			{FileType::JSON, std::make_shared<JsonSerializer>()},
-			{FileType::YAML, std::make_shared<YamlSerializer>()},
-			{FileType::TOML, std::make_shared<TomlSerializer>()},
+			{FileType::Json, std::make_shared<JsonSerializer>()},
+			{FileType::Yaml, std::make_shared<YamlSerializer>()},
+			{FileType::Toml, std::make_shared<TomlSerializer>()},
 		};
 
 	public:

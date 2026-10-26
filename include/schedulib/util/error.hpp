@@ -2,6 +2,8 @@
 
 #include <format>
 
+#include "macros.hpp"
+
 namespace sl
 {
 	enum class ErrorCode : uint8_t
@@ -24,9 +26,8 @@ struct std::formatter<sl::ErrorCode, char_T> : std::formatter<std::string>
 {
 	auto format(const sl::ErrorCode err_code, std::format_context& ctx) const
 	{
-		static auto convert_to_string = [](const sl::ErrorCode err_code) {
-			switch (err_code)
-			{
+		static auto convert_to_string = [](const sl::ErrorCode err_code) -> std::string {
+			switch (err_code) {
 				case sl::ErrorCode::NULL_INDEX: return "NULL-INDEX";
 				case sl::ErrorCode::NULL_VARIABLE: return "NULL-VAR";
 				case sl::ErrorCode::DOMAIN_ERROR: return "DOMAIN-ERROR";
@@ -37,8 +38,9 @@ struct std::formatter<sl::ErrorCode, char_T> : std::formatter<std::string>
 				case sl::ErrorCode::INPUT_ERROR: return "INPUT-ERROR";
 				case sl::ErrorCode::INVALID_TYPE: return "INVALID-TYPE";
 				case sl::ErrorCode::PARSE_ERROR: return "PARSE-ERROR";
-				default: return "UNDEFINED";
 			}
+			SL_UNREACHABLE;
+			return "";
 		};
 		const std::string str = convert_to_string(err_code);
 		return std::formatter<std::string>::format(std::format("{}", str), ctx);

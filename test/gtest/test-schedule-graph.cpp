@@ -146,11 +146,11 @@ TEST_F(TestScheduleGraph, TestPartialOrder)
 
 TEST_F(TestScheduleGraph, TestNeighborhoodComplete)
 {
-	const std::vector<std::pair<sl::index_t, sl::index_t>> expected{
-		{0, 1}, {0, 2}, {0, 3}, {0, 4},
-		{1, 2}, {1, 3}, {1, 4},
-		{2, 3}, {2, 4},
-		{3, 4}
+	const std::vector<sl::_internal::NeighborhoodMove> expected{
+		{{{0, 1}}}, {{{0, 2}}}, {{{0, 3}}}, {{{0, 4}}},
+		{{{1, 2}}}, {{{1, 3}}}, {{{1, 4}}},
+		{{{2, 3}}}, {{{2, 4}}},
+		{{{3, 4}}}
 	};
 
 	EXPECT_EQ(graph_0.all_moves(), expected);
@@ -159,7 +159,7 @@ TEST_F(TestScheduleGraph, TestNeighborhoodComplete)
 
 TEST_F(TestScheduleGraph, TestNeighborhoodAdjacent)
 {
-	const std::vector<std::pair<size_t, size_t>> expected = { {0, 1}, {1, 2}, {2, 3}, {3, 4} };
+	const std::vector<sl::_internal::NeighborhoodMove> expected = { {{{0, 1}}}, {{{1, 2}}}, {{{2, 3}}}, {{{3, 4}}} };
 	EXPECT_EQ(graph_0.adjacent_moves(), expected);
 	EXPECT_TRUE(graph_empty.adjacent_moves().empty());
 }

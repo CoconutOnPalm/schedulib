@@ -154,34 +154,43 @@ namespace sl::_internal
 		return m_order[stage];
 	}
 
-    std::vector<std::pair<index_t, index_t>> ScheduleGraph::moves(const index_t stage, const Neighborhood neighborhood) const
+    std::vector<NeighborhoodMove> ScheduleGraph::moves(const index_t stage, const Neighborhood neighborhood) const
     {
-		const static std::map<Neighborhood, std::function<std::vector<std::pair<index_t, index_t>>(const ScheduleGraph&, const index_t)>> func_map = {
+		const static std::map<Neighborhood, std::function<std::vector<NeighborhoodMove>(const ScheduleGraph&, const index_t)>> func_map = {
 			{ Neighborhood::Complete, [](const ScheduleGraph& graph, const index_t) { return graph.all_moves(); } },
 			{ Neighborhood::Adjacent, [](const ScheduleGraph& graph, const index_t) { return graph.adjacent_moves(); } },
 			{ Neighborhood::N5, [](const ScheduleGraph& graph, const index_t stage) { return graph.n5_moves(stage); } },
 		};
 
-		const auto it = func_map.find(neighborhood);
-		if (it == func_map.end()) {
-			SL_WARNING("invalid neighborhood provided: {}", static_cast<int>(neighborhood));
-			return all_moves(stage);
+		switch (neighborhood)
+		{
+		case Neighborhood::Complete:
+			return all_moves();
+		case Neighborhood::Adjacent:
+			return adjacent_moves();
+		case Neighborhood::N5:
+			return n5_moves(stage);
+		case Neighborhood::CE3P:
+			return ce3p_moves(stage);
+		case Neighborhood::_Count:
+			SL_UNREACHABLE;
 		}
-		return it->second(*this, stage);
+		return n5_moves(stage); // so the compiler shuts up
     }
 
-	std::vector<std::pair<size_t, size_t>> ScheduleGraph::n5_moves(const index_t stage) const
+	std::vector<NeighborhoodMove> ScheduleGraph::n5_moves(const index_t stage) const
 	{
 		SL_ASSERT(m_critical_blocks.contains(stage));
 		
-		std::vector<std::pair<size_t, size_t>> moves;
+		// std::vector<std::pair<size_t, size_t>> moves;
+		std::vector<NeighborhoodMove> moves;
 		const auto& blocks = m_critical_blocks.at(stage);
 		for (const auto& [stage, jobs] : blocks) {
 			if (jobs.size() < 2) { 
 				continue; 
 			}
-			std::pair<size_t, size_t> left_swap { null_index, null_index };
-			std::pair<size_t, size_t> right_swap { null_index, null_index };
+			NeighborhoodMove::Swap left_swap { null_index, null_index };
+			NeighborhoodMove::Swap right_swap { null_index, null_index };
 			for (size_t i = 0; i < m_order[stage].size(); i++) {
 				if (jobs.front() == m_order[stage][i]) {
 					left_swap = { i, i + 1 };
@@ -190,42 +199,81 @@ namespace sl::_internal
 					right_swap = { i, i - 1 };
 				}
 			}
-			SL_ASSERT(left_swap.first != null_index);
-			SL_ASSERT(left_swap.second != null_index);
-			if (jobs.size() == 2) {
-				moves.push_back(left_swap);
-			} else {
-				SL_ASSERT(right_swap.first != null_index);
-				SL_ASSERT(right_swap.second != null_index);
-				moves.push_back(left_swap);
-				moves.push_back(right_swap);
+			SL_ASSERT(left_swap.i != null_index);
+			SL_ASSERT(left_swap.j != null_index);
+			moves.push_back({{left_swap}});
+			if (jobs.size() > 2) {
+				SL_ASSERT(right_swap.i != null_index);
+				SL_ASSERT(right_swap.j != null_index);
+				moves.push_back({{right_swap}});
 			}
 		}
 
 		return moves;
 	}
 
-	std::vector<std::pair<size_t, size_t>> ScheduleGraph::adjacent_moves(const index_t stage) const
+    std::vector<NeighborhoodMove> ScheduleGraph::ce3p_moves(const index_t stage) const
+    {
+		SL_ASSERT(m_critical_blocks.contains(stage));
+		
+		std::vector<NeighborhoodMove> moves;
+		const auto& blocks = m_critical_blocks.at(stage);
+		for (const auto& [stage, jobs] : blocks) {
+			if (jobs.size() < 3) {
+				continue; 
+			}
+			std::array<index_t, 3> front; front.fill(null_index);
+			std::array<index_t, 3> back; back.fill(null_index);
+			std::pair<size_t, size_t> left_swap { null_index, null_index };
+			std::pair<size_t, size_t> right_swap { null_index, null_index };
+			for (size_t i = 0; i < m_order[stage].size(); i++) {
+				if (jobs.front() == m_order[stage][i] && i + 2 < jobs.size()) {
+					front = { i, i + 1, i + 2 };
+				} else if (jobs.back() == m_order[stage][i] && i >= 2) {
+					front = { i, i - 1, i - 2 };
+				}
+			}
+			if (std::ranges::any_of(front, [](const index_t i) { return i == null_index; })) {
+				continue;
+			}
+			if (std::ranges::any_of(back, [](const index_t i) { return i == null_index; })) {
+				continue;
+			}
+			moves.push_back(NeighborhoodMove{{{front[0], front[1]}}});
+			moves.push_back(NeighborhoodMove{{{front[0], front[1]}, {front[1], front[2]}}});
+			moves.push_back(NeighborhoodMove{{{front[0], front[2]}}});
+
+			if (jobs.size() > 3) {
+				moves.push_back(NeighborhoodMove{{{back[0], back[1]}}});
+				moves.push_back(NeighborhoodMove{{{back[0], back[1]}, {back[1], back[2]}}});
+				moves.push_back(NeighborhoodMove{{{back[0], back[2]}}});
+			}
+		}
+
+		return moves;
+    }
+
+	std::vector<NeighborhoodMove> ScheduleGraph::adjacent_moves(const index_t stage) const
 	{
 		if (m_jobs.empty()) { return {}; }
 
-		std::vector<std::pair<size_t, size_t>> moves;
+		std::vector<NeighborhoodMove> moves;
 		const size_t n = m_jobs.size();
 		moves.reserve(n - 1);
 		for (size_t i = 0; i < n - 1; i++) {
-			moves.push_back({i, i + 1});
+			moves.push_back({{{i, i + 1}}});
 		}
 		return moves;
 	}
 
-    std::vector<std::pair<size_t, size_t>> ScheduleGraph::all_moves(const index_t stage) const
+    std::vector<NeighborhoodMove> ScheduleGraph::all_moves(const index_t stage) const
     {
-		std::vector<std::pair<size_t, size_t>> moves;
+		std::vector<NeighborhoodMove> moves;
 		const size_t n = m_jobs.size();;
 		moves.reserve(n * (n - 1) / 2); // exactly \sum{i=1}{n} i elements
 		for (index_t i = 0; i < n; i++) {
 			for (index_t j = i + 1; j < n; j++) {
-				moves.push_back({i, j});
+				moves.push_back({{{i, j}}});
 			}
 		}
 		return moves;
@@ -321,7 +369,6 @@ namespace sl::_internal
 
 	SGNode& ScheduleGraph::from_position(const SGNode::Position& position) {
 		if (!is_position_valid(position)) { return null_node; }
-		// return m_graph[position.row][position.col];
 		return m_graph.at(position.row).at(position.col);
 	}
 
