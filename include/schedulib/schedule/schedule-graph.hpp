@@ -17,10 +17,14 @@ namespace sl
 {
 	enum class Neighborhood : uint8_t
 	{
-		Complete,
-		Adjacent,
-		N5,
-		CE3P,
+		Complete 	= 0,
+		Adjacent 	= 1,
+		CT 			= 2, // critical transpose
+		N5 			= 3, // critical end transpose
+		CET 		= 3, // critical end transpose
+		ECET 		= 4, // extended CET
+		CE3P 		= 5, // critical end 3-permutation
+		ICT			= 6, // iterative critical transpose
 
 		_Count,
 	};
@@ -80,8 +84,11 @@ namespace sl::_internal
 
 		std::vector<NeighborhoodMove> moves(const index_t stage, const Neighborhood neighborhood) const;
 
+		std::vector<NeighborhoodMove> ct_moves(const index_t stage) const;
 		std::vector<NeighborhoodMove> n5_moves(const index_t stage) const;
+		std::vector<NeighborhoodMove> ecet_moves(const index_t stage) const;
 		std::vector<NeighborhoodMove> ce3p_moves(const index_t stage) const;
+		std::vector<NeighborhoodMove> ict_moves(const index_t stage) const;
 		std::vector<NeighborhoodMove> adjacent_moves(const index_t = {}) const;
 		std::vector<NeighborhoodMove> all_moves(const index_t = {}) const;
 
@@ -103,6 +110,7 @@ namespace sl::_internal
 
 } // namespace sl::_internal
 
+
 template <typename char_T>
 struct std::formatter<sl::Neighborhood, char_T> : std::formatter<std::string>
 {
@@ -112,8 +120,11 @@ struct std::formatter<sl::Neighborhood, char_T> : std::formatter<std::string>
 		switch (neighborhood) {
 		case sl::Neighborhood::Adjacent: str = "Adjacent"; break;
 		case sl::Neighborhood::Complete: str = "Complete"; break;
+		case sl::Neighborhood::CT: str = "CT"; break;
 		case sl::Neighborhood::N5: str = "N5"; break;
+		case sl::Neighborhood::ECET: str = "ECET"; break;
 		case sl::Neighborhood::CE3P: str = "CE3P"; break;
+		case sl::Neighborhood::ICT: str = "ICT"; break;
 		case sl::Neighborhood::_Count: SL_UNREACHABLE;
 		}
 		return std::formatter<std::string>::format(str, ctx);

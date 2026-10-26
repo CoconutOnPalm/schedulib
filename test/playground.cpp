@@ -26,7 +26,7 @@ void test(const std::string_view test_name, sl::Schedule&& schedule, const std::
 
 int main(const int argc, const char* const argv[])
 {
-	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Info);
+	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Debug);
 	if (argc == 2) {
 		// sl::options::max_threads = std::thread::hardware_concurrency() / 2;
 		std::chrono::high_resolution_clock clock;
@@ -35,7 +35,7 @@ int main(const int argc, const char* const argv[])
 		auto hfs = sl::load_from_file<sl::YamlSerializer>(std::move(path)).value();
 		auto schedule = hfs.random(std::mt19937_64{0});
 		// schedule.simulated_annealing(sl::Neighborhood::Adjacent, 1000, 5, 100.0, 0.95);
-		schedule.tabu_search(sl::Neighborhood::CE3P, 1000, 5, 7);
+		schedule.tabu_search(sl::Neighborhood::CT, 1000, 5, 7);
 		const auto end = clock.now();
 		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
 		SL_INFO("makespan: {}", schedule.makespan());

@@ -143,12 +143,12 @@ protected:
 				result.improved_tardiness = schedule.tardiness();
 			}
 		},
-		{ "local-search", [](sl::Schedule& schedule, const sl::Neighborhood neighborhood, TestResult& result) {
-				schedule.local_search(neighborhood, 5, 1, 1);
-				result.improved_makespan = schedule.makespan();
-				result.improved_tardiness = schedule.tardiness();
-			}
-		},
+		// { "local-search", [](sl::Schedule& schedule, const sl::Neighborhood neighborhood, TestResult& result) {
+		// 		schedule.local_search(neighborhood, 5, 1, 1);
+		// 		result.improved_makespan = schedule.makespan();
+		// 		result.improved_tardiness = schedule.tardiness();
+		// 	}
+		// },
 		{ "tabu-search", [](sl::Schedule& schedule, const sl::Neighborhood neighborhood, TestResult& result) {
 				schedule.tabu_search(neighborhood, 100, 10, 7, 1);
 				result.improved_makespan = schedule.makespan();

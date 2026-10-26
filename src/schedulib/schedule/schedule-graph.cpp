@@ -168,21 +168,59 @@ namespace sl::_internal
 			return all_moves();
 		case Neighborhood::Adjacent:
 			return adjacent_moves();
-		case Neighborhood::N5:
+		case Neighborhood::CT:
+			return ct_moves(stage);
+		case Neighborhood::N5: // aka CET
 			return n5_moves(stage);
+		case Neighborhood::ECET:
+			return ecet_moves(stage);
 		case Neighborhood::CE3P:
 			return ce3p_moves(stage);
+		case Neighborhood::ICT:
+			return ict_moves(stage);
 		case Neighborhood::_Count:
 			SL_UNREACHABLE;
 		}
 		return n5_moves(stage); // so the compiler shuts up
     }
 
+    std::vector<NeighborhoodMove> ScheduleGraph::ct_moves(const index_t stage) const
+    {
+		SL_ASSERT(m_critical_blocks.contains(stage));
+		
+		std::vector<NeighborhoodMove> moves;
+		const auto& blocks = m_critical_blocks.at(stage);
+		for (const auto& [stage, jobs] : blocks) {
+			if (jobs.size() < 2) { 
+				continue; 
+			}
+			index_t begin{null_index}, end{null_index};
+			for (size_t i = 0; i < m_order[stage].size(); i++) {
+				if (jobs.front() == m_order[stage][i]) {
+					begin = i;
+				} else if (jobs.back() == m_order[stage][i]) {
+					end = i;
+					break;
+				}
+			}
+			SL_ASSERT(begin != null_index);
+			SL_ASSERT(end != null_index);
+
+			std::vector<NeighborhoodMove::Swap> swaps;
+			swaps.reserve(end - begin - 1);
+			for (const index_t i : std::views::iota(begin, end)) {
+				swaps.push_back({i, i + 1});
+			}
+			moves.push_back({std::move(swaps)});
+		}
+
+		return moves;
+    }
+
 	std::vector<NeighborhoodMove> ScheduleGraph::n5_moves(const index_t stage) const
 	{
 		SL_ASSERT(m_critical_blocks.contains(stage));
 		
-		// std::vector<std::pair<size_t, size_t>> moves;
 		std::vector<NeighborhoodMove> moves;
 		const auto& blocks = m_critical_blocks.at(stage);
 		for (const auto& [stage, jobs] : blocks) {
@@ -197,15 +235,43 @@ namespace sl::_internal
 				} else if (jobs.back() == m_order[stage][i]) {
 					SL_ASSERT(i > 0);
 					right_swap = { i, i - 1 };
+					break;
 				}
 			}
-			SL_ASSERT(left_swap.i != null_index);
-			SL_ASSERT(left_swap.j != null_index);
 			moves.push_back({{left_swap}});
 			if (jobs.size() > 2) {
-				SL_ASSERT(right_swap.i != null_index);
-				SL_ASSERT(right_swap.j != null_index);
 				moves.push_back({{right_swap}});
+			}
+		}
+
+		return moves;
+	}
+
+	std::vector<NeighborhoodMove> ScheduleGraph::ecet_moves(const index_t stage) const
+	{
+		SL_ASSERT(m_critical_blocks.contains(stage));
+		
+		std::vector<NeighborhoodMove> moves;
+		const auto& blocks = m_critical_blocks.at(stage);
+		for (const auto& [stage, jobs] : blocks) {
+			if (jobs.size() < 2) { 
+				continue; 
+			}
+			NeighborhoodMove::Swap left_swap { null_index, null_index };
+			NeighborhoodMove::Swap right_swap { null_index, null_index };
+			for (size_t i = 0; i < m_order[stage].size(); i++) {
+				if (jobs.front() == m_order[stage][i]) {
+					left_swap = { i, i + 1 };
+				} else if (jobs.back() == m_order[stage][i]) {
+					SL_ASSERT(i > 0);
+					right_swap = { i, i - 1 };
+					break;
+				}
+			}
+			if (jobs.size() > 2) {
+				moves.push_back({{left_swap, right_swap}});
+			} else {
+				moves.push_back({{left_swap}});
 			}
 		}
 
@@ -230,7 +296,8 @@ namespace sl::_internal
 				if (jobs.front() == m_order[stage][i] && i + 2 < jobs.size()) {
 					front = { i, i + 1, i + 2 };
 				} else if (jobs.back() == m_order[stage][i] && i >= 2) {
-					front = { i, i - 1, i - 2 };
+					back = { i, i - 1, i - 2 };
+					break;
 				}
 			}
 			if (std::ranges::any_of(front, [](const index_t i) { return i == null_index; })) {
@@ -248,6 +315,38 @@ namespace sl::_internal
 				moves.push_back(NeighborhoodMove{{{back[0], back[1]}, {back[1], back[2]}}});
 				moves.push_back(NeighborhoodMove{{{back[0], back[2]}}});
 			}
+		}
+
+		return moves;
+    }
+
+    std::vector<NeighborhoodMove> ScheduleGraph::ict_moves(const index_t stage) const 
+	{
+        SL_ASSERT(m_critical_blocks.contains(stage));
+		
+		std::vector<NeighborhoodMove> moves;
+		const auto& blocks = m_critical_blocks.at(stage);
+		for (const auto& [stage, jobs] : blocks) {
+			if (jobs.size() < 2) { 
+				continue; 
+			}
+			index_t begin{null_index}, end{null_index};
+			for (size_t i = 0; i < m_order[stage].size(); i++) {
+				if (jobs.front() == m_order[stage][i]) {
+					begin = i;
+				} else if (jobs.back() == m_order[stage][i]) {
+					end = i;
+					break;
+				}
+			}
+			SL_ASSERT(begin != null_index);
+			SL_ASSERT(end != null_index);
+
+			std::vector<NeighborhoodMove::Swap> swaps;
+			for (size_t i = begin; i < end; i += 2) {
+				swaps.push_back({i, i + 1});
+			}
+			moves.push_back({std::move(swaps)});
 		}
 
 		return moves;
