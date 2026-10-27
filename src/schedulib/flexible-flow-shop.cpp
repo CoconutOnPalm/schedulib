@@ -43,10 +43,12 @@ namespace sl
 			SL_ERROR("Could not save to file '{}'", filename);
 		}
 		std::ofstream ofstr(filename);
-		std::println(ofstr, "{}", serializer->serialize(*m_prod_line, *m_jobs).value_or([&]() -> std::string {
+		const auto obj = serializer->serialize(*m_prod_line, *m_jobs);
+		if (obj.has_value()) {
+			std::println(ofstr, "{}", *obj);
+		} else {
 			SL_ERROR("Could not serialize {}", filename);
-			return "";
-		}()));
+		}
     }
 
 	bool FlexibleFlowShop::validate() const {
