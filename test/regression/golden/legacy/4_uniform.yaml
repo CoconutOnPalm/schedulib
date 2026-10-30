@@ -5,8 +5,8 @@ results:
     initial-makespan: 328.49530139535676
     initial-tardiness: 3020.9907763833148
   4_uniform-Adjacent-bpss-simulated-annealing: 
-    improved-makespan: 291.99171338502379
-    improved-tardiness: 2663.9316611054001
+    improved-makespan: 286.61772578543031
+    improved-tardiness: 2603.200185217896
     initial-makespan: 328.49530139535676
     initial-tardiness: 3020.9907763833148
   4_uniform-Adjacent-bpss-tabu-search: 
@@ -70,8 +70,8 @@ results:
     initial-makespan: 315.62215078375516
     initial-tardiness: 2739.0925005630515
   4_uniform-Adjacent-wspt-tabu-search: 
-    improved-makespan: 286.36802539714739
-    improved-tardiness: 2418.504547048376
+    improved-makespan: 273.45179953364402
+    improved-tardiness: 2405.6922300939282
     initial-makespan: 315.62215078375516
     initial-tardiness: 2739.0925005630515
   4_uniform-CE3P-bpss-none: 

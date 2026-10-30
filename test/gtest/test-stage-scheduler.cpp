@@ -119,7 +119,7 @@ TEST_F(TestStageScheduler, TestSchedulesJobs)
 	EXPECT_EQ(stage_scheduler_1.current_time(), 45);
 	EXPECT_EQ(stage_scheduler_1.last_scheduled(), 3);
 	EXPECT_TRUE(stage_scheduler_1.schedule_job(4, jobs_1[4].release_date()).has_value());
-	EXPECT_EQ(stage_scheduler_1.current_time(), 65);
+	EXPECT_EQ(stage_scheduler_1.current_time(), 45);
 	EXPECT_EQ(stage_scheduler_1.last_scheduled(), 4);
 
 	EXPECT_TRUE(stage_scheduler_2.schedule_job(0, jobs_2[0].release_date()).has_value());

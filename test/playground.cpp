@@ -23,9 +23,34 @@ void test(const std::string_view test_name, sl::Schedule&& schedule, const std::
 	schedule.dump_to_file(filename);
 }
 
+#include <schedulib/schedule/stage-scheduler.hpp>
+
+using namespace sl::_internal;
 
 int main(const int argc, const char* const argv[])
 {
+	// {
+	// 	sl::ProductionLine prod_line;
+	// 	prod_line.add_stage("Stage 0", std::span<const sl::Machine>{
+	// 		sl::Machine{"M0", 1.0},
+	// 		sl::Machine{"M0", 2.3333333},
+	// 	});
+
+	// 	std::vector<sl::Job> jobs;
+	// 	jobs.emplace_back(1, "J2", 0, 0, 0).add_task(2.000000001, 0.0);
+	// 	jobs.emplace_back(1, "J3", 0, 0, 0).add_task(4.0, 0.0);
+	// 	jobs.emplace_back(1, "J0", 0, 0, 0).add_task(1.0, 0.0);
+	// 	jobs.emplace_back(1, "J1", 0, 0, 0).add_task(2.0, 0.0);
+	// 	jobs.emplace_back(1, "J4", 0, 0, 0).add_task(1.0, 0.0);
+
+	// 	StageScheduler scheduler{prod_line[0], 0, jobs};
+	// 	for (size_t i = 0; i < jobs.size(); i++) {
+	// 		SL_DEBUG("assigning {}", jobs[i]);
+	// 		scheduler.schedule_job(i, 0);
+	// 	}
+	// 	return 0;
+	// }
+	
 	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Debug);
 	if (argc == 2) {
 		// sl::options::max_threads = std::thread::hardware_concurrency() / 2;

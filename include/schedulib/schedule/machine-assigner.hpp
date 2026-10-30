@@ -21,11 +21,15 @@ namespace sl::_internal
 			bool contains(const double x) const { return x >= a && x <= b; } 
 		};
 
+		const std::span<const Job* const> m_jobs;
+		const index_t m_stage_index;
+
 		std::unordered_map<index_t, Range> m_machine_speeds; // maps machine index to its speed
 		std::unordered_map<index_t, Range> m_job_proc_times; // maps job index to its speed
 
 		std::vector<index_t> m_machine_order; // machine indicies ordered increasingly by speed
 		std::vector<index_t> m_job_order; // job indicies ordered increasingly by processing time (not normalized)
+		mutable size_t m_remaining;
 
 	public:
 

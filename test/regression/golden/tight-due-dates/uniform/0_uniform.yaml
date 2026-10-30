@@ -5,7 +5,7 @@ results:
     initial-makespan: 417.81917165271631
     initial-tardiness: 0.0
   0_uniform-Adjacent-bpss-simulated-annealing: 
-    improved-makespan: 398.98540252928609
+    improved-makespan: 405.72086021952953
     improved-tardiness: 0.0
     initial-makespan: 417.81917165271631
     initial-tardiness: 0.0
@@ -20,7 +20,7 @@ results:
     initial-makespan: 418.60196943417941
     initial-tardiness: 0.0
   0_uniform-Adjacent-edd-simulated-annealing: 
-    improved-makespan: 406.24737286360835
+    improved-makespan: 394.80965044477352
     improved-tardiness: 0.0
     initial-makespan: 418.60196943417941
     initial-tardiness: 0.0

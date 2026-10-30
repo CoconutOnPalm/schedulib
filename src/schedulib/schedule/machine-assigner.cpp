@@ -9,8 +9,11 @@ namespace sl::_internal
 {
 
 	MachineAssigner::MachineAssigner(const index_t stage_index, const std::span<const Machine> machines, const std::span<const Job* const> jobs)
-		: m_machine_order(std::ranges::to<std::vector>(std::views::iota(static_cast<size_t>(0), machines.size())))
+		: m_jobs{jobs}
+		, m_stage_index{stage_index}
+		, m_machine_order(std::ranges::to<std::vector>(std::views::iota(static_cast<size_t>(0), machines.size())))
 		, m_job_order(std::ranges::to<std::vector>(std::views::iota(static_cast<size_t>(0), jobs.size())))
+		, m_remaining{jobs.size()}
 	{
 		if (machines.empty() || jobs.empty()) {
 			return;
@@ -60,9 +63,32 @@ namespace sl::_internal
 	{
 		SL_ASSERT(job_index < m_job_order.size());
 		SL_ASSERT(m_job_proc_times.contains(job_index));
+		SL_ASSERT(m_remaining > 0);
 
 		double best_rank = std::numeric_limits<double>::max();
 		index_t best_machine = _internal::null_index;
+
+		if (m_remaining == 1) {
+			// schedule on a machine that gives the best makespan
+			for (const auto& [index, _] : m_machine_speeds) {
+				const MachineInternalSchedule& machine = machine_availability[index];
+				const index_t prev = machine.last_scheduled();
+				const double p = m_jobs[job_index]->task_at(m_stage_index).processing_time();
+				const double s = prev == null_index 
+					? Job::setup_time(*m_jobs[job_index], m_stage_index)
+					: Job::setup_time(*m_jobs[prev], *m_jobs[job_index], m_stage_index);
+				const double completion_estimate = machine.current_time() + s + p / machine.speed();
+
+				if (completion_estimate < best_rank) {
+					best_rank = completion_estimate;
+					best_machine = index;
+				}
+			}
+
+			SL_ASSERT(best_machine != null_index);
+			m_remaining--;
+			return best_machine;
+		}
 
 		// compute machine rank
 		for (const auto& [index, mrange] : m_machine_speeds) {
@@ -84,6 +110,7 @@ namespace sl::_internal
 			SL_INTERNAL_ERROR("MachineAssigner: no available machines");
 		}
 		
+		m_remaining--;
 		return best_machine;
 	}
 
