@@ -68,36 +68,45 @@ namespace sl::_internal
 		double best_rank = std::numeric_limits<double>::max();
 		index_t best_machine = _internal::null_index;
 
-		if (m_remaining == 1) {
-			// schedule on a machine that gives the best makespan
-			for (const auto& [index, _] : m_machine_speeds) {
-				const MachineInternalSchedule& machine = machine_availability[index];
-				const index_t prev = machine.last_scheduled();
-				const double p = m_jobs[job_index]->task_at(m_stage_index).processing_time();
-				const double s = prev == null_index 
-					? Job::setup_time(*m_jobs[job_index], m_stage_index)
-					: Job::setup_time(*m_jobs[prev], *m_jobs[job_index], m_stage_index);
-				const double completion_estimate = machine.current_time() + s + p / machine.speed();
+		// if (m_remaining == 1) {
+		// 	// schedule on a machine that gives the best makespan
+		// 	for (const auto& [index, _] : m_machine_speeds) {
+		// 		const MachineInternalSchedule& machine = machine_availability[index];
+		// 		const index_t prev = machine.last_scheduled();
+		// 		const double p = m_jobs[job_index]->task_at(m_stage_index).processing_time();
+		// 		const double s = prev == null_index 
+		// 			? Job::setup_time(*m_jobs[job_index], m_stage_index)
+		// 			: Job::setup_time(*m_jobs[prev], *m_jobs[job_index], m_stage_index);
+		// 		const double completion_estimate = machine.current_time() + s + p / machine.speed();
 
-				if (completion_estimate < best_rank) {
-					best_rank = completion_estimate;
-					best_machine = index;
-				}
-			}
+		// 		if (completion_estimate < best_rank) {
+		// 			best_rank = completion_estimate;
+		// 			best_machine = index;
+		// 		}
+		// 	}
 
-			SL_ASSERT(best_machine != null_index);
-			m_remaining--;
-			return best_machine;
-		}
+		// 	SL_ASSERT(best_machine != null_index);
+		// 	m_remaining--;
+		// 	return best_machine;
+		// }
 
 		// compute machine rank
 		for (const auto& [index, mrange] : m_machine_speeds) {
-			const double d = distance(job_index, index);
-			const double available_in = machine_availability[index].current_time() - current_time;
+			const MachineInternalSchedule& machine = machine_availability[index];
+			const index_t prev = machine.last_scheduled();
+			const double p = m_jobs[job_index]->task_at(m_stage_index).processing_time();
+			const double s = prev == null_index 
+				? Job::setup_time(*m_jobs[job_index], m_stage_index)
+				: Job::setup_time(*m_jobs[prev], *m_jobs[job_index], m_stage_index);
+			const double completion_estimate = machine.current_time() + s + p / machine.speed();
+
+			// const double d = distance(job_index, index);
+			// const double available_in = machine_availability[index].current_time() - current_time;
 			// softplus
 			// const double rank = -d * std::log(1.0 + std::exp(static_cast<double>(available_in)));
 			// ReLU
-			const double rank = d * std::max(1.0 + available_in, 1.0);
+			// const double rank = d * std::max(1.0 + available_in, 1.0);
+			const double rank = completion_estimate;
 
 			// the lower rank the better
 			if (rank < best_rank) {

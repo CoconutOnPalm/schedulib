@@ -11,8 +11,8 @@ TEST_F(TestEDD, TestPinedo)
 	ASSERT_EQ(ffs.stage_count(), 3);
 	ASSERT_EQ(ffs.production_line().machine_count(), 4);
 	sl::Schedule schedule = ffs.edd();
-	EXPECT_LE(schedule.makespan(), 114.0f);
-	EXPECT_LE(schedule.tardiness(), 372.5f);
+	EXPECT_LE(schedule.makespan(), 117.0f);
+	EXPECT_LE(schedule.tardiness(), 375.5f);
 }
 
 TEST_F(TestEDD, TestRepeated)

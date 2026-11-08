@@ -1,0 +1,4153 @@
+environment:
+  stage-count: 12
+  job-count: 100
+  stages:
+    - name: S0
+      machines:
+        - name: M0
+          v: 3.4169037342071533
+    - name: S1
+      machines:
+        - name: M0
+          v: 1.7143609523773193
+    - name: S2
+      machines:
+        - name: M0
+          v: 2.1901464462280273
+    - name: S3
+      machines:
+        - name: M0
+          v: 3.7719955444335938
+    - name: S4
+      machines:
+        - name: M0
+          v: 1.143226981163025
+    - name: S5
+      machines:
+        - name: M0
+          v: 1.6306655406951904
+    - name: S6
+      machines:
+        - name: M0
+          v: 2.555987596511841
+    - name: S7
+      machines:
+        - name: M0
+          v: 2.4658327102661133
+    - name: S8
+      machines:
+        - name: M0
+          v: 1.3521361351013184
+    - name: S9
+      machines:
+        - name: M0
+          v: 3.83225679397583
+    - name: S10
+      machines:
+        - name: M0
+          v: 2.97601318359375
+    - name: S11
+      machines:
+        - name: M0
+          v: 1.562195062637329
+  jobs:
+    - name: "Order #0"
+      release: 1370.23583984375
+      due: 7714379.191393852
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 225.63340759277344
+          p: 20.08182144165039
+        - stage-index: 2
+          s: 220.1975555419922
+          p: 23.624835968017578
+        - stage-index: 3
+          s: 0
+          p: 23.971403121948242
+        - stage-index: 4
+          s: 221.13088989257812
+          p: 24.137086868286133
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 219.6746368408203
+          p: 24.996660232543945
+        - stage-index: 7
+          s: 223.23928833007812
+          p: 20.730640411376953
+        - stage-index: 8
+          s: 0
+          p: 22.247222900390625
+        - stage-index: 9
+          s: 220.02505493164062
+          p: 23.77385139465332
+        - stage-index: 10
+          s: 219.65914916992188
+          p: 25.02903938293457
+        - stage-index: 11
+          s: 0
+          p: 21.481426239013672
+    - name: "Order #1"
+      release: 445.2010498046875
+      due: 7773619.629748344
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 150.72874450683594
+          p: 0
+        - stage-index: 1
+          s: 150.2086181640625
+          p: 0
+        - stage-index: 2
+          s: 149.5182647705078
+          p: 6132.0732421875
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 151.43321228027344
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 148.43218994140625
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 7078.28662109375
+        - stage-index: 8
+          s: 149.1885986328125
+          p: 6844.7978515625
+        - stage-index: 9
+          s: 151.7640838623047
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #2"
+      release: 1408.801025390625
+      due: 7807019.367419243
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 357.31182861328125
+          p: 1194.6513671875
+        - stage-index: 1
+          s: 0
+          p: 1124.9774169921875
+        - stage-index: 2
+          s: 360.8833312988281
+          p: 950
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 356.7113037109375
+          p: 1151.4068603515625
+        - stage-index: 5
+          s: 0
+          p: 1253.74951171875
+        - stage-index: 6
+          s: 0
+          p: 1195.2593994140625
+        - stage-index: 7
+          s: 358.66778564453125
+          p: 0
+        - stage-index: 8
+          s: 358.54150390625
+          p: 1092.0013427734375
+        - stage-index: 9
+          s: 357.8450927734375
+          p: 950
+        - stage-index: 10
+          s: 0
+          p: 950
+        - stage-index: 11
+          s: 354.53729248046875
+          p: 950
+    - name: "Order #3"
+      release: 150.27774047851562
+      due: 7806207.843141556
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 13.805858612060547
+        - stage-index: 1
+          s: 403.0325622558594
+          p: 17.04897689819336
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 403.3599853515625
+          p: 17.185705184936523
+        - stage-index: 4
+          s: 406.421875
+          p: 19.541303634643555
+        - stage-index: 5
+          s: 403.4455261230469
+          p: 16.785537719726562
+        - stage-index: 6
+          s: 404.2109069824219
+          p: 0
+        - stage-index: 7
+          s: 403.121337890625
+          p: 14.65501880645752
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 16.343645095825195
+        - stage-index: 10
+          s: 0
+          p: 16.409914016723633
+        - stage-index: 11
+          s: 402.3839416503906
+          p: 17.223709106445312
+    - name: "Order #4"
+      release: 525.9641723632812
+      due: 7982881.473909378
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 6596.9833984375
+        - stage-index: 1
+          s: 0
+          p: 6679.4072265625
+        - stage-index: 2
+          s: 0
+          p: 6111.9423828125
+        - stage-index: 3
+          s: 473.0099792480469
+          p: 6389.8916015625
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 469.2959899902344
+          p: 6569.6787109375
+        - stage-index: 6
+          s: 0
+          p: 7255.46337890625
+        - stage-index: 7
+          s: 469.13519287109375
+          p: 6434.91015625
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 465.118896484375
+          p: 6256.24658203125
+        - stage-index: 10
+          s: 471.07012939453125
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 6471.4580078125
+    - name: "Order #5"
+      release: 665.6425170898438
+      due: 7989088.715791702
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 126.65540313720703
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 124.12427520751953
+          p: 610.90966796875
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 125.66083526611328
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 123.42754364013672
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 720.54150390625
+        - stage-index: 8
+          s: 128.490478515625
+          p: 691.0700073242188
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 125.44389343261719
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #6"
+      release: 1418.2520751953125
+      due: 8014327.949739456
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 235.8661346435547
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 234.72116088867188
+          p: 1155.9031982421875
+        - stage-index: 4
+          s: 234.44940185546875
+          p: 1380.601806640625
+        - stage-index: 5
+          s: 0
+          p: 1542.9488525390625
+        - stage-index: 6
+          s: 0
+          p: 1130
+        - stage-index: 7
+          s: 237.31553649902344
+          p: 1515.184814453125
+        - stage-index: 8
+          s: 232.30628967285156
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 236.44847106933594
+          p: 1437.5694580078125
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #7"
+      release: 396.70794677734375
+      due: 8042819.914522171
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 1051.8173828125
+        - stage-index: 2
+          s: 0
+          p: 1080.361328125
+        - stage-index: 3
+          s: 388.0752868652344
+          p: 0
+        - stage-index: 4
+          s: 388.9093017578125
+          p: 1002.21044921875
+        - stage-index: 5
+          s: 0
+          p: 1029.4527587890625
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 1108.7960205078125
+        - stage-index: 8
+          s: 387.0793762207031
+          p: 1081.049072265625
+        - stage-index: 9
+          s: 390.8764953613281
+          p: 1138.6126708984375
+        - stage-index: 10
+          s: 385.8991394042969
+          p: 1193.0263671875
+        - stage-index: 11
+          s: 386.93377685546875
+          p: 1152.51025390625
+    - name: "Order #8"
+      release: 1765.8623046875
+      due: 8047650.498003006
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 149.96090698242188
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 152.4764862060547
+        - stage-index: 3
+          s: 0
+          p: 157.17108154296875
+        - stage-index: 4
+          s: 81.02845001220703
+          p: 158.60089111328125
+        - stage-index: 5
+          s: 82.79296875
+          p: 146.32217407226562
+        - stage-index: 6
+          s: 0
+          p: 150.29873657226562
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 122.41480255126953
+        - stage-index: 9
+          s: 81.53704833984375
+          p: 116.56462860107422
+        - stage-index: 10
+          s: 82.55224609375
+          p: 0
+        - stage-index: 11
+          s: 83.76985931396484
+          p: 0
+    - name: "Order #9"
+      release: 1632.1312255859375
+      due: 8047768.823125839
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 11.6026029586792
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 50
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 54.512969970703125
+          p: 11.295817375183105
+        - stage-index: 6
+          s: 54.752376556396484
+          p: 12.318056106567383
+        - stage-index: 7
+          s: 52.70962905883789
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 10
+        - stage-index: 9
+          s: 0
+          p: 14.112336158752441
+        - stage-index: 10
+          s: 54.15822219848633
+          p: 12.127118110656738
+        - stage-index: 11
+          s: 0
+          p: 12.562803268432617
+    - name: "Order #10"
+      release: 106.35279846191406
+      due: 8156463.796163559
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 326.2209777832031
+          p: 7148.1376953125
+        - stage-index: 1
+          s: 327.923828125
+          p: 0
+        - stage-index: 2
+          s: 327.80029296875
+          p: 0
+        - stage-index: 3
+          s: 328.42279052734375
+          p: 7368.7978515625
+        - stage-index: 4
+          s: 330.92816162109375
+          p: 8052.03369140625
+        - stage-index: 5
+          s: 0
+          p: 7185.8955078125
+        - stage-index: 6
+          s: 328.9062194824219
+          p: 0
+        - stage-index: 7
+          s: 329.5296936035156
+          p: 6985.3857421875
+        - stage-index: 8
+          s: 323.9508056640625
+          p: 0
+        - stage-index: 9
+          s: 322.4457092285156
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #11"
+      release: 1096.0762939453125
+      due: 8158135.673835754
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 99.53616333007812
+          p: 32.78085708618164
+        - stage-index: 1
+          s: 101.73555755615234
+          p: 0
+        - stage-index: 2
+          s: 105.10303497314453
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 32.48828887939453
+        - stage-index: 4
+          s: 104.199462890625
+          p: 30.76091766357422
+        - stage-index: 5
+          s: 0
+          p: 31.566686630249023
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 100.64698028564453
+          p: 33.74345397949219
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 32.75273132324219
+        - stage-index: 10
+          s: 103.04131317138672
+          p: 33.29179000854492
+        - stage-index: 11
+          s: 105.65846252441406
+          p: 0
+    - name: "Order #12"
+      release: 1546.8525390625
+      due: 8181020.576789856
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 243.23895263671875
+          p: 1120
+        - stage-index: 1
+          s: 0
+          p: 1120
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 237.78463745117188
+          p: 1649.2816162109375
+        - stage-index: 4
+          s: 236.5533447265625
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 1260.2158203125
+        - stage-index: 7
+          s: 0
+          p: 1208.5447998046875
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 239.2168426513672
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 1120
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #13"
+      release: 1770.6090087890625
+      due: 8181589.124170303
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 140.83056640625
+          p: 0
+        - stage-index: 1
+          s: 135.57928466796875
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 29.170522689819336
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 28.03891944885254
+        - stage-index: 5
+          s: 0
+          p: 29.124135971069336
+        - stage-index: 6
+          s: 138.7958984375
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 28.596725463867188
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 141.60385131835938
+          p: 0
+        - stage-index: 11
+          s: 142.1798095703125
+          p: 0
+    - name: "Order #14"
+      release: 1501.5399169921875
+      due: 8212910.938379288
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 382.4503173828125
+          p: 0
+        - stage-index: 3
+          s: 383.36090087890625
+          p: 5027.146484375
+        - stage-index: 4
+          s: 384.0301208496094
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 379.0474548339844
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 5503.14794921875
+        - stage-index: 9
+          s: 381.32464599609375
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 383.87469482421875
+          p: 0
+    - name: "Order #15"
+      release: 1652.043701171875
+      due: 8214234.470201492
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 163.72048950195312
+          p: 40.30697250366211
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 41.21107482910156
+        - stage-index: 3
+          s: 162.94297790527344
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 41.1545295715332
+        - stage-index: 5
+          s: 162.13270568847656
+          p: 36.470115661621094
+        - stage-index: 6
+          s: 164.39834594726562
+          p: 36.445640563964844
+        - stage-index: 7
+          s: 162.79039001464844
+          p: 39.2680549621582
+        - stage-index: 8
+          s: 0
+          p: 37.74633026123047
+        - stage-index: 9
+          s: 0
+          p: 38.73716354370117
+        - stage-index: 10
+          s: 0
+          p: 41.40365219116211
+        - stage-index: 11
+          s: 0
+          p: 38.265811920166016
+    - name: "Order #16"
+      release: 976.7947387695312
+      due: 8220670.27592659
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 57.87284469604492
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 58.295501708984375
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 58.01535415649414
+          p: 2370.3515625
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 57.56388473510742
+          p: 0
+    - name: "Order #17"
+      release: 615.5018920898438
+      due: 8220526.563554764
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 356.6585693359375
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 361.6710205078125
+          p: 15.139453887939453
+        - stage-index: 3
+          s: 357.57513427734375
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 356.99200439453125
+          p: 10
+        - stage-index: 6
+          s: 0
+          p: 11.910211563110352
+        - stage-index: 7
+          s: 359.3271484375
+          p: 11.88424015045166
+        - stage-index: 8
+          s: 0
+          p: 10
+        - stage-index: 9
+          s: 359.9288330078125
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 13.59291934967041
+    - name: "Order #18"
+      release: 1283.79541015625
+      due: 8235513.192857742
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 366.16400146484375
+          p: 453.0758972167969
+        - stage-index: 1
+          s: 367.06005859375
+          p: 408.4682312011719
+        - stage-index: 2
+          s: 364.2456359863281
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 473.2205505371094
+        - stage-index: 4
+          s: 363.5016784667969
+          p: 505.7508239746094
+        - stage-index: 5
+          s: 0
+          p: 438.87158203125
+        - stage-index: 6
+          s: 0
+          p: 612.409423828125
+        - stage-index: 7
+          s: 0
+          p: 479.0867004394531
+        - stage-index: 8
+          s: 366.5015563964844
+          p: 410.00213623046875
+        - stage-index: 9
+          s: 0
+          p: 465.9931640625
+        - stage-index: 10
+          s: 0
+          p: 525.9000854492188
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #19"
+      release: 31.103404998779297
+      due: 8234706.613351822
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 23.58746910095215
+        - stage-index: 1
+          s: 0
+          p: 25.264408111572266
+        - stage-index: 2
+          s: 0
+          p: 23.947355270385742
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 90.44564056396484
+          p: 25.31673812866211
+        - stage-index: 5
+          s: 91.60372161865234
+          p: 27.693330764770508
+        - stage-index: 6
+          s: 93.64934539794922
+          p: 22.894865036010742
+        - stage-index: 7
+          s: 89.409912109375
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 86.77462005615234
+          p: 0
+    - name: "Order #20"
+      release: 1152.0030517578125
+      due: 8236665.2007312775
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 408.2650451660156
+          p: 26.479841232299805
+        - stage-index: 1
+          s: 0
+          p: 26.714069366455078
+        - stage-index: 2
+          s: 0
+          p: 29.697473526000977
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 24.434720993041992
+        - stage-index: 5
+          s: 0
+          p: 28.944059371948242
+        - stage-index: 6
+          s: 407.0663757324219
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 28.124671936035156
+        - stage-index: 8
+          s: 0
+          p: 30.645172119140625
+        - stage-index: 9
+          s: 0
+          p: 25.31317138671875
+        - stage-index: 10
+          s: 405.6174621582031
+          p: 29.686784744262695
+        - stage-index: 11
+          s: 0
+          p: 29.189279556274414
+    - name: "Order #21"
+      release: 72.43426513671875
+      due: 8235845.938947678
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 479.4471740722656
+          p: 15.820762634277344
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 481.37091064453125
+          p: 18.20969009399414
+        - stage-index: 4
+          s: 0
+          p: 17.664567947387695
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 478.5517578125
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 16.7194766998291
+        - stage-index: 8
+          s: 0
+          p: 18.354503631591797
+        - stage-index: 9
+          s: 477.3118896484375
+          p: 0
+        - stage-index: 10
+          s: 479.277099609375
+          p: 0
+        - stage-index: 11
+          s: 479.1385498046875
+          p: 0
+    - name: "Order #22"
+      release: 316.6336364746094
+      due: 8236694.184606552
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 32.57033920288086
+        - stage-index: 1
+          s: 418.7765197753906
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 417.73779296875
+          p: 34.000003814697266
+        - stage-index: 5
+          s: 422.0740661621094
+          p: 35.658905029296875
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 423.2272644042969
+          p: 0
+        - stage-index: 8
+          s: 420.1090393066406
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 31.98417091369629
+        - stage-index: 10
+          s: 0
+          p: 30.64386558532715
+        - stage-index: 11
+          s: 0
+          p: 36.491477966308594
+    - name: "Order #23"
+      release: 1747.6988525390625
+      due: 8238713.243923187
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 346.6058349609375
+          p: 19.48370933532715
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 350.6090087890625
+          p: 0
+        - stage-index: 3
+          s: 348.5941162109375
+          p: 20.39659309387207
+        - stage-index: 4
+          s: 348.50506591796875
+          p: 21.723573684692383
+        - stage-index: 5
+          s: 349.92138671875
+          p: 18.80894660949707
+        - stage-index: 6
+          s: 0
+          p: 20.566320419311523
+        - stage-index: 7
+          s: 345.6957092285156
+          p: 21.56711769104004
+        - stage-index: 8
+          s: 0
+          p: 18.795089721679688
+        - stage-index: 9
+          s: 0
+          p: 17.31618881225586
+        - stage-index: 10
+          s: 344.6805419921875
+          p: 17.0191707611084
+        - stage-index: 11
+          s: 349.5574645996094
+          p: 20.32132339477539
+    - name: "Order #24"
+      release: 108.50570678710938
+      due: 8282781.571041107
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 481.5142517089844
+          p: 1697.408447265625
+        - stage-index: 1
+          s: 482.8597412109375
+          p: 1583.554931640625
+        - stage-index: 2
+          s: 486.8870544433594
+          p: 1883.9796142578125
+        - stage-index: 3
+          s: 484.9295959472656
+          p: 1647.8092041015625
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 484.0505065917969
+          p: 1842.97802734375
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 481.5577697753906
+          p: 1488.200439453125
+        - stage-index: 8
+          s: 480.63275146484375
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 1855.6519775390625
+        - stage-index: 10
+          s: 483.47711181640625
+          p: 1598.433349609375
+        - stage-index: 11
+          s: 480.3133544921875
+          p: 1637.8240966796875
+    - name: "Order #25"
+      release: 593.2826538085938
+      due: 8284066.048568726
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 23.938518524169922
+        - stage-index: 1
+          s: 215.9951629638672
+          p: 23.423707962036133
+        - stage-index: 2
+          s: 214.05970764160156
+          p: 24.43016815185547
+        - stage-index: 3
+          s: 0
+          p: 23.17979621887207
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 213.55995178222656
+          p: 21.65121841430664
+        - stage-index: 6
+          s: 214.10198974609375
+          p: 25.870492935180664
+        - stage-index: 7
+          s: 0
+          p: 21.486736297607422
+        - stage-index: 8
+          s: 216.32931518554688
+          p: 26.263385772705078
+        - stage-index: 9
+          s: 0
+          p: 25.080106735229492
+        - stage-index: 10
+          s: 0
+          p: 24.512413024902344
+        - stage-index: 11
+          s: 0
+          p: 26.730316162109375
+    - name: "Order #26"
+      release: 340.5362548828125
+      due: 8305039.116622925
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 66.84534454345703
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 1119.093994140625
+        - stage-index: 2
+          s: 65.76473999023438
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 70.8254165649414
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 1113.363525390625
+        - stage-index: 6
+          s: 68.47518920898438
+          p: 1148.7064208984375
+        - stage-index: 7
+          s: 0
+          p: 1162.578857421875
+        - stage-index: 8
+          s: 0
+          p: 1264.096435546875
+        - stage-index: 9
+          s: 63.61814880371094
+          p: 0
+        - stage-index: 10
+          s: 68.7411880493164
+          p: 1267.4322509765625
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #27"
+      release: 1683.190673828125
+      due: 8361637.858810425
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 366.75177001953125
+          p: 1513.599365234375
+        - stage-index: 2
+          s: 0
+          p: 1834.982666015625
+        - stage-index: 3
+          s: 363.7540588378906
+          p: 1939.1611328125
+        - stage-index: 4
+          s: 0
+          p: 1709.064697265625
+        - stage-index: 5
+          s: 361.6821594238281
+          p: 0
+        - stage-index: 6
+          s: 364.1582336425781
+          p: 1960.93017578125
+        - stage-index: 7
+          s: 366.1823425292969
+          p: 1677.9588623046875
+        - stage-index: 8
+          s: 0
+          p: 2026.0728759765625
+        - stage-index: 9
+          s: 365.6737060546875
+          p: 1962.69775390625
+        - stage-index: 10
+          s: 361.1552429199219
+          p: 1744.0548095703125
+        - stage-index: 11
+          s: 364.6524658203125
+          p: 2050.173583984375
+    - name: "Order #28"
+      release: 682.880126953125
+      due: 8395222.214767456
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 297.1860046386719
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 301.8420104980469
+          p: 0
+        - stage-index: 3
+          s: 303.2090148925781
+          p: 3859.10498046875
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 299.40960693359375
+          p: 3562.8701171875
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 299.87506103515625
+          p: 0
+        - stage-index: 10
+          s: 304.4356994628906
+          p: 4106.2470703125
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #29"
+      release: 964.515625
+      due: 8396911.719650269
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 44.557369232177734
+        - stage-index: 1
+          s: 0
+          p: 42.21416091918945
+        - stage-index: 2
+          s: 135.25698852539062
+          p: 43.38774871826172
+        - stage-index: 3
+          s: 135.40032958984375
+          p: 44.6185188293457
+        - stage-index: 4
+          s: 0
+          p: 43.1352653503418
+        - stage-index: 5
+          s: 0
+          p: 43.30817413330078
+        - stage-index: 6
+          s: 0
+          p: 41.370689392089844
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 41.65532302856445
+        - stage-index: 9
+          s: 0
+          p: 40.61279296875
+        - stage-index: 10
+          s: 0
+          p: 42.53672409057617
+        - stage-index: 11
+          s: 134.74476623535156
+          p: 41.893028259277344
+    - name: "Order #30"
+      release: 818.8139038085938
+      due: 8397737.724216461
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 113.7030029296875
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 38.2408561706543
+        - stage-index: 2
+          s: 0
+          p: 35.18476104736328
+        - stage-index: 3
+          s: 114.52487182617188
+          p: 36.34279251098633
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 114.5942153930664
+          p: 0
+        - stage-index: 6
+          s: 114.48037719726562
+          p: 34.23012924194336
+        - stage-index: 7
+          s: 116.47552490234375
+          p: 35.70648193359375
+        - stage-index: 8
+          s: 0
+          p: 34.42757797241211
+        - stage-index: 9
+          s: 0
+          p: 36.42121887207031
+        - stage-index: 10
+          s: 0
+          p: 38.58391189575195
+        - stage-index: 11
+          s: 0
+          p: 34.764366149902344
+    - name: "Order #31"
+      release: 247.50363159179688
+      due: 8416024.992557526
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 1007.9891357421875
+        - stage-index: 1
+          s: 277.9864196777344
+          p: 1150.140380859375
+        - stage-index: 2
+          s: 273.85955810546875
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 775.9930419921875
+        - stage-index: 4
+          s: 0
+          p: 1001.8214111328125
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 275.0597229003906
+          p: 811.66748046875
+        - stage-index: 7
+          s: 272.69451904296875
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 274.49383544921875
+          p: 814.2033081054688
+        - stage-index: 10
+          s: 0
+          p: 724.3781127929688
+        - stage-index: 11
+          s: 272.5431213378906
+          p: 0
+    - name: "Order #32"
+      release: 795.9544677734375
+      due: 8417844.880527496
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 443.8876647949219
+          p: 35.98131561279297
+        - stage-index: 1
+          s: 0
+          p: 35.78086853027344
+        - stage-index: 2
+          s: 438.11126708984375
+          p: 33.74131774902344
+        - stage-index: 3
+          s: 438.0416564941406
+          p: 39.31188201904297
+        - stage-index: 4
+          s: 435.5849609375
+          p: 38.82535171508789
+        - stage-index: 5
+          s: 0
+          p: 34.963680267333984
+        - stage-index: 6
+          s: 439.9082336425781
+          p: 31.635360717773438
+        - stage-index: 7
+          s: 0
+          p: 34.53326416015625
+        - stage-index: 8
+          s: 0
+          p: 35.31822967529297
+        - stage-index: 9
+          s: 0
+          p: 35.95769500732422
+        - stage-index: 10
+          s: 441.67132568359375
+          p: 33.387420654296875
+        - stage-index: 11
+          s: 0
+          p: 34.37599182128906
+    - name: "Order #33"
+      release: 1612.8935546875
+      due: 8419768.36655426
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 77.01321411132812
+          p: 36.06964111328125
+        - stage-index: 2
+          s: 79.7472152709961
+          p: 34.43941879272461
+        - stage-index: 3
+          s: 0
+          p: 35.447975158691406
+        - stage-index: 4
+          s: 0
+          p: 37.5467414855957
+        - stage-index: 5
+          s: 81.09580993652344
+          p: 40.03718185424805
+        - stage-index: 6
+          s: 0
+          p: 37.19192123413086
+        - stage-index: 7
+          s: 0
+          p: 36.377891540527344
+        - stage-index: 8
+          s: 0
+          p: 35.92085647583008
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 75.44793701171875
+          p: 37.599430084228516
+        - stage-index: 11
+          s: 81.82836151123047
+          p: 38.21792221069336
+    - name: "Order #34"
+      release: 1985.42919921875
+      due: 8420922.79176712
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 27.373432159423828
+        - stage-index: 1
+          s: 0
+          p: 27.648656845092773
+        - stage-index: 2
+          s: 404.5779724121094
+          p: 24.688846588134766
+        - stage-index: 3
+          s: 404.75604248046875
+          p: 26.51309585571289
+        - stage-index: 4
+          s: 0
+          p: 25.50868034362793
+        - stage-index: 5
+          s: 0
+          p: 28.5267276763916
+        - stage-index: 6
+          s: 0
+          p: 25.262617111206055
+        - stage-index: 7
+          s: 407.4327697753906
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 25.83949851989746
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 404.2113342285156
+          p: 23.80213165283203
+        - stage-index: 11
+          s: 402.21685791015625
+          p: 25.466169357299805
+    - name: "Order #35"
+      release: 1699.9354248046875
+      due: 8421142.12681675
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 13.531851768493652
+        - stage-index: 1
+          s: 0
+          p: 13.945343971252441
+        - stage-index: 2
+          s: 0
+          p: 16.150407791137695
+        - stage-index: 3
+          s: 208.91444396972656
+          p: 13.374251365661621
+        - stage-index: 4
+          s: 213.86090087890625
+          p: 12.457682609558105
+        - stage-index: 5
+          s: 0
+          p: 14.471930503845215
+        - stage-index: 6
+          s: 213.3360137939453
+          p: 15.20300006866455
+        - stage-index: 7
+          s: 211.35430908203125
+          p: 15.282547950744629
+        - stage-index: 8
+          s: 0
+          p: 10.371967315673828
+        - stage-index: 9
+          s: 0
+          p: 12.026607513427734
+        - stage-index: 10
+          s: 212.27952575683594
+          p: 15.279041290283203
+        - stage-index: 11
+          s: 208.74073791503906
+          p: 16.181642532348633
+    - name: "Order #36"
+      release: 1191.3572998046875
+      due: 8421726.367184639
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 457.1727600097656
+          p: 47.14862823486328
+        - stage-index: 1
+          s: 456.0713806152344
+          p: 43.318363189697266
+        - stage-index: 2
+          s: 455.74066162109375
+          p: 49.79981231689453
+        - stage-index: 3
+          s: 451.00689697265625
+          p: 46.53976058959961
+        - stage-index: 4
+          s: 456.4150085449219
+          p: 0
+        - stage-index: 5
+          s: 454.525146484375
+          p: 0
+        - stage-index: 6
+          s: 452.31085205078125
+          p: 44.2919921875
+        - stage-index: 7
+          s: 453.82269287109375
+          p: 43.512603759765625
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 456.7213439941406
+          p: 45.78021240234375
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 451.470458984375
+          p: 43.8814582824707
+    - name: "Order #37"
+      release: 154.7815399169922
+      due: 8420918.957154274
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 11.282093048095703
+        - stage-index: 3
+          s: 0
+          p: 10.394460678100586
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 10
+        - stage-index: 6
+          s: 0
+          p: 10.77676010131836
+        - stage-index: 7
+          s: 85.87129211425781
+          p: 11.825920104980469
+        - stage-index: 8
+          s: 84.07897186279297
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 11.5637788772583
+        - stage-index: 11
+          s: 0
+          p: 10.545563697814941
+    - name: "Order #38"
+      release: 1171.7379150390625
+      due: 8453262.61409092
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 1774.9273681640625
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 1362.437744140625
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 407.3072204589844
+          p: 1437.32666015625
+        - stage-index: 6
+          s: 405.8255615234375
+          p: 1736.6680908203125
+        - stage-index: 7
+          s: 0
+          p: 1440.3272705078125
+        - stage-index: 8
+          s: 0
+          p: 1455.0252685546875
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 1235.5211181640625
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #39"
+      release: 864.5374145507812
+      due: 8453503.601586342
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 406.2677001953125
+          p: 24.82564353942871
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 408.4568786621094
+          p: 23.06052589416504
+        - stage-index: 5
+          s: 0
+          p: 23.060054779052734
+        - stage-index: 6
+          s: 405.5491638183594
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 23.691713333129883
+        - stage-index: 8
+          s: 406.17425537109375
+          p: 19.265724182128906
+        - stage-index: 9
+          s: 405.5040588378906
+          p: 22.0621337890625
+        - stage-index: 10
+          s: 0
+          p: 24.000520706176758
+        - stage-index: 11
+          s: 0
+          p: 22.763015747070312
+    - name: "Order #40"
+      release: 1788.8218994140625
+      due: 8478321.220543861
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 267.5157775878906
+          p: 0
+        - stage-index: 1
+          s: 264.4093322753906
+          p: 4100
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 268.38494873046875
+          p: 0
+        - stage-index: 5
+          s: 264.0378112792969
+          p: 0
+        - stage-index: 6
+          s: 265.21148681640625
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 3864.44482421875
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 263.61639404296875
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 262.8417663574219
+          p: 0
+    - name: "Order #41"
+      release: 1416.789794921875
+      due: 8479406.121220589
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 311.4649658203125
+          p: 47.798404693603516
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 49.738624572753906
+        - stage-index: 3
+          s: 0
+          p: 50
+        - stage-index: 4
+          s: 313.09002685546875
+          p: 48.928775787353516
+        - stage-index: 5
+          s: 0
+          p: 48.700069427490234
+        - stage-index: 6
+          s: 0
+          p: 45.08327865600586
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 49.691951751708984
+        - stage-index: 9
+          s: 0
+          p: 46.73841857910156
+        - stage-index: 10
+          s: 0
+          p: 49.84734344482422
+        - stage-index: 11
+          s: 0
+          p: 49.117393493652344
+    - name: "Order #42"
+      release: 775.9725341796875
+      due: 8479660.574643135
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 69.6498031616211
+          p: 42.457618713378906
+        - stage-index: 1
+          s: 68.62576293945312
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 70.19953918457031
+          p: 42.27254867553711
+        - stage-index: 5
+          s: 0
+          p: 43.93280029296875
+        - stage-index: 6
+          s: 70.07209014892578
+          p: 43.2784538269043
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 68.8889389038086
+          p: 42.03424072265625
+        - stage-index: 9
+          s: 0
+          p: 40.068939208984375
+        - stage-index: 10
+          s: 71.90596008300781
+          p: 44.37895965576172
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #43"
+      release: 1561.4052734375
+      due: 8480826.080917358
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 135.5967254638672
+          p: 14.840608596801758
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 137.5153350830078
+          p: 14.40721321105957
+        - stage-index: 3
+          s: 0
+          p: 15.209325790405273
+        - stage-index: 4
+          s: 133.40158081054688
+          p: 14.184563636779785
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 135.97134399414062
+          p: 10.893534660339355
+        - stage-index: 7
+          s: 135.57119750976562
+          p: 15.516824722290039
+        - stage-index: 8
+          s: 0
+          p: 13.405920028686523
+        - stage-index: 9
+          s: 0
+          p: 15.391786575317383
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 12.841401100158691
+    - name: "Order #44"
+      release: 1546.1365966796875
+      due: 8482064.602807999
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 290.079345703125
+          p: 36.92132568359375
+        - stage-index: 1
+          s: 0
+          p: 36.07563018798828
+        - stage-index: 2
+          s: 293.4439392089844
+          p: 33.88128662109375
+        - stage-index: 3
+          s: 289.6180725097656
+          p: 33.280235290527344
+        - stage-index: 4
+          s: 292.17626953125
+          p: 36.31924057006836
+        - stage-index: 5
+          s: 0
+          p: 37.16963195800781
+        - stage-index: 6
+          s: 0
+          p: 35.42967224121094
+        - stage-index: 7
+          s: 288.23455810546875
+          p: 31.197988510131836
+        - stage-index: 8
+          s: 0
+          p: 37.1361198425293
+        - stage-index: 9
+          s: 289.8635559082031
+          p: 32.89195251464844
+        - stage-index: 10
+          s: 291.0576171875
+          p: 34.11310958862305
+        - stage-index: 11
+          s: 0
+          p: 33.51399612426758
+    - name: "Order #45"
+      release: 404.6716613769531
+      due: 8522315.492853165
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 2271.56884765625
+        - stage-index: 3
+          s: 394.0172424316406
+          p: 2417.443115234375
+        - stage-index: 4
+          s: 393.8236083984375
+          p: 2202.207275390625
+        - stage-index: 5
+          s: 397.5567321777344
+          p: 0
+        - stage-index: 6
+          s: 395.2179260253906
+          p: 0
+        - stage-index: 7
+          s: 395.5935363769531
+          p: 0
+        - stage-index: 8
+          s: 396.14129638671875
+          p: 2301.73193359375
+        - stage-index: 9
+          s: 390.1954650878906
+          p: 0
+        - stage-index: 10
+          s: 394.2552185058594
+          p: 2307.1953125
+        - stage-index: 11
+          s: 391.5584411621094
+          p: 2297.30517578125
+    - name: "Order #46"
+      release: 1882.3878173828125
+      due: 8524628.179513931
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 300.77239990234375
+          p: 36.239646911621094
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 302.8778076171875
+          p: 36.242000579833984
+        - stage-index: 3
+          s: 0
+          p: 34.54774856567383
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 33.40583801269531
+        - stage-index: 6
+          s: 300.2933044433594
+          p: 0
+        - stage-index: 7
+          s: 303.1983947753906
+          p: 37.234500885009766
+        - stage-index: 8
+          s: 0
+          p: 32.8834114074707
+        - stage-index: 9
+          s: 302.49334716796875
+          p: 33.48988342285156
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 302.3326110839844
+          p: 34.28047180175781
+    - name: "Order #47"
+      release: 820.2584228515625
+      due: 8702621.250802994
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 5020.55078125
+        - stage-index: 1
+          s: 151.70748901367188
+          p: 5345.4765625
+        - stage-index: 2
+          s: 153.13839721679688
+          p: 4728.2158203125
+        - stage-index: 3
+          s: 151.13755798339844
+          p: 4866.46484375
+        - stage-index: 4
+          s: 0
+          p: 4983.79931640625
+        - stage-index: 5
+          s: 150.87271118164062
+          p: 5003.02197265625
+        - stage-index: 6
+          s: 0
+          p: 5737.99462890625
+        - stage-index: 7
+          s: 0
+          p: 4015.369140625
+        - stage-index: 8
+          s: 0
+          p: 4764.9140625
+        - stage-index: 9
+          s: 0
+          p: 5294.4599609375
+        - stage-index: 10
+          s: 0
+          p: 4763.220703125
+        - stage-index: 11
+          s: 150.05166625976562
+          p: 5161.5791015625
+    - name: "Order #48"
+      release: 1813.295654296875
+      due: 8718767.557199478
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 1256.873291015625
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 78.3739013671875
+          p: 1285.1375732421875
+        - stage-index: 3
+          s: 78.43423461914062
+          p: 1246.4700927734375
+        - stage-index: 4
+          s: 75.86790466308594
+          p: 1262.6087646484375
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 76.3617172241211
+          p: 0
+        - stage-index: 7
+          s: 81.66585540771484
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 77.17626190185547
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #49"
+      release: 327.6138916015625
+      due: 8830082.199167252
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 380.6394958496094
+          p: 4290.3876953125
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 4681.59423828125
+        - stage-index: 3
+          s: 380.43231201171875
+          p: 0
+        - stage-index: 4
+          s: 380.40484619140625
+          p: 4537.841796875
+        - stage-index: 5
+          s: 0
+          p: 5001.107421875
+        - stage-index: 6
+          s: 381.199951171875
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 4930.06591796875
+        - stage-index: 8
+          s: 382.81005859375
+          p: 0
+        - stage-index: 9
+          s: 380.7582702636719
+          p: 4624.41796875
+        - stage-index: 10
+          s: 0
+          p: 4719.994140625
+        - stage-index: 11
+          s: 0
+          p: 4814.69873046875
+    - name: "Order #50"
+      release: 165.92422485351562
+      due: 8843390.661020279
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 388.7364501953125
+        - stage-index: 1
+          s: 297.7319030761719
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 519.207763671875
+        - stage-index: 3
+          s: 0
+          p: 414.25323486328125
+        - stage-index: 4
+          s: 299.062255859375
+          p: 473.92523193359375
+        - stage-index: 5
+          s: 300.11444091796875
+          p: 432.66680908203125
+        - stage-index: 6
+          s: 297.9563293457031
+          p: 435.9979553222656
+        - stage-index: 7
+          s: 297.6645812988281
+          p: 419.9757995605469
+        - stage-index: 8
+          s: 300.5567932128906
+          p: 450.0293273925781
+        - stage-index: 9
+          s: 300.70166015625
+          p: 486.4023132324219
+        - stage-index: 10
+          s: 300.94171142578125
+          p: 468.8556213378906
+        - stage-index: 11
+          s: 298.6200866699219
+          p: 0
+    - name: "Order #51"
+      release: 844.919189453125
+      due: 8931490.529031754
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 435.38189697265625
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 4860.3095703125
+        - stage-index: 2
+          s: 439.5289001464844
+          p: 5294.0380859375
+        - stage-index: 3
+          s: 439.46551513671875
+          p: 4988.1259765625
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 4884.3154296875
+        - stage-index: 6
+          s: 438.9818115234375
+          p: 0
+        - stage-index: 7
+          s: 437.49493408203125
+          p: 0
+        - stage-index: 8
+          s: 435.3179626464844
+          p: 4502.7041015625
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 438.929443359375
+          p: 4610.7978515625
+    - name: "Order #52"
+      release: 824.6658325195312
+      due: 8945563.004556656
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 435.323974609375
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 434.6225891113281
+          p: 969.1785888671875
+        - stage-index: 5
+          s: 0
+          p: 990.9845581054688
+        - stage-index: 6
+          s: 432.26220703125
+          p: 949.8198852539062
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 432.947509765625
+          p: 977.59326171875
+        - stage-index: 9
+          s: 435.9033508300781
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 810
+    - name: "Order #53"
+      release: 190.29986572265625
+      due: 9014910.946329117
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 2028.3953857421875
+        - stage-index: 1
+          s: 236.7234344482422
+          p: 2421.49462890625
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 232.64981079101562
+          p: 1858.041748046875
+        - stage-index: 4
+          s: 0
+          p: 2395.169677734375
+        - stage-index: 5
+          s: 0
+          p: 2110.864013671875
+        - stage-index: 6
+          s: 0
+          p: 2307.70556640625
+        - stage-index: 7
+          s: 233.5933837890625
+          p: 2014.7373046875
+        - stage-index: 8
+          s: 239.96307373046875
+          p: 1973.65771484375
+        - stage-index: 9
+          s: 235.21673583984375
+          p: 2036.032958984375
+        - stage-index: 10
+          s: 239.7493133544922
+          p: 2073.96142578125
+        - stage-index: 11
+          s: 0
+          p: 2107.37548828125
+    - name: "Order #54"
+      release: 1929.4478759765625
+      due: 9017144.919602394
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 17.211854934692383
+        - stage-index: 1
+          s: 468.1197204589844
+          p: 15.396944046020508
+        - stage-index: 2
+          s: 471.59490966796875
+          p: 15.407670021057129
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 467.5929260253906
+          p: 18.958354949951172
+        - stage-index: 5
+          s: 469.4334716796875
+          p: 16.6149845123291
+        - stage-index: 6
+          s: 0
+          p: 17.51945686340332
+        - stage-index: 7
+          s: 0
+          p: 15.946313858032227
+        - stage-index: 8
+          s: 0
+          p: 15.481958389282227
+        - stage-index: 9
+          s: 0
+          p: 18.8099308013916
+        - stage-index: 10
+          s: 464.5584716796875
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 13.59428596496582
+    - name: "Order #55"
+      release: 843.171142578125
+      due: 9045138.068406105
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 844.8275756835938
+        - stage-index: 1
+          s: 420.1755065917969
+          p: 877.8178100585938
+        - stage-index: 2
+          s: 420.5495910644531
+          p: 784.7830810546875
+        - stage-index: 3
+          s: 0
+          p: 849.0625610351562
+        - stage-index: 4
+          s: 0
+          p: 749.3389282226562
+        - stage-index: 5
+          s: 423.0478210449219
+          p: 843.4085693359375
+        - stage-index: 6
+          s: 0
+          p: 869.657470703125
+        - stage-index: 7
+          s: 0
+          p: 801.2496948242188
+        - stage-index: 8
+          s: 420.1523132324219
+          p: 598.4151000976562
+        - stage-index: 9
+          s: 0
+          p: 858.5222778320312
+        - stage-index: 10
+          s: 0
+          p: 796.7373657226562
+        - stage-index: 11
+          s: 0
+          p: 819.3214111328125
+    - name: "Order #56"
+      release: 1404.00048828125
+      due: 9047040.255070686
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 35.072505950927734
+        - stage-index: 1
+          s: 0
+          p: 35.92924118041992
+        - stage-index: 2
+          s: 479.0108337402344
+          p: 35.95349884033203
+        - stage-index: 3
+          s: 0
+          p: 36.264060974121094
+        - stage-index: 4
+          s: 481.6888732910156
+          p: 37.755584716796875
+        - stage-index: 5
+          s: 481.0704040527344
+          p: 38.63850021362305
+        - stage-index: 6
+          s: 0
+          p: 36.79745864868164
+        - stage-index: 7
+          s: 0
+          p: 39.299373626708984
+        - stage-index: 8
+          s: 0
+          p: 38.54399108886719
+        - stage-index: 9
+          s: 0
+          p: 36.78817367553711
+        - stage-index: 10
+          s: 480.9829406738281
+          p: 35.67225646972656
+        - stage-index: 11
+          s: 0
+          p: 40.40446090698242
+    - name: "Order #57"
+      release: 195.23818969726562
+      due: 9046946.954957008
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 248.9507293701172
+          p: 40.088836669921875
+        - stage-index: 2
+          s: 246.63223266601562
+          p: 42.363555908203125
+        - stage-index: 3
+          s: 0
+          p: 41.969154357910156
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 41.51580810546875
+        - stage-index: 6
+          s: 0
+          p: 39.63722610473633
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 41.061798095703125
+        - stage-index: 9
+          s: 0
+          p: 40.018516540527344
+        - stage-index: 10
+          s: 0
+          p: 41.58941650390625
+        - stage-index: 11
+          s: 250.24742126464844
+          p: 43.576416015625
+    - name: "Order #58"
+      release: 1010.0606689453125
+      due: 9048313.132561684
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 353.5243835449219
+          p: 20.664045333862305
+        - stage-index: 1
+          s: 0
+          p: 22.18825340270996
+        - stage-index: 2
+          s: 356.7745361328125
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 25.722694396972656
+        - stage-index: 4
+          s: 353.8465270996094
+          p: 23.237972259521484
+        - stage-index: 5
+          s: 351.698974609375
+          p: 0
+        - stage-index: 6
+          s: 352.96978759765625
+          p: 24.91130828857422
+        - stage-index: 7
+          s: 353.5452575683594
+          p: 22.660564422607422
+        - stage-index: 8
+          s: 0
+          p: 22.755678176879883
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 21.6445255279541
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #59"
+      release: 1648.3052978515625
+      due: 9049138.683339119
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 330.0541687011719
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 10.704771041870117
+        - stage-index: 3
+          s: 0
+          p: 11.136292457580566
+        - stage-index: 4
+          s: 332.173583984375
+          p: 12.547516822814941
+        - stage-index: 5
+          s: 328.523681640625
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 331.05487060546875
+          p: 14.23208236694336
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 13.814720153808594
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #60"
+      release: 869.3978881835938
+      due: 9133203.032277107
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 130.2897186279297
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 4094.526123046875
+        - stage-index: 2
+          s: 0
+          p: 4447.18115234375
+        - stage-index: 3
+          s: 126.4054183959961
+          p: 0
+        - stage-index: 4
+          s: 129.59637451171875
+          p: 3976.130615234375
+        - stage-index: 5
+          s: 0
+          p: 3962.8095703125
+        - stage-index: 6
+          s: 129.0386505126953
+          p: 3933.52783203125
+        - stage-index: 7
+          s: 129.38133239746094
+          p: 0
+        - stage-index: 8
+          s: 129.50335693359375
+          p: 0
+        - stage-index: 9
+          s: 129.42579650878906
+          p: 3799.410888671875
+        - stage-index: 10
+          s: 129.30123901367188
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 4067.499267578125
+    - name: "Order #61"
+      release: 1858.781494140625
+      due: 9134815.720145226
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 22.465974807739258
+        - stage-index: 1
+          s: 100.5197982788086
+          p: 28.759571075439453
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 97.80477142333984
+          p: 23.077234268188477
+        - stage-index: 4
+          s: 0
+          p: 24.700666427612305
+        - stage-index: 5
+          s: 0
+          p: 27.388463973999023
+        - stage-index: 6
+          s: 0
+          p: 26.02908706665039
+        - stage-index: 7
+          s: 98.74468231201172
+          p: 28.382705688476562
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 26.964384078979492
+    - name: "Order #62"
+      release: 302.2502136230469
+      due: 9164938.475485802
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 343.1039733886719
+          p: 2083.798095703125
+        - stage-index: 2
+          s: 0
+          p: 2054.2939453125
+        - stage-index: 3
+          s: 346.8294982910156
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 344.5309143066406
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 346.3755187988281
+          p: 2061.614990234375
+        - stage-index: 9
+          s: 346.30072021484375
+          p: 2262.669677734375
+        - stage-index: 10
+          s: 342.6297607421875
+          p: 0
+        - stage-index: 11
+          s: 345.7287902832031
+          p: 2097.385498046875
+    - name: "Order #63"
+      release: 1199.7774658203125
+      due: 9166860.649874687
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 44.78290939331055
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 50
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 453.4163818359375
+          p: 50
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 50
+        - stage-index: 7
+          s: 452.8477478027344
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 50
+        - stage-index: 9
+          s: 453.29888916015625
+          p: 48.411216735839844
+        - stage-index: 10
+          s: 0
+          p: 48.35491943359375
+        - stage-index: 11
+          s: 451.90814208984375
+          p: 0
+    - name: "Order #64"
+      release: 649.5993041992188
+      due: 9258542.959506035
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 2900.097900390625
+        - stage-index: 1
+          s: 0
+          p: 2416.626708984375
+        - stage-index: 2
+          s: 142.42007446289062
+          p: 2994.867431640625
+        - stage-index: 3
+          s: 0
+          p: 3734.73095703125
+        - stage-index: 4
+          s: 0
+          p: 2667.512451171875
+        - stage-index: 5
+          s: 142.86245727539062
+          p: 2908.93310546875
+        - stage-index: 6
+          s: 140.82199096679688
+          p: 1810
+        - stage-index: 7
+          s: 0
+          p: 2464.533447265625
+        - stage-index: 8
+          s: 144.14369201660156
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 3183.212158203125
+        - stage-index: 10
+          s: 0
+          p: 2724.244384765625
+        - stage-index: 11
+          s: 0
+          p: 2939.404052734375
+    - name: "Order #65"
+      release: 998.3792724609375
+      due: 9345619.496798515
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 163.12245178222656
+          p: 3925.15283203125
+        - stage-index: 3
+          s: 0
+          p: 4557.05224609375
+        - stage-index: 4
+          s: 0
+          p: 4028.487548828125
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 4334.2587890625
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 3955.163818359375
+        - stage-index: 10
+          s: 0
+          p: 3984.04736328125
+        - stage-index: 11
+          s: 0
+          p: 4125.08984375
+    - name: "Order #66"
+      release: 1542.5731201171875
+      due: 9423558.524874687
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 3256.1162109375
+        - stage-index: 1
+          s: 367.1840515136719
+          p: 3262.61572265625
+        - stage-index: 2
+          s: 0
+          p: 3079.10693359375
+        - stage-index: 3
+          s: 371.58843994140625
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 3356.517578125
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 368.364990234375
+          p: 3276.210205078125
+        - stage-index: 7
+          s: 371.025146484375
+          p: 0
+        - stage-index: 8
+          s: 369.1125183105469
+          p: 0
+        - stage-index: 9
+          s: 371.37359619140625
+          p: 2807.275146484375
+        - stage-index: 10
+          s: 0
+          p: 3218.72900390625
+        - stage-index: 11
+          s: 369.4318542480469
+          p: 3541.707275390625
+    - name: "Order #67"
+      release: 1674.4940185546875
+      due: 9480808.150362968
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 1963.125732421875
+        - stage-index: 1
+          s: 130.13038635253906
+          p: 2448.861572265625
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 1635.3343505859375
+        - stage-index: 5
+          s: 134.9379119873047
+          p: 2180.68701171875
+        - stage-index: 6
+          s: 0
+          p: 1980.4844970703125
+        - stage-index: 7
+          s: 132.59878540039062
+          p: 2657.957763671875
+        - stage-index: 8
+          s: 136.22447204589844
+          p: 2018.7552490234375
+        - stage-index: 9
+          s: 0
+          p: 2626.902587890625
+        - stage-index: 10
+          s: 134.7332305908203
+          p: 1527.1260986328125
+        - stage-index: 11
+          s: 132.04937744140625
+          p: 0
+    - name: "Order #68"
+      release: 571.626953125
+      due: 9580185.304293633
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 2916.10693359375
+        - stage-index: 1
+          s: 74.36920166015625
+          p: 3413.052978515625
+        - stage-index: 2
+          s: 0
+          p: 3896.919189453125
+        - stage-index: 3
+          s: 73.22808074951172
+          p: 3311.243408203125
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 3293.180419921875
+        - stage-index: 6
+          s: 0
+          p: 3398.838134765625
+        - stage-index: 7
+          s: 73.51721954345703
+          p: 0
+        - stage-index: 8
+          s: 77.95853424072266
+          p: 3425.9814453125
+        - stage-index: 9
+          s: 0
+          p: 3308.9482421875
+        - stage-index: 10
+          s: 74.28323364257812
+          p: 3354.752685546875
+        - stage-index: 11
+          s: 0
+          p: 3174.31689453125
+    - name: "Order #69"
+      release: 1720.2598876953125
+      due: 9621063.0610075
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 205.58457946777344
+          p: 1326.6976318359375
+        - stage-index: 1
+          s: 0
+          p: 1331.8221435546875
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 1573.7176513671875
+        - stage-index: 4
+          s: 0
+          p: 1962.0477294921875
+        - stage-index: 5
+          s: 204.43984985351562
+          p: 1818.0416259765625
+        - stage-index: 6
+          s: 206.6123809814453
+          p: 1747.877197265625
+        - stage-index: 7
+          s: 205.7373504638672
+          p: 1980.143310546875
+        - stage-index: 8
+          s: 203.91868591308594
+          p: 0
+        - stage-index: 9
+          s: 203.41754150390625
+          p: 1502.6939697265625
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #70"
+      release: 1306.6922607421875
+      due: 9621479.80620861
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 391.75677490234375
+          p: 25.455223083496094
+        - stage-index: 1
+          s: 387.5594482421875
+          p: 29.4365234375
+        - stage-index: 2
+          s: 0
+          p: 28.506826400756836
+        - stage-index: 3
+          s: 0
+          p: 25.087827682495117
+        - stage-index: 4
+          s: 391.44879150390625
+          p: 28.173866271972656
+        - stage-index: 5
+          s: 386.200439453125
+          p: 26.920881271362305
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 28.880521774291992
+        - stage-index: 8
+          s: 391.57965087890625
+          p: 0
+        - stage-index: 9
+          s: 391.7475891113281
+          p: 28.357419967651367
+        - stage-index: 10
+          s: 0
+          p: 26.831195831298828
+        - stage-index: 11
+          s: 0
+          p: 29.120656967163086
+    - name: "Order #71"
+      release: 1387.4747314453125
+      due: 9622724.155486107
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 44.71298599243164
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 44.30153274536133
+        - stage-index: 3
+          s: 376.5643615722656
+          p: 44.745582580566406
+        - stage-index: 4
+          s: 373.26190185546875
+          p: 43.103919982910156
+        - stage-index: 5
+          s: 0
+          p: 42.35224914550781
+        - stage-index: 6
+          s: 0
+          p: 44.329612731933594
+        - stage-index: 7
+          s: 378.4415283203125
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 42.110443115234375
+        - stage-index: 9
+          s: 376.3973388671875
+          p: 39.74983215332031
+        - stage-index: 10
+          s: 0
+          p: 42.44944381713867
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #72"
+      release: 1058.759765625
+      due: 9697812.981780052
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 3056.514892578125
+        - stage-index: 1
+          s: 0
+          p: 3193.561767578125
+        - stage-index: 2
+          s: 0
+          p: 3302.315185546875
+        - stage-index: 3
+          s: 449.6760559082031
+          p: 3353.2490234375
+        - stage-index: 4
+          s: 448.9176025390625
+          p: 0
+        - stage-index: 5
+          s: 445.93511962890625
+          p: 3056.797607421875
+        - stage-index: 6
+          s: 0
+          p: 3003.466552734375
+        - stage-index: 7
+          s: 448.15533447265625
+          p: 3166.947021484375
+        - stage-index: 8
+          s: 449.7916564941406
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 448.36798095703125
+          p: 3006.328369140625
+    - name: "Order #73"
+      release: 707.8049926757812
+      due: 9698354.873064995
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 27.81913185119629
+        - stage-index: 1
+          s: 0
+          p: 29.2456111907959
+        - stage-index: 2
+          s: 0
+          p: 32.22763442993164
+        - stage-index: 3
+          s: 0
+          p: 29.545320510864258
+        - stage-index: 4
+          s: 0
+          p: 28.608558654785156
+        - stage-index: 5
+          s: 253.9761962890625
+          p: 29.563108444213867
+        - stage-index: 6
+          s: 0
+          p: 30.54427146911621
+        - stage-index: 7
+          s: 255.08734130859375
+          p: 32.901939392089844
+        - stage-index: 8
+          s: 252.75804138183594
+          p: 26.20819854736328
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 30.95157814025879
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #74"
+      release: 1767.7056884765625
+      due: 9699684.064541817
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 12.992226600646973
+        - stage-index: 1
+          s: 0
+          p: 11.091126441955566
+        - stage-index: 2
+          s: 370.0442199707031
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 10
+        - stage-index: 4
+          s: 364.196044921875
+          p: 10
+        - stage-index: 5
+          s: 365.7201843261719
+          p: 0
+        - stage-index: 6
+          s: 367.6336975097656
+          p: 11.455066680908203
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 10.644739151000977
+        - stage-index: 9
+          s: 361.396484375
+          p: 11.120633125305176
+        - stage-index: 10
+          s: 368.72967529296875
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 12.45980167388916
+    - name: "Order #75"
+      release: 1429.3599853515625
+      due: 9699912.668679237
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 241.57041931152344
+          p: 0
+        - stage-index: 1
+          s: 234.82728576660156
+          p: 46.59674835205078
+        - stage-index: 2
+          s: 234.58108520507812
+          p: 46.69721221923828
+        - stage-index: 3
+          s: 237.18026733398438
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 235.8307647705078
+          p: 0
+        - stage-index: 6
+          s: 231.04840087890625
+          p: 0
+        - stage-index: 7
+          s: 236.5647735595703
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 47.64398193359375
+        - stage-index: 10
+          s: 234.9371795654297
+          p: 48.04533767700195
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #76"
+      release: 728.5028076171875
+      due: 9699589.095779419
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 421.651611328125
+          p: 15.13012409210205
+        - stage-index: 1
+          s: 420.9830627441406
+          p: 16.79859161376953
+        - stage-index: 2
+          s: 0
+          p: 16.734968185424805
+        - stage-index: 3
+          s: 422.7353820800781
+          p: 0
+        - stage-index: 4
+          s: 420.52777099609375
+          p: 14.420964241027832
+        - stage-index: 5
+          s: 423.531005859375
+          p: 14.762261390686035
+        - stage-index: 6
+          s: 423.1558837890625
+          p: 11.097917556762695
+        - stage-index: 7
+          s: 422.14508056640625
+          p: 10
+        - stage-index: 8
+          s: 419.4472351074219
+          p: 0
+        - stage-index: 9
+          s: 424.2710266113281
+          p: 14.1055269241333
+        - stage-index: 10
+          s: 420.4124450683594
+          p: 12.711071968078613
+        - stage-index: 11
+          s: 418.96246337890625
+          p: 0
+    - name: "Order #77"
+      release: 1622.0736083984375
+      due: 9700773.807897568
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 18.084693908691406
+        - stage-index: 1
+          s: 301.48687744140625
+          p: 0
+        - stage-index: 2
+          s: 300.2235412597656
+          p: 21.313203811645508
+        - stage-index: 3
+          s: 299.54266357421875
+          p: 0
+        - stage-index: 4
+          s: 301.17486572265625
+          p: 20.551605224609375
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 302.95513916015625
+          p: 16.36727523803711
+        - stage-index: 7
+          s: 301.0624694824219
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 301.7198181152344
+          p: 20.730327606201172
+    - name: "Order #78"
+      release: 926.2576293945312
+      due: 9700423.53894043
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 206.9241180419922
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 18.946386337280273
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 19.664562225341797
+        - stage-index: 6
+          s: 205.50868225097656
+          p: 17.962623596191406
+        - stage-index: 7
+          s: 201.46224975585938
+          p: 18.914634704589844
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 202.87330627441406
+          p: 20.51072883605957
+        - stage-index: 10
+          s: 207.51902770996094
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 19.18340492248535
+    - name: "Order #79"
+      release: 1741.3992919921875
+      due: 9778945.86126709
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 330.03265380859375
+          p: 0
+        - stage-index: 1
+          s: 330.28363037109375
+          p: 4926.6005859375
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 5240.04296875
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 5091.35302734375
+        - stage-index: 8
+          s: 0
+          p: 5116.935546875
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 5527.46142578125
+        - stage-index: 11
+          s: 329.34759521484375
+          p: 0
+    - name: "Order #80"
+      release: 1031.294189453125
+      due: 9779272.38406372
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 320.2801513671875
+          p: 0
+        - stage-index: 1
+          s: 325.0919189453125
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 48.90329360961914
+        - stage-index: 3
+          s: 325.67340087890625
+          p: 48.597415924072266
+        - stage-index: 4
+          s: 327.1668395996094
+          p: 50
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 322.1805419921875
+          p: 0
+        - stage-index: 7
+          s: 323.83233642578125
+          p: 50
+        - stage-index: 8
+          s: 0
+          p: 50
+        - stage-index: 9
+          s: 324.22235107421875
+          p: 48.04192352294922
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 326.29205322265625
+          p: 50
+    - name: "Order #81"
+      release: 1442.114013671875
+      due: 9780865.524665833
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 54.51657485961914
+          p: 32.44932556152344
+        - stage-index: 1
+          s: 54.7839241027832
+          p: 34.95893478393555
+        - stage-index: 2
+          s: 0
+          p: 38.78470993041992
+        - stage-index: 3
+          s: 51.39212417602539
+          p: 37.754905700683594
+        - stage-index: 4
+          s: 56.6397590637207
+          p: 35.299007415771484
+        - stage-index: 5
+          s: 52.09703826904297
+          p: 35.27984619140625
+        - stage-index: 6
+          s: 50.31061935424805
+          p: 35.06544494628906
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 34.33544158935547
+        - stage-index: 9
+          s: 53.947296142578125
+          p: 35.674591064453125
+        - stage-index: 10
+          s: 0
+          p: 37.455623626708984
+        - stage-index: 11
+          s: 53.53352355957031
+          p: 37.049095153808594
+    - name: "Order #82"
+      release: 1627.0877685546875
+      due: 9787650.777061462
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 200.2391815185547
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 68.73674774169922
+          p: 200.78530883789062
+        - stage-index: 3
+          s: 67.8982925415039
+          p: 172.5344696044922
+        - stage-index: 4
+          s: 70.5030288696289
+          p: 208.72996520996094
+        - stage-index: 5
+          s: 0
+          p: 204.19302368164062
+        - stage-index: 6
+          s: 68.90281677246094
+          p: 184.10047912597656
+        - stage-index: 7
+          s: 70.13162994384766
+          p: 231.62417602539062
+        - stage-index: 8
+          s: 66.77374267578125
+          p: 163.2310333251953
+        - stage-index: 9
+          s: 69.31056213378906
+          p: 161.4298858642578
+        - stage-index: 10
+          s: 68.22396850585938
+          p: 242.2701873779297
+        - stage-index: 11
+          s: 70.11062622070312
+          p: 230.95516967773438
+    - name: "Order #83"
+      release: 41.357242584228516
+      due: 9786802.21592331
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 28.07033348083496
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 192.9942169189453
+          p: 26.247360229492188
+        - stage-index: 3
+          s: 191.99838256835938
+          p: 23.138914108276367
+        - stage-index: 4
+          s: 191.9605255126953
+          p: 26.850997924804688
+        - stage-index: 5
+          s: 190.4589385986328
+          p: 0
+        - stage-index: 6
+          s: 193.6676025390625
+          p: 29.50405502319336
+        - stage-index: 7
+          s: 192.81195068359375
+          p: 30.952396392822266
+        - stage-index: 8
+          s: 194.2333221435547
+          p: 0
+        - stage-index: 9
+          s: 192.5871124267578
+          p: 25.574554443359375
+        - stage-index: 10
+          s: 192.31492614746094
+          p: 26.491485595703125
+        - stage-index: 11
+          s: 192.27908325195312
+          p: 28.89303207397461
+    - name: "Order #84"
+      release: 428.2203674316406
+      due: 9818187.775276184
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 767.7999267578125
+        - stage-index: 1
+          s: 273.6281433105469
+          p: 730.25
+        - stage-index: 2
+          s: 0
+          p: 690.2627563476562
+        - stage-index: 3
+          s: 0
+          p: 987.83349609375
+        - stage-index: 4
+          s: 0
+          p: 937.5050048828125
+        - stage-index: 5
+          s: 275.1253356933594
+          p: 843.73583984375
+        - stage-index: 6
+          s: 0
+          p: 746.730712890625
+        - stage-index: 7
+          s: 274.4980163574219
+          p: 950.3546752929688
+        - stage-index: 8
+          s: 0
+          p: 986.335693359375
+        - stage-index: 9
+          s: 0
+          p: 950.0955810546875
+        - stage-index: 10
+          s: 277.225830078125
+          p: 965.6942138671875
+        - stage-index: 11
+          s: 277.5731506347656
+          p: 776.3008422851562
+    - name: "Order #85"
+      release: 1202.9471435546875
+      due: 9819556.82403183
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 130.0511474609375
+          p: 33.85519027709961
+        - stage-index: 3
+          s: 129.8025665283203
+          p: 33.95075607299805
+        - stage-index: 4
+          s: 126.38603973388672
+          p: 32.46330261230469
+        - stage-index: 5
+          s: 127.06046295166016
+          p: 0
+        - stage-index: 6
+          s: 130.08116149902344
+          p: 0
+        - stage-index: 7
+          s: 127.93250274658203
+          p: 33.995849609375
+        - stage-index: 8
+          s: 0
+          p: 31.156414031982422
+        - stage-index: 9
+          s: 0
+          p: 32.685813903808594
+        - stage-index: 10
+          s: 126.65278625488281
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #86"
+      release: 1197.7120361328125
+      due: 9857927.009578705
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 69.17338562011719
+          p: 2748.234130859375
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 73.61412811279297
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 2500.455810546875
+        - stage-index: 5
+          s: 0
+          p: 2650.21484375
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 68.53872680664062
+          p: 2298.719482421875
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 2594.1826171875
+    - name: "Order #87"
+      release: 991.8302612304688
+      due: 9859010.55234909
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 48.33122634887695
+        - stage-index: 2
+          s: 95.47030639648438
+          p: 47.458091735839844
+        - stage-index: 3
+          s: 100.71333312988281
+          p: 47.332977294921875
+        - stage-index: 4
+          s: 99.71464538574219
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 49.99599838256836
+        - stage-index: 6
+          s: 99.65596008300781
+          p: 50
+        - stage-index: 7
+          s: 98.07250213623047
+          p: 50
+        - stage-index: 8
+          s: 0
+          p: 46.44732666015625
+        - stage-index: 9
+          s: 0
+          p: 47.18337631225586
+        - stage-index: 10
+          s: 99.05144500732422
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 43.05918502807617
+    - name: "Order #88"
+      release: 638.626708984375
+      due: 9952753.065105438
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 429.0108947753906
+          p: 2511.38671875
+        - stage-index: 1
+          s: 0
+          p: 3352.2666015625
+        - stage-index: 2
+          s: 425.8743591308594
+          p: 3516.26025390625
+        - stage-index: 3
+          s: 0
+          p: 3436.882080078125
+        - stage-index: 4
+          s: 0
+          p: 2779.93798828125
+        - stage-index: 5
+          s: 0
+          p: 3593.808837890625
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 425.6058349609375
+          p: 3527.1220703125
+        - stage-index: 8
+          s: 426.5278625488281
+          p: 2532.15869140625
+        - stage-index: 9
+          s: 426.8074951171875
+          p: 2689.5009765625
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 425.1585388183594
+          p: 3425.91455078125
+    - name: "Order #89"
+      release: 1528.7698974609375
+      due: 9954871.617153168
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 384.48858642578125
+          p: 36.5512580871582
+        - stage-index: 1
+          s: 0
+          p: 36.61868667602539
+        - stage-index: 2
+          s: 0
+          p: 41.16762924194336
+        - stage-index: 3
+          s: 386.1424255371094
+          p: 40.5381965637207
+        - stage-index: 4
+          s: 387.266357421875
+          p: 37.72714614868164
+        - stage-index: 5
+          s: 387.8480224609375
+          p: 36.23743438720703
+        - stage-index: 6
+          s: 0
+          p: 37.1369514465332
+        - stage-index: 7
+          s: 0
+          p: 36.869178771972656
+        - stage-index: 8
+          s: 389.8175354003906
+          p: 37.683349609375
+        - stage-index: 9
+          s: 390.98193359375
+          p: 0
+        - stage-index: 10
+          s: 386.4871826171875
+          p: 35.09503936767578
+        - stage-index: 11
+          s: 0
+          p: 33.844749450683594
+    - name: "Order #90"
+      release: 764.4274291992188
+      due: 9954301.553552628
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 12.414031028747559
+        - stage-index: 2
+          s: 0
+          p: 13.417695999145508
+        - stage-index: 3
+          s: 213.5415496826172
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 12.426963806152344
+        - stage-index: 7
+          s: 216.05194091796875
+          p: 15.226592063903809
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 11.27433967590332
+    - name: "Order #91"
+      release: 1730.359130859375
+      due: 9955932.341629028
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 0
+          p: 22.01251220703125
+        - stage-index: 2
+          s: 301.5325012207031
+          p: 0
+        - stage-index: 3
+          s: 300.6283874511719
+          p: 22.413652420043945
+        - stage-index: 4
+          s: 0
+          p: 21.682327270507812
+        - stage-index: 5
+          s: 0
+          p: 26.094024658203125
+        - stage-index: 6
+          s: 298.6649169921875
+          p: 21.3971004486084
+        - stage-index: 7
+          s: 300.54119873046875
+          p: 21.407258987426758
+        - stage-index: 8
+          s: 302.7615661621094
+          p: 22.471782684326172
+        - stage-index: 9
+          s: 300.6250915527344
+          p: 22.244709014892578
+        - stage-index: 10
+          s: 305.01898193359375
+          p: 19.147619247436523
+        - stage-index: 11
+          s: 0
+          p: 22.747804641723633
+    - name: "Order #92"
+      release: 960.0485229492188
+      due: 9956299.1195755
+      weight: 1
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 281.3997497558594
+          p: 42.65884017944336
+        - stage-index: 2
+          s: 288.97491455078125
+          p: 43.453453063964844
+        - stage-index: 3
+          s: 0
+          p: 0
+        - stage-index: 4
+          s: 284.8287353515625
+          p: 39.1018180847168
+        - stage-index: 5
+          s: 287.2257080078125
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 41.79739761352539
+        - stage-index: 7
+          s: 0
+          p: 38.74944305419922
+        - stage-index: 8
+          s: 0
+          p: 42.144412994384766
+        - stage-index: 9
+          s: 0
+          p: 40.443702697753906
+        - stage-index: 10
+          s: 0
+          p: 47.37635040283203
+        - stage-index: 11
+          s: 0
+          p: 43.304100036621094
+    - name: "Order #93"
+      release: 1070.133544921875
+      due: 9988584.641487122
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 194.34202575683594
+          p: 1330.1436767578125
+        - stage-index: 1
+          s: 0
+          p: 0
+        - stage-index: 2
+          s: 194.64285278320312
+          p: 1456.4598388671875
+        - stage-index: 3
+          s: 0
+          p: 1583.3201904296875
+        - stage-index: 4
+          s: 0
+          p: 0
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 0
+          p: 0
+        - stage-index: 7
+          s: 194.4468994140625
+          p: 1682.5107421875
+        - stage-index: 8
+          s: 197.63772583007812
+          p: 1675.616943359375
+        - stage-index: 9
+          s: 197.9774169921875
+          p: 1586.4989013671875
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 197.0153350830078
+          p: 1410.5953369140625
+    - name: "Order #94"
+      release: 609.2044677734375
+      due: 10079153.389167786
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 2681.718994140625
+        - stage-index: 1
+          s: 0
+          p: 3338.4091796875
+        - stage-index: 2
+          s: 0
+          p: 2968.7666015625
+        - stage-index: 3
+          s: 316.0365295410156
+          p: 3017.330322265625
+        - stage-index: 4
+          s: 311.95703125
+          p: 2926.124755859375
+        - stage-index: 5
+          s: 315.84844970703125
+          p: 0
+        - stage-index: 6
+          s: 313.35516357421875
+          p: 2882.45068359375
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 3436.46533203125
+        - stage-index: 9
+          s: 315.67706298828125
+          p: 2911.359375
+        - stage-index: 10
+          s: 0
+          p: 3133.234375
+        - stage-index: 11
+          s: 313.80548095703125
+          p: 3047.365966796875
+    - name: "Order #95"
+      release: 1007.3788452148438
+      due: 10080138.355381012
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 0
+        - stage-index: 1
+          s: 181.84629821777344
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 0
+          p: 42.634769439697266
+        - stage-index: 4
+          s: 177.99847412109375
+          p: 39.26756286621094
+        - stage-index: 5
+          s: 178.11639404296875
+          p: 36.62354278564453
+        - stage-index: 6
+          s: 182.49795532226562
+          p: 0
+        - stage-index: 7
+          s: 183.9610137939453
+          p: 38.90411376953125
+        - stage-index: 8
+          s: 0
+          p: 38.16728973388672
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #96"
+      release: 867.6961059570312
+      due: 10116677.332920074
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 87.19631958007812
+          p: 1711.0479736328125
+        - stage-index: 1
+          s: 0
+          p: 1708.433837890625
+        - stage-index: 2
+          s: 0
+          p: 1665.773193359375
+        - stage-index: 3
+          s: 83.24684143066406
+          p: 0
+        - stage-index: 4
+          s: 87.51799774169922
+          p: 0
+        - stage-index: 5
+          s: 85.56025695800781
+          p: 1639.237060546875
+        - stage-index: 6
+          s: 0
+          p: 2081.133544921875
+        - stage-index: 7
+          s: 0
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 83.39386749267578
+          p: 1768.708984375
+        - stage-index: 10
+          s: 85.54229736328125
+          p: 1651.885498046875
+        - stage-index: 11
+          s: 0
+          p: 0
+    - name: "Order #97"
+      release: 97.2265396118164
+      due: 10136920.094738007
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 714.1400146484375
+        - stage-index: 1
+          s: 0
+          p: 582.67236328125
+        - stage-index: 2
+          s: 0
+          p: 724.3319702148438
+        - stage-index: 3
+          s: 262.6670837402344
+          p: 802.3040161132812
+        - stage-index: 4
+          s: 266.3044738769531
+          p: 605.5081787109375
+        - stage-index: 5
+          s: 0
+          p: 701.9365844726562
+        - stage-index: 6
+          s: 262.3519592285156
+          p: 663.8668212890625
+        - stage-index: 7
+          s: 0
+          p: 556.7137451171875
+        - stage-index: 8
+          s: 261.4877014160156
+          p: 594.0867309570312
+        - stage-index: 9
+          s: 0
+          p: 0
+        - stage-index: 10
+          s: 260.5577697753906
+          p: 577.9630126953125
+        - stage-index: 11
+          s: 0
+          p: 480.88702392578125
+    - name: "Order #98"
+      release: 174.7245330810547
+      due: 10177900.213825226
+      weight: 3
+      tasks:
+        - stage-index: 0
+          s: 295.3150634765625
+          p: 1955.716796875
+        - stage-index: 1
+          s: 300.7955322265625
+          p: 0
+        - stage-index: 2
+          s: 293.6492614746094
+          p: 2010.4329833984375
+        - stage-index: 3
+          s: 294.6684265136719
+          p: 0
+        - stage-index: 4
+          s: 0
+          p: 2087.264892578125
+        - stage-index: 5
+          s: 294.5350646972656
+          p: 0
+        - stage-index: 6
+          s: 298.66021728515625
+          p: 2034.104736328125
+        - stage-index: 7
+          s: 295.5431823730469
+          p: 0
+        - stage-index: 8
+          s: 0
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 1605.9957275390625
+        - stage-index: 10
+          s: 298.3792419433594
+          p: 1729.26416015625
+        - stage-index: 11
+          s: 295.929443359375
+          p: 2211.427734375
+    - name: "Order #99"
+      release: 386.6371765136719
+      due: 10190608.537845612
+      weight: 2
+      tasks:
+        - stage-index: 0
+          s: 0
+          p: 617.7211303710938
+        - stage-index: 1
+          s: 315.8072814941406
+          p: 0
+        - stage-index: 2
+          s: 0
+          p: 0
+        - stage-index: 3
+          s: 318.6903381347656
+          p: 737.0673217773438
+        - stage-index: 4
+          s: 315.9333801269531
+          p: 534.0825805664062
+        - stage-index: 5
+          s: 0
+          p: 0
+        - stage-index: 6
+          s: 315.5689697265625
+          p: 482.9680480957031
+        - stage-index: 7
+          s: 0
+          p: 453.5149230957031
+        - stage-index: 8
+          s: 314.7945556640625
+          p: 0
+        - stage-index: 9
+          s: 0
+          p: 607.3136596679688
+        - stage-index: 10
+          s: 0
+          p: 0
+        - stage-index: 11
+          s: 0
+          p: 732.8027954101562
