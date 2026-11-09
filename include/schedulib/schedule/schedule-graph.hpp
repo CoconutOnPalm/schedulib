@@ -35,8 +35,17 @@ namespace sl::_internal
 {
 	struct CriticalBlock
 	{
-		const index_t stage;
+		index_t stage;
 		std::vector<index_t> jobs;
+
+		friend auto operator<=>(const CriticalBlock& left, const CriticalBlock& right) {
+			return left.stage != right.stage
+				? left.stage <=> right.stage
+				: left.jobs <=> right.jobs;
+		}
+		friend bool operator==(const CriticalBlock& left, const CriticalBlock& right) {
+			return left.stage == right.stage && left.jobs == right.jobs;
+		}
 	};
 
 	struct NeighborhoodMove {

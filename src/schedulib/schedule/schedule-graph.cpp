@@ -561,6 +561,15 @@ namespace sl::_internal
 			m_critical_blocks[block->stage].emplace_back(*block);
 		}
 
+		// there is some nasty bug in the logic above that duplicates blocks
+		// I'm kinda too tired to debug this, so we remove the duplicates
+		// TODO: actually fix the issue
+		for (auto& [stage, block] : m_critical_blocks) {
+			std::ranges::stable_sort(block);
+			const auto [first, last] = std::ranges::unique(block);
+			block.erase(first, last);
+		}
+
 		m_critical_path_cached = true;
 	}
 

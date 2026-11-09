@@ -29,27 +29,12 @@ using namespace sl::_internal;
 
 int main(const int argc, const char* const argv[])
 {
-	// {
-	// 	sl::ProductionLine prod_line;
-	// 	prod_line.add_stage("Stage 0", std::span<const sl::Machine>{
-	// 		sl::Machine{"M0", 1.0},
-	// 		sl::Machine{"M0", 2.3333333},
-	// 	});
-
-	// 	std::vector<sl::Job> jobs;
-	// 	jobs.emplace_back(1, "J2", 0, 0, 0).add_task(2.000000001, 0.0);
-	// 	jobs.emplace_back(1, "J3", 0, 0, 0).add_task(4.0, 0.0);
-	// 	jobs.emplace_back(1, "J0", 0, 0, 0).add_task(1.0, 0.0);
-	// 	jobs.emplace_back(1, "J1", 0, 0, 0).add_task(2.0, 0.0);
-	// 	jobs.emplace_back(1, "J4", 0, 0, 0).add_task(1.0, 0.0);
-
-	// 	StageScheduler scheduler{prod_line[0], 0, jobs};
-	// 	for (size_t i = 0; i < jobs.size(); i++) {
-	// 		SL_DEBUG("assigning {}", jobs[i]);
-	// 		scheduler.schedule_job(i, 0);
-	// 	}
-	// 	return 0;
-	// }
+	{
+		const auto solver = sl::load_from_file("2.yaml").value();
+		auto schedule = solver.wspt();
+		schedule.tabu_search(sl::Neighborhood::N5, 100, 10, 7, 0, 0.0, 1.0);
+		return 0;
+	}
 	
 	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Debug);
 	if (argc == 2) {

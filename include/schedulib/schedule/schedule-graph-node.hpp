@@ -47,8 +47,6 @@ namespace sl::_internal
 		friend bool operator==(const Position& left, const Position& right) {
 			return left.row == right.row && left.col == right.col;
 		}
-		
-	private:
 
 		class CriticalPath
 		{
@@ -81,10 +79,17 @@ namespace sl::_internal
 				SL_ASSERT(_internal::float_equal(m_post_finish - m_pre_finish, m_post_start - m_pre_start, tolerance), "{} != {}", m_post_finish - m_pre_finish, m_post_start - m_pre_start);
 				m_pass_complete = true;
 			}
+
+			time_t pre_start() const { return m_pre_start; }
+			time_t post_start() const { return m_post_start; }
+			time_t pre_finish() const { return m_pre_finish; }
+			time_t post_finish() const { return m_post_start; }
 			
 			inline time_t slack() const { return m_post_finish - m_pre_finish; }
 			inline bool is_critical() const { return m_is_critical; }
 		};
+
+	private:
 
 		const index_t m_job_index {};
 		const index_t m_stage_index {};
@@ -142,6 +147,7 @@ namespace sl::_internal
 		inline void critical_path_backward(const time_t late_finish) {
 			m_critical_path.backward_pass(late_finish);
 		}
+		inline const CriticalPath& critical_path() const { return m_critical_path; }
 		inline bool is_critical() const { return m_critical_path.is_critical(); }
 		inline time_t slack() const { return m_critical_path.slack(); }
 
