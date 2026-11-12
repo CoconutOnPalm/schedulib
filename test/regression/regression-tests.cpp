@@ -87,8 +87,10 @@ protected:
 	
 	const inline static std::vector<sl::Neighborhood> neighborhoods = {
 		sl::Neighborhood::N5,
-		sl::Neighborhood::CE3P, 
-		sl::Neighborhood::Adjacent, 
+		sl::Neighborhood::CE3P,
+		sl::Neighborhood::CT,
+		sl::Neighborhood::ICT,
+		sl::Neighborhood::HybridN5,
 		// sl::Neighborhood::Complete, 
 	};
 

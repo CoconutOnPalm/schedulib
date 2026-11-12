@@ -175,6 +175,8 @@ namespace sl::_internal
 			return ce3p_moves(stage);
 		case Neighborhood::ICT:
 			return ict_moves(stage);
+		case Neighborhood::HybridN5:
+			return hybrid_n5_moves(stage);
 		case Neighborhood::_Count:
 			SL_UNREACHABLE;
 		}
@@ -378,6 +380,13 @@ namespace sl::_internal
 			}
 		}
 		return moves;
+    }
+
+    std::vector<NeighborhoodMove> ScheduleGraph::hybrid_n5_moves(const index_t stage) const {
+        if (stage == 0) {
+			return adjacent_moves(stage);
+		} 
+		return n5_moves(stage);
     }
 
 

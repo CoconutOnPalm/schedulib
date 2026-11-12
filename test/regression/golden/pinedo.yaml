@@ -1,79 +1,4 @@
 results: 
-  pinedo-Adjacent-bpss-none: 
-    improved-makespan: 102.5
-    improved-tardiness: 166.5
-    initial-makespan: 102.5
-    initial-tardiness: 166.5
-  pinedo-Adjacent-bpss-simulated-annealing: 
-    improved-makespan: 102.5
-    improved-tardiness: 166.5
-    initial-makespan: 102.5
-    initial-tardiness: 166.5
-  pinedo-Adjacent-bpss-tabu-search: 
-    improved-makespan: 98.0
-    improved-tardiness: 161.5
-    initial-makespan: 102.5
-    initial-tardiness: 166.5
-  pinedo-Adjacent-edd-none: 
-    improved-makespan: 117.0
-    improved-tardiness: 375.5
-    initial-makespan: 117.0
-    initial-tardiness: 375.5
-  pinedo-Adjacent-edd-simulated-annealing: 
-    improved-makespan: 95.5
-    improved-tardiness: 189.5
-    initial-makespan: 117.0
-    initial-tardiness: 375.5
-  pinedo-Adjacent-edd-tabu-search: 
-    improved-makespan: 98.0
-    improved-tardiness: 161.5
-    initial-makespan: 117.0
-    initial-tardiness: 375.5
-  pinedo-Adjacent-erd-none: 
-    improved-makespan: 103.0
-    improved-tardiness: 215.0
-    initial-makespan: 103.0
-    initial-tardiness: 215.0
-  pinedo-Adjacent-erd-simulated-annealing: 
-    improved-makespan: 98.0
-    improved-tardiness: 161.5
-    initial-makespan: 103.0
-    initial-tardiness: 215.0
-  pinedo-Adjacent-erd-tabu-search: 
-    improved-makespan: 98.0
-    improved-tardiness: 161.5
-    initial-makespan: 103.0
-    initial-tardiness: 215.0
-  pinedo-Adjacent-wlpt-none: 
-    improved-makespan: 112.5
-    improved-tardiness: 373.0
-    initial-makespan: 112.5
-    initial-tardiness: 373.0
-  pinedo-Adjacent-wlpt-simulated-annealing: 
-    improved-makespan: 101.5
-    improved-tardiness: 262.5
-    initial-makespan: 112.5
-    initial-tardiness: 373.0
-  pinedo-Adjacent-wlpt-tabu-search: 
-    improved-makespan: 98.0
-    improved-tardiness: 161.5
-    initial-makespan: 112.5
-    initial-tardiness: 373.0
-  pinedo-Adjacent-wspt-none: 
-    improved-makespan: 102.5
-    improved-tardiness: 166.5
-    initial-makespan: 102.5
-    initial-tardiness: 166.5
-  pinedo-Adjacent-wspt-simulated-annealing: 
-    improved-makespan: 102.5
-    improved-tardiness: 166.5
-    initial-makespan: 102.5
-    initial-tardiness: 166.5
-  pinedo-Adjacent-wspt-tabu-search: 
-    improved-makespan: 98.0
-    improved-tardiness: 161.5
-    initial-makespan: 102.5
-    initial-tardiness: 166.5
   pinedo-CE3P-bpss-none: 
     improved-makespan: 102.5
     improved-tardiness: 166.5
@@ -145,6 +70,231 @@ results:
     initial-makespan: 102.5
     initial-tardiness: 166.5
   pinedo-CE3P-wspt-tabu-search: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-CT-bpss-none: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-CT-bpss-simulated-annealing: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-CT-bpss-tabu-search: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-CT-edd-none: 
+    improved-makespan: 117.0
+    improved-tardiness: 375.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  pinedo-CT-edd-simulated-annealing: 
+    improved-makespan: 117.0
+    improved-tardiness: 375.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  pinedo-CT-edd-tabu-search: 
+    improved-makespan: 117.0
+    improved-tardiness: 375.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  pinedo-CT-erd-none: 
+    improved-makespan: 103.0
+    improved-tardiness: 215.0
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  pinedo-CT-erd-simulated-annealing: 
+    improved-makespan: 103.0
+    improved-tardiness: 215.0
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  pinedo-CT-erd-tabu-search: 
+    improved-makespan: 103.0
+    improved-tardiness: 215.0
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  pinedo-CT-wlpt-none: 
+    improved-makespan: 112.5
+    improved-tardiness: 373.0
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  pinedo-CT-wlpt-simulated-annealing: 
+    improved-makespan: 112.5
+    improved-tardiness: 373.0
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  pinedo-CT-wlpt-tabu-search: 
+    improved-makespan: 112.5
+    improved-tardiness: 373.0
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  pinedo-CT-wspt-none: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-CT-wspt-simulated-annealing: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-CT-wspt-tabu-search: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  'pinedo-Hybrid N5-bpss-none': 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  'pinedo-Hybrid N5-bpss-simulated-annealing': 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  'pinedo-Hybrid N5-bpss-tabu-search': 
+    improved-makespan: 98.0
+    improved-tardiness: 161.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  'pinedo-Hybrid N5-edd-none': 
+    improved-makespan: 117.0
+    improved-tardiness: 375.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  'pinedo-Hybrid N5-edd-simulated-annealing': 
+    improved-makespan: 95.5
+    improved-tardiness: 189.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  'pinedo-Hybrid N5-edd-tabu-search': 
+    improved-makespan: 98.0
+    improved-tardiness: 161.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  'pinedo-Hybrid N5-erd-none': 
+    improved-makespan: 103.0
+    improved-tardiness: 215.0
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  'pinedo-Hybrid N5-erd-simulated-annealing': 
+    improved-makespan: 98.0
+    improved-tardiness: 161.5
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  'pinedo-Hybrid N5-erd-tabu-search': 
+    improved-makespan: 98.0
+    improved-tardiness: 161.5
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  'pinedo-Hybrid N5-wlpt-none': 
+    improved-makespan: 112.5
+    improved-tardiness: 373.0
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  'pinedo-Hybrid N5-wlpt-simulated-annealing': 
+    improved-makespan: 101.5
+    improved-tardiness: 262.5
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  'pinedo-Hybrid N5-wlpt-tabu-search': 
+    improved-makespan: 98.0
+    improved-tardiness: 161.5
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  'pinedo-Hybrid N5-wspt-none': 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  'pinedo-Hybrid N5-wspt-simulated-annealing': 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  'pinedo-Hybrid N5-wspt-tabu-search': 
+    improved-makespan: 98.0
+    improved-tardiness: 161.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-ICT-bpss-none: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-ICT-bpss-simulated-annealing: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-ICT-bpss-tabu-search: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-ICT-edd-none: 
+    improved-makespan: 117.0
+    improved-tardiness: 375.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  pinedo-ICT-edd-simulated-annealing: 
+    improved-makespan: 117.0
+    improved-tardiness: 375.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  pinedo-ICT-edd-tabu-search: 
+    improved-makespan: 117.0
+    improved-tardiness: 375.5
+    initial-makespan: 117.0
+    initial-tardiness: 375.5
+  pinedo-ICT-erd-none: 
+    improved-makespan: 103.0
+    improved-tardiness: 215.0
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  pinedo-ICT-erd-simulated-annealing: 
+    improved-makespan: 103.0
+    improved-tardiness: 215.0
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  pinedo-ICT-erd-tabu-search: 
+    improved-makespan: 103.0
+    improved-tardiness: 215.0
+    initial-makespan: 103.0
+    initial-tardiness: 215.0
+  pinedo-ICT-wlpt-none: 
+    improved-makespan: 112.5
+    improved-tardiness: 373.0
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  pinedo-ICT-wlpt-simulated-annealing: 
+    improved-makespan: 112.5
+    improved-tardiness: 373.0
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  pinedo-ICT-wlpt-tabu-search: 
+    improved-makespan: 112.5
+    improved-tardiness: 373.0
+    initial-makespan: 112.5
+    initial-tardiness: 373.0
+  pinedo-ICT-wspt-none: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-ICT-wspt-simulated-annealing: 
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
+    initial-makespan: 102.5
+    initial-tardiness: 166.5
+  pinedo-ICT-wspt-tabu-search: 
     improved-makespan: 102.5
     improved-tardiness: 166.5
     initial-makespan: 102.5

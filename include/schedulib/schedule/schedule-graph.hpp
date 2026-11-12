@@ -26,6 +26,7 @@ namespace sl
 		ECET 		= 4, // extended CET
 		CE3P 		= 5, // critical end 3-permutation
 		ICT			= 6, // iterative critical transpose
+		HybridN5	= 7, // iterative critical transpose
 
 		_Count,
 	};
@@ -109,6 +110,7 @@ namespace sl::_internal
 		std::vector<NeighborhoodMove> ict_moves(const index_t stage) const;
 		std::vector<NeighborhoodMove> adjacent_moves(const index_t = {}) const;
 		std::vector<NeighborhoodMove> all_moves(const index_t = {}) const;
+		std::vector<NeighborhoodMove> hybrid_n5_moves(const index_t stage) const;
 
 		const SGNode& from_position(const SGNode::Position& position) const;
 		inline const SGNode& left(const SGNode& node) const  { return from_position(node.left());  }
@@ -145,6 +147,7 @@ struct std::formatter<sl::Neighborhood, char_T> : std::formatter<std::string>
 		case sl::Neighborhood::ECET: str = "ECET"; break;
 		case sl::Neighborhood::CE3P: str = "CE3P"; break;
 		case sl::Neighborhood::ICT: str = "ICT"; break;
+		case sl::Neighborhood::HybridN5: str = "Hybrid N5"; break;
 		case sl::Neighborhood::_Count: SL_UNREACHABLE;
 		}
 		return std::formatter<std::string>::format(str, ctx);
