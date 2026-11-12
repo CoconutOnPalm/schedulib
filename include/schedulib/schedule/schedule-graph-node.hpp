@@ -38,15 +38,21 @@ namespace sl::_internal
 		};
 
 		struct Position {
-			const index_t row { null_index };
-			const index_t col { null_index };
+			index_t row { null_index };
+			index_t col { null_index };
+
+			friend bool operator==(Position left, Position right) {
+				if (left.row == null_index || left.col == null_index) {
+					left = {null_index, null_index};
+				}
+				if (right.row == null_index || right.col == null_index) {
+					right = {null_index, null_index};
+				}
+				return left.row == right.row && left.col == right.col;
+			}
 		};
 
 		constexpr inline static Position null_pos { null_index, null_index };
-
-		friend bool operator==(const Position& left, const Position& right) {
-			return left.row == right.row && left.col == right.col;
-		}
 
 		class CriticalPath
 		{
@@ -80,6 +86,13 @@ namespace sl::_internal
 				m_pass_complete = true;
 			}
 
+			void reset() {
+				m_post_finish = {};
+				m_post_start = {};
+				m_is_critical = false;
+				m_pass_complete = false;
+			}
+
 			time_t pre_start() const { return m_pre_start; }
 			time_t post_start() const { return m_post_start; }
 			time_t pre_finish() const { return m_pre_finish; }
@@ -109,6 +122,8 @@ namespace sl::_internal
 
 		SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, JobData&& job_data, Position&& predecessor);
 		~SGNode() = default;
+
+		void set_successor(const Position& child) { m_right_child = child; }
 
 		inline index_t job_index() const { return m_job_index; }
 		inline index_t stage_index() const { return m_stage_index; }
@@ -146,6 +161,9 @@ namespace sl::_internal
 		}
 		inline void critical_path_backward(const time_t late_finish) {
 			m_critical_path.backward_pass(late_finish);
+		}
+		void reset_critical_path() {
+			m_critical_path.reset();
 		}
 		inline const CriticalPath& critical_path() const { return m_critical_path; }
 		inline bool is_critical() const { return m_critical_path.is_critical(); }

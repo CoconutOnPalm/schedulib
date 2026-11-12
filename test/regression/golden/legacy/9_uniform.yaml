@@ -100,8 +100,8 @@ results:
     initial-makespan: 101.22791175772747
     initial-tardiness: 799.31067721945954
   9_uniform-CE3P-edd-tabu-search: 
-    improved-makespan: 98.224485917978754
-    improved-tardiness: 792.5947341810803
+    improved-makespan: 101.22791175772747
+    improved-tardiness: 799.31067721945954
     initial-makespan: 101.22791175772747
     initial-tardiness: 799.31067721945954
   9_uniform-CE3P-erd-none: 
@@ -160,8 +160,8 @@ results:
     initial-makespan: 110.78238947644783
     initial-tardiness: 791.81234351337616
   9_uniform-N5-bpss-tabu-search: 
-    improved-makespan: 109.32201025725782
-    improved-tardiness: 786.49974899718518
+    improved-makespan: 110.78238947644783
+    improved-tardiness: 791.81234351337616
     initial-makespan: 110.78238947644783
     initial-tardiness: 791.81234351337616
   9_uniform-N5-edd-none: 

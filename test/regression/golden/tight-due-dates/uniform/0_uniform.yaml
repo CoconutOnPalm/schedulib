@@ -170,12 +170,12 @@ results:
     initial-makespan: 429.58733580041633
     initial-tardiness: 0.0
   0_uniform-N5-edd-simulated-annealing: 
-    improved-makespan: 408.98242023214152
+    improved-makespan: 429.58733580041633
     improved-tardiness: 0.0
     initial-makespan: 429.58733580041633
     initial-tardiness: 0.0
   0_uniform-N5-edd-tabu-search: 
-    improved-makespan: 408.98242023214152
+    improved-makespan: 429.58733580041633
     improved-tardiness: 0.0
     initial-makespan: 429.58733580041633
     initial-tardiness: 0.0

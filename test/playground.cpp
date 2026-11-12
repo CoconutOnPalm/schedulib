@@ -31,9 +31,11 @@ int main(const int argc, const char* const argv[])
 {
 	{
 		const auto solver = sl::load_from_file("2.yaml").value();
-		auto schedule = solver.wspt();
+		auto schedule = solver.wlpt();
+		schedule.dump_to_file("graph.yaml");
 		schedule.tabu_search(sl::Neighborhood::N5, 100, 10, 7, 0, 0.0, 1.0);
-		return 0;
+		schedule.dump_to_file("invalid.yaml");
+		// return 0;
 	}
 	
 	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Debug);
@@ -116,5 +118,6 @@ int main(const int argc, const char* const argv[])
 	schedule.local_search(sl::Neighborhood::Complete, 100, 10, 0.5f, 0.5f);
 	SL_INFO("new makespan: {}", schedule.makespan());
 	SL_INFO("new tardiness: {}", schedule.tardiness());
+	schedule.dump_to_file("graph.yaml");
 	// ffshop.erd().local_search(100);
 }

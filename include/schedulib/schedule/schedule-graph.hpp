@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <unordered_map>
+#include <unordered_set>
 #include <ostream>
 #include <memory>
 #include <expected>
@@ -51,10 +52,12 @@ namespace sl::_internal
 	struct NeighborhoodMove {
 		struct Swap {
 			index_t i{}, j{};
+			friend auto operator<=>(const Swap&, const Swap&) = default;
 			friend bool operator==(const Swap&, const Swap&) = default;
 		};
 		std::vector<Swap> swaps;
 
+		friend auto operator<=>(const NeighborhoodMove&, const NeighborhoodMove&) = default;
 		friend bool operator==(const NeighborhoodMove&, const NeighborhoodMove&) = default;
 	};
 
@@ -107,6 +110,12 @@ namespace sl::_internal
 		std::vector<NeighborhoodMove> adjacent_moves(const index_t = {}) const;
 		std::vector<NeighborhoodMove> all_moves(const index_t = {}) const;
 
+		const SGNode& from_position(const SGNode::Position& position) const;
+		inline const SGNode& left(const SGNode& node) const  { return from_position(node.left());  }
+		inline const SGNode& right(const SGNode& node) const { return from_position(node.right()); }
+		inline const SGNode& up(const SGNode& node) const    { return from_position(node.up());    }
+		inline const SGNode& down(const SGNode& node) const  { return from_position(node.down());  }
+
 		SGNode& from_position(const SGNode::Position& position);
 		inline SGNode& left(const SGNode& node)  { return from_position(node.left());  }
 		inline SGNode& right(const SGNode& node) { return from_position(node.right()); }
@@ -114,6 +123,8 @@ namespace sl::_internal
 		inline SGNode& down(const SGNode& node)  { return from_position(node.down());  }
 
 		bool is_position_valid(const SGNode::Position& position) const;
+		using CriticalPath = std::vector<std::unordered_map<index_t, bool>>; // <job idx, "is actuall on path?">
+		bool dfs_critical_path(CriticalPath& path, const SGNode& start) const;
 		void update_critical_path();
 	};
 

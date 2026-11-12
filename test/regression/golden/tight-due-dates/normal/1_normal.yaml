@@ -155,13 +155,13 @@ results:
     initial-makespan: 1006.7287164002219
     initial-tardiness: 4940.5260333950873
   1_normal-N5-bpss-simulated-annealing: 
-    improved-makespan: 1003.6149313717642
-    improved-tardiness: 4937.269163275495
+    improved-makespan: 1006.7287164002219
+    improved-tardiness: 4940.5260333950873
     initial-makespan: 1006.7287164002219
     initial-tardiness: 4940.5260333950873
   1_normal-N5-bpss-tabu-search: 
-    improved-makespan: 1003.6149313717642
-    improved-tardiness: 4937.269163275495
+    improved-makespan: 1006.7287164002219
+    improved-tardiness: 4940.5260333950873
     initial-makespan: 1006.7287164002219
     initial-tardiness: 4940.5260333950873
   1_normal-N5-edd-none: 

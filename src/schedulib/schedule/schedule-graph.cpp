@@ -4,6 +4,7 @@
 #include <queue>
 #include <functional>
 #include <algorithm>
+#include <unordered_set>
 
 #include <schedulib/util/macros.hpp>
 #include <schedulib/util/error.hpp>
@@ -67,8 +68,11 @@ namespace sl::_internal
 			.row = stage_index,
 			.col = predecessor_job_index,
 		};
-
+		
 		SGNode new_node(job_index, stage_index, machine_index, std::move(job_data), std::move(pred_pos));
+		if (pred_pos != SGNode::null_pos) {
+			m_graph.at(pred_pos.row).at(pred_pos.col).set_successor(new_node.position());
+		}
 		new_node.critical_path_forward(r, finish);
 		stage.emplace(job_index, std::move(new_node));
 
@@ -156,14 +160,7 @@ namespace sl::_internal
 
     std::vector<NeighborhoodMove> ScheduleGraph::moves(const index_t stage, const Neighborhood neighborhood) const
     {
-		const static std::map<Neighborhood, std::function<std::vector<NeighborhoodMove>(const ScheduleGraph&, const index_t)>> func_map = {
-			{ Neighborhood::Complete, [](const ScheduleGraph& graph, const index_t) { return graph.all_moves(); } },
-			{ Neighborhood::Adjacent, [](const ScheduleGraph& graph, const index_t) { return graph.adjacent_moves(); } },
-			{ Neighborhood::N5, [](const ScheduleGraph& graph, const index_t stage) { return graph.n5_moves(stage); } },
-		};
-
-		switch (neighborhood)
-		{
+		switch (neighborhood) {
 		case Neighborhood::Complete:
 			return all_moves();
 		case Neighborhood::Adjacent:
@@ -214,6 +211,7 @@ namespace sl::_internal
 			moves.push_back({std::move(swaps)});
 		}
 
+		uniquify(moves);
 		return moves;
     }
 
@@ -244,6 +242,7 @@ namespace sl::_internal
 			}
 		}
 
+		uniquify(moves);
 		return moves;
 	}
 
@@ -275,6 +274,7 @@ namespace sl::_internal
 			}
 		}
 
+		uniquify(moves);
 		return moves;
 	}
 
@@ -317,6 +317,7 @@ namespace sl::_internal
 			}
 		}
 
+		uniquify(moves);
 		return moves;
     }
 
@@ -349,6 +350,7 @@ namespace sl::_internal
 			moves.push_back({std::move(swaps)});
 		}
 
+		uniquify(moves);
 		return moves;
     }
 
@@ -466,6 +468,11 @@ namespace sl::_internal
 		};
 	}
 
+	const SGNode& ScheduleGraph::from_position(const SGNode::Position& position) const {
+		if (!is_position_valid(position)) { return null_node; }
+		return m_graph.at(position.row).at(position.col);
+	}
+
 	SGNode& ScheduleGraph::from_position(const SGNode::Position& position) {
 		if (!is_position_valid(position)) { return null_node; }
 		return m_graph.at(position.row).at(position.col);
@@ -475,14 +482,37 @@ namespace sl::_internal
 	{
 		return 
 			!m_graph.empty() && 
+			position != SGNode::null_pos &&
 			position.row < m_graph.size() && 
 			position.col < m_graph[position.row].size();
+	}
+
+	bool ScheduleGraph::dfs_critical_path(CriticalPath& path, const SGNode& start) const {
+		if (start.position() == SGNode::null_pos || !start.is_critical()) {
+			return false;
+		}
+		const auto [i, j] = start.position();
+		if (start.down() == SGNode::null_pos && start.right() == SGNode::null_pos) {
+			path[i][j] = true;
+			return true; // no successor -> must be the finishing node
+		}
+		SL_ASSERT(i < path.size(), "i = {}", i);
+		SL_ASSERT(path[i].contains(j), "(i, j) = ({}, {})", i, j);
+		const bool on_path = dfs_critical_path(path, down(start)) || dfs_critical_path(path, right(start));
+		path[i][j] = on_path;
+		return on_path;
 	}
 
 	void ScheduleGraph::update_critical_path()
 	{
 		if (m_graph.empty()) { return; }
 		if (m_critical_path_cached && m_caching_enabled) { return; }
+
+		for (auto& stage : m_graph) {
+			for (auto& [_, node] : stage) {
+				node.reset_critical_path();
+			}
+		}
 
 		// find max makespan node
 		index_t Cmax_node_index = 0;
@@ -494,81 +524,104 @@ namespace sl::_internal
 			}
 		}
 
-		std::vector<nnull_shared_ptr<CriticalBlock>> critical_blocks_vec;
-
 		struct QueuedNode {
 			SGNode* node;
 			time_t time;
-			nnull_shared_ptr<CriticalBlock> critical_block;
 		};
 		
 		// backtrack
 		std::queue<QueuedNode> node_queue; // time received from child
+
+		CriticalPath critical_blocks(m_graph.size(), std::unordered_map<index_t, bool>{});
 		
-		auto push_children = [&node_queue, &critical_blocks_vec, this](const SGNode& node, nnull_shared_ptr<CriticalBlock>& critical_block) -> void {
+		auto push_children = [&node_queue, this](const SGNode& node) -> void {
 			const time_t time = node.job().setup_start;
 			if (node.left() != SGNode::null_pos) {
-				node_queue.push({&left(node), time, critical_block});
+				node_queue.push({&left(node), time});
 			}
 			if (node.up() != SGNode::null_pos) {
-				auto new_block = critical_blocks_vec.emplace_back(std::make_shared<CriticalBlock>(node.up().row, std::vector<index_t>{}));
-				node_queue.push({&up(node), time, new_block});
+				node_queue.push({&up(node), time});
 			}
 		};
 		
-		const index_t last_stage = m_graph.size() - 1;
-
-		{
-			auto& new_block = critical_blocks_vec.emplace_back(std::make_shared<CriticalBlock>(last_stage, std::vector<index_t>{}));
-			node_queue.push({&m_graph.back().at(Cmax_node_index), max_makespan, new_block});
-		}
+		node_queue.push({&m_graph.back().at(Cmax_node_index), max_makespan});
 
 		while (!node_queue.empty()) {
 			SL_ASSERT(node_queue.front().node);
 
-			auto [current, time, critical_block] = std::move(node_queue.front());
+			auto [current, time] = std::move(node_queue.front());
 			node_queue.pop();
 			
-			SGNode::Position node_pos = current->position();
+			const auto node_pos = current->position();
+			const auto& [stage, task] = node_pos;
 
 			if (*current == null_node || !is_position_valid(node_pos)) { 
 				continue; 
 			}
 
-			SL_ASSERT(critical_block);
 			SL_ASSERT(node_pos.row < m_graph.size());
-			SL_ASSERT(m_graph[node_pos.row].contains(node_pos.col));
+			SL_ASSERT(m_graph[stage].contains(task));
 			
 			current->critical_path_backward(time);
 			
 			if (current->is_critical()) {
-				critical_block->jobs.push_back(node_pos.col);
-				push_children(*current, critical_block);
+				critical_blocks[stage].insert({task, false});
+				push_children(*current);
 			}
 		}
 
-		critical_blocks_vec = std::ranges::to<std::vector>(critical_blocks_vec
-			| std::views::filter([](const nnull_shared_ptr<CriticalBlock>& block) -> bool { return !block->jobs.empty(); })
-			| std::views::reverse
-		);
-
-		for (auto& block : critical_blocks_vec) {
-			std::ranges::reverse(block->jobs);
+		// find starting nodes
+		for (const auto& [stage, node] : m_graph.front()) {
+			if (node.left() == SGNode::null_pos) {
+				dfs_critical_path(critical_blocks, node);
+			}
 		}
 
 		m_critical_blocks.clear();
-		for (const nnull_shared_ptr<CriticalBlock>& block : critical_blocks_vec) {
-			m_critical_blocks[block->stage].emplace_back(*block);
+		for (size_t s = 0; s < critical_blocks.size(); s++) {
+			const auto& row = critical_blocks[s];
+			SL_ASSERT(!row.empty());
+			std::vector<index_t> tasks = std::ranges::to<std::vector>(row | std::views::keys);
+			std::ranges::sort(tasks);
+			std::vector<index_t> buffer;
+			buffer.push_back(tasks[0]);
+			for (size_t i = 1; i < row.size(); i++) {
+				if (row.at(tasks[i])) {
+					buffer.push_back(tasks[i]);
+					// if (tasks[i] - tasks[i - 1] == 1) {
+					// 	buffer.push_back(tasks[i]);
+					// } else {
+					// 	m_critical_blocks[s].emplace_back(s, std::move(buffer));
+					// 	buffer.clear();
+					// 	buffer.push_back(tasks[i]);
+					// }
+				}
+			}
+			m_critical_blocks[s].emplace_back(s, std::move(buffer));
 		}
 
-		// there is some nasty bug in the logic above that duplicates blocks
-		// I'm kinda too tired to debug this, so we remove the duplicates
-		// TODO: actually fix the issue
-		for (auto& [stage, block] : m_critical_blocks) {
-			std::ranges::stable_sort(block);
-			const auto [first, last] = std::ranges::unique(block);
-			block.erase(first, last);
-		}
+		// critical_blocks_vec = std::ranges::to<std::vector>(critical_blocks_vec
+		// 	| std::views::filter([](const nnull_shared_ptr<CriticalBlock>& block) -> bool { return !block->jobs.empty(); })
+		// 	| std::views::reverse
+		// );
+
+		// for (auto& block : critical_blocks_vec) {
+		// 	std::ranges::reverse(block->jobs);
+		// }
+
+		// m_critical_blocks.clear();
+		// for (const nnull_shared_ptr<CriticalBlock>& block : critical_blocks_vec) {
+		// 	m_critical_blocks[block->stage].emplace_back(*block);
+		// }
+
+		// // there is some nasty bug in the logic above that duplicates blocks
+		// // I'm kinda too tired to debug this, so we remove the duplicates
+		// // TODO: actually fix the issue
+		// for (auto& [stage, block] : m_critical_blocks) {
+		// 	std::ranges::stable_sort(block);
+		// 	const auto [first, last] = std::ranges::unique(block);
+		// 	block.erase(first, last);
+		// }
 
 		m_critical_path_cached = true;
 	}

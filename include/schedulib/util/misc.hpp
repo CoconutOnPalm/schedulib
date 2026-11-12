@@ -3,6 +3,8 @@
 #include <cmath>
 #include <concepts>
 #include <filesystem>
+#include <ranges>
+#include <algorithm>
 
 #include "../global.hpp"
 #include "logger.hpp"
@@ -11,6 +13,13 @@ namespace sl
 {
 	namespace _internal
 	{
+		template <std::ranges::range RangeT>
+		void uniquify(RangeT& range) {
+			std::ranges::stable_sort(range);
+			const auto [first, last] = std::ranges::unique(range);
+			range.erase(first, last);
+		}
+
 		// Source - https://stackoverflow.com/a/253874
 		// Posted by mch, modified by community. See post 'Timeline' for change history
 		// Retrieved 2026-05-28, License - CC BY-SA 3.0
