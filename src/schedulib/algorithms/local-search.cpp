@@ -10,7 +10,7 @@
 
 namespace sl
 {
-	Schedule& Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, size_t depth, const double tardiness_weight, const double makespan_weight)
+	ImprovementDiagnostics Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, size_t depth, const double tardiness_weight, const double makespan_weight)
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
@@ -22,6 +22,12 @@ namespace sl
 			depth = m_prod_line->stage_count();
 		}
 
+		ImprovementDiagnostics diagnostics {
+			.ok = false,
+			.improvement_count = 0,
+			.iterations = 0,
+		};
+
 		m_schedule_graph->update();
 		const double entry_cost = cost(tardiness(), makespan());
 		double lowest_cost = entry_cost;
@@ -31,7 +37,7 @@ namespace sl
 		std::mutex update_mutex;
 
 		size_t stagnation = 0;
-		for (size_t i = 0; i < max_iterations; i++) {
+		for (size_t i = 0; i < max_iterations; i++, diagnostics.iterations++) {
 			SL_DEBUG("starting tabu search iteration [{}]", i);
 			double iteration_lowest_cost = std::numeric_limits<double>::max();
 
@@ -78,6 +84,7 @@ namespace sl
 				best_graph = std::make_unique<ScheduleGraph>(*best_iteration_graph);
 				lowest_cost = iteration_lowest_cost;
 				stagnation = 0;
+				diagnostics.improvement_count++;
 				SL_DEBUG("iteration [{}]: improvement", i);
 			} else if (++stagnation > stagnation_tolerance) {
 				SL_DEBUG("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
@@ -92,7 +99,8 @@ namespace sl
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
 		replace_graph(std::move(best_graph));
 
-		return *this;
+		diagnostics.ok = true;
+		return diagnostics;
 	}
 
 } // namespace sl

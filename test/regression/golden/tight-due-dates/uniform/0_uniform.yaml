@@ -185,7 +185,7 @@ results:
     initial-makespan: 349.9244020962729
     initial-tardiness: 58.625331761766745
   '0_uniform-Hybrid N5-erd-simulated-annealing': 
-    improved-makespan: 361.50072640278427
+    improved-makespan: 353.38514956087437
     improved-tardiness: 0.0
     initial-makespan: 349.9244020962729
     initial-tardiness: 58.625331761766745

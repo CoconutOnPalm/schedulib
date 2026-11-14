@@ -171,7 +171,7 @@ results:
     initial-tardiness: 1709.7631757760951
   '0_normal-Hybrid N5-edd-simulated-annealing': 
     improved-makespan: 262.0666969387641
-    improved-tardiness: 1655.9367989025873
+    improved-tardiness: 1652.5259645651122
     initial-makespan: 261.51048213876413
     initial-tardiness: 1709.7631757760951
   '0_normal-Hybrid N5-edd-tabu-search': 
@@ -186,7 +186,7 @@ results:
     initial-tardiness: 1717.5549265552972
   '0_normal-Hybrid N5-erd-simulated-annealing': 
     improved-makespan: 260.48362233876406
-    improved-tardiness: 1644.1938870580047
+    improved-tardiness: 1637.4719999984202
     initial-makespan: 261.51048213876408
     initial-tardiness: 1717.5549265552972
   '0_normal-Hybrid N5-erd-tabu-search': 

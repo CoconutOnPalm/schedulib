@@ -200,8 +200,8 @@ results:
     initial-makespan: 393.40203955744784
     initial-tardiness: 2585.2994141853919
   '5_normal-Hybrid N5-wlpt-simulated-annealing': 
-    improved-makespan: 389.14329845126753
-    improved-tardiness: 2507.3231795838174
+    improved-makespan: 389.14329845126747
+    improved-tardiness: 2502.9168507838172
     initial-makespan: 393.40203955744784
     initial-tardiness: 2585.2994141853919
   '5_normal-Hybrid N5-wlpt-tabu-search': 

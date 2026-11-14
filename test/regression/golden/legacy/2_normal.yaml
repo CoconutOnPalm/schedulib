@@ -216,7 +216,7 @@ results:
     initial-tardiness: 3120.1531865845641
   '2_normal-Hybrid N5-wspt-simulated-annealing': 
     improved-makespan: 329.86226469894103
-    improved-tardiness: 3066.8161431250924
+    improved-tardiness: 3061.8846425125207
     initial-makespan: 337.55494466490188
     initial-tardiness: 3120.1531865845641
   '2_normal-Hybrid N5-wspt-tabu-search': 

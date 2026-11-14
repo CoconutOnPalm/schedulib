@@ -185,8 +185,8 @@ results:
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   '1_uniform-Hybrid N5-erd-simulated-annealing': 
-    improved-makespan: 681.7158059615532
-    improved-tardiness: 58.468473157936671
+    improved-makespan: 681.01844743780578
+    improved-tardiness: 56.376397586694509
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   '1_uniform-Hybrid N5-erd-tabu-search': 
@@ -200,8 +200,8 @@ results:
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   '1_uniform-Hybrid N5-wlpt-simulated-annealing': 
-    improved-makespan: 757.15204944061122
-    improved-tardiness: 858.39139532427407
+    improved-makespan: 741.50859823555243
+    improved-tardiness: 834.39978675184136
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   '1_uniform-Hybrid N5-wlpt-tabu-search': 

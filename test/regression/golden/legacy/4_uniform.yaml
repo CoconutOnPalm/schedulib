@@ -156,7 +156,7 @@ results:
     initial-tardiness: 2782.9389344895098
   '4_uniform-Hybrid N5-bpss-simulated-annealing': 
     improved-makespan: 273.90029384738017
-    improved-tardiness: 2423.4176605561352
+    improved-tardiness: 2422.6043114116605
     initial-makespan: 305.31048511500575
     initial-tardiness: 2782.9389344895098
   '4_uniform-Hybrid N5-bpss-tabu-search': 
