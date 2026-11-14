@@ -28,7 +28,7 @@ namespace sl
 			depth = m_prod_line->stage_count();
 		}
 
-		if (float_invalid(initial_temperature) || initial_temperature <= 1.0) {
+		if (float_invalid(initial_temperature)) {
 			SL_ERROR("Simulated annealing: invalid initial temperature T={}", initial_temperature);
 			return *this;
 		}
