@@ -75,7 +75,7 @@ namespace sl
 		TabuList tabu_list{tabu_size};
 
 		size_t stagnation = 0;
-		for (size_t i = 0; i < max_iterations; i++, diagnostics.improvement_count++) {
+		for (size_t i = 0; i < max_iterations; i++, diagnostics.iterations++) {
 			SL_DEBUG("starting tabu search iteration [{}]", i);
 			double iteration_lowest_cost = std::numeric_limits<double>::max();
 
