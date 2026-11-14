@@ -90,7 +90,7 @@ target_compile_definitions(gtests PRIVATE UNITTEST)
 # regression tests
 add_executable(regression-tests test/regression/regression-tests.cpp)
 target_compile_options(regression-tests PRIVATE ${FLAGS_RELEASE})
-target_link_libraries(regression-tests PRIVATE schedulib GTest::gtest_main GTest::gmock tomlplusplus::tomlplusplus)
+target_link_libraries(regression-tests PRIVATE schedulib_dbg GTest::gtest_main GTest::gmock tomlplusplus::tomlplusplus)
 
 
 include(GoogleTest)

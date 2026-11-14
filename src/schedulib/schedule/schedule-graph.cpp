@@ -14,10 +14,11 @@ namespace sl::_internal
 {
 
 	ScheduleGraph::ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs, const std::span<const index_t> order)
-		: m_graph(stage_count, std::unordered_map<index_t, SGNode>{})
+		: m_stage_count(stage_count)
+		, m_graph(stage_count, std::unordered_map<index_t, SGNode>{})
 		, m_jobs(jobs)
 		, m_order(stage_count, std::ranges::to<std::vector>(order))
-		, null_node(null_index, null_index, null_index, SGNode::JobData(0, 0, 0, 0, 0, Job(0, "", 0, 0, 0)), SGNode::Position{})
+		, null_node(null_index, null_index, null_index, SGNode::JobData(0, 0, 0, 0, 0, Job(0, "", 0, 0, 0)), SGNode::Position{}, stage_count)
 	{}
 
 	// @return task finish time
@@ -25,7 +26,7 @@ namespace sl::_internal
 	{
 		m_critical_path_cached = false;
 		SL_SOFT_ASSERT(job_index != null_index, ErrorCode::NULL_INDEX, "job index is null");
-		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
+		SL_SOFT_ASSERT(stage_index < m_stage_count, ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_stage_count);
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 
 		auto& stage = m_graph[stage_index];
@@ -69,7 +70,7 @@ namespace sl::_internal
 			.col = predecessor_job_index,
 		};
 		
-		SGNode new_node(job_index, stage_index, machine_index, std::move(job_data), std::move(pred_pos));
+		SGNode new_node(job_index, stage_index, machine_index, std::move(job_data), std::move(pred_pos), m_stage_count);
 		if (pred_pos != SGNode::null_pos) {
 			m_graph.at(pred_pos.row).at(pred_pos.col).set_successor(new_node.position());
 		}
@@ -82,12 +83,12 @@ namespace sl::_internal
 
 	void ScheduleGraph::clear_stages(const index_t first_cleared_stage, const std::span<const index_t> order)
 	{
-		if (first_cleared_stage >= m_graph.size()) {
-			SL_INTERNAL_ERROR("Clearing stage [{}] out of bounds [0,{})", first_cleared_stage, m_graph.size());
+		if (first_cleared_stage >= m_stage_count) {
+			SL_INTERNAL_ERROR("Clearing stage [{}] out of bounds [0,{})", first_cleared_stage, m_stage_count);
 			return;
 		}
 
-		for (index_t i = first_cleared_stage; i < m_graph.size(); i++) {
+		for (index_t i = first_cleared_stage; i < m_stage_count; i++) {
 			m_graph[i].clear();
 			m_order[i] = std::ranges::to<std::vector>(order);
 		}
@@ -101,7 +102,7 @@ namespace sl::_internal
 
 	std::expected<time_t, Error> ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const
 	{
-		SL_SOFT_ASSERT(stage_index < m_graph.size(), ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_graph.size());
+		SL_SOFT_ASSERT(stage_index < m_stage_count, ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_stage_count);
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 
 		const auto node_itr = m_graph[stage_index].find(job_index);
@@ -116,7 +117,7 @@ namespace sl::_internal
 	{
 		if (m_graph.empty()) { return 0; }
 
-		const size_t last_stage = m_graph.size() - 1;
+		const size_t last_stage = m_stage_count - 1;
 
 		// last stage may contain multiple machines - search the entire stage
 		time_t Cmax = std::numeric_limits<time_t>::min();
@@ -131,7 +132,7 @@ namespace sl::_internal
 		SL_SOFT_ASSERT(!m_graph.empty(), ErrorCode::TARGET_EMPTY, "schedule graph is empty");
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 	
-		const size_t stage_index = m_graph.size() - 1;
+		const size_t stage_index = m_stage_count - 1;
 		const auto node_itr = m_graph[stage_index].find(job_index);
 		SL_SOFT_ASSERT(node_itr != m_graph[stage_index].end(), ErrorCode::DOMAIN_ERROR, "job '{}' not found at stage '{}'", job_index, stage_index);
 
@@ -142,7 +143,7 @@ namespace sl::_internal
 	double ScheduleGraph::tardiness() const
 	{
 		if (m_graph.empty()) { return 0; }
-		const size_t last_stage = m_graph.size() - 1;
+		const size_t last_stage = m_stage_count - 1;
 		
 		double sum = 0.0;
 		for (index_t job_index : m_order[last_stage]) {
@@ -199,11 +200,14 @@ namespace sl::_internal
 					begin = i;
 				} else if (jobs.back() == m_order[stage][i]) {
 					end = i;
-					break;
 				}
 			}
 			SL_ASSERT(begin != null_index);
 			SL_ASSERT(end != null_index);
+			
+			if (begin > end) {
+				std::swap(begin, end);
+			}
 
 			std::vector<NeighborhoodMove::Swap> swaps;
 			swaps.reserve(end - begin - 1);
@@ -235,7 +239,6 @@ namespace sl::_internal
 				} else if (jobs.back() == m_order[stage][i]) {
 					SL_ASSERT(i > 0);
 					right_swap = { i, i - 1 };
-					break;
 				}
 			}
 			moves.push_back({{left_swap}});
@@ -266,7 +269,6 @@ namespace sl::_internal
 				} else if (jobs.back() == m_order[stage][i]) {
 					SL_ASSERT(i > 0);
 					right_swap = { i, i - 1 };
-					break;
 				}
 			}
 			if (jobs.size() > 2) {
@@ -299,7 +301,6 @@ namespace sl::_internal
 					front = { i, i + 1, i + 2 };
 				} else if (jobs.back() == m_order[stage][i] && i >= 2) {
 					back = { i, i - 1, i - 2 };
-					break;
 				}
 			}
 			if (std::ranges::any_of(front, [](const index_t i) { return i == null_index; })) {
@@ -330,7 +331,7 @@ namespace sl::_internal
 		std::vector<NeighborhoodMove> moves;
 		const auto& blocks = m_critical_blocks.at(stage);
 		for (const auto& [stage, jobs] : blocks) {
-			if (jobs.size() < 2) { 
+			if (jobs.size() < 2) {
 				continue; 
 			}
 			index_t begin{null_index}, end{null_index};
@@ -339,11 +340,14 @@ namespace sl::_internal
 					begin = i;
 				} else if (jobs.back() == m_order[stage][i]) {
 					end = i;
-					break;
 				}
 			}
 			SL_ASSERT(begin != null_index);
 			SL_ASSERT(end != null_index);
+			
+			if (begin > end) {
+				std::swap(begin, end);
+			}
 
 			std::vector<NeighborhoodMove::Swap> swaps;
 			for (size_t i = begin; i < end; i += 2) {
@@ -445,7 +449,7 @@ namespace sl::_internal
 		};
 
 		toml::array t_schedule;
-		for (size_t i = 0; i < m_graph.size(); i++) {
+		for (size_t i = 0; i < m_stage_count; i++) {
 			const Stage& stage = prod_line->at(i);
 			toml::array t_stage_schedule;
 			for (const auto& [j, node] : m_graph[i]) {
@@ -492,21 +496,23 @@ namespace sl::_internal
 		return 
 			!m_graph.empty() && 
 			position != SGNode::null_pos &&
-			position.row < m_graph.size() && 
+			position.row < m_stage_count && 
 			position.col < m_graph[position.row].size();
 	}
 
 	bool ScheduleGraph::dfs_critical_path(CriticalPath& path, const SGNode& start) const {
-		if (start.position() == SGNode::null_pos || !start.is_critical()) {
+		if (start.is_null()) {
 			return false;
 		}
 		const auto [i, j] = start.position();
 		if (start.down() == SGNode::null_pos && start.right() == SGNode::null_pos) {
 			path[i][j] = true;
 			return true; // no successor -> must be the finishing node
+		} else if (!start.is_critical()) {
+			return false;
 		}
 		SL_ASSERT(i < path.size(), "i = {}", i);
-		SL_ASSERT(path[i].contains(j), "(i, j) = ({}, {})", i, j);
+		SL_ASSERT(j < path[i].size(), "(i, j) = ({}, {}), size={}", i, j, path[i].size());
 		const bool on_path = dfs_critical_path(path, down(start)) || dfs_critical_path(path, right(start));
 		path[i][j] = on_path;
 		return on_path;
@@ -541,7 +547,7 @@ namespace sl::_internal
 		// backtrack
 		std::queue<QueuedNode> node_queue; // time received from child
 
-		CriticalPath critical_blocks(m_graph.size(), std::unordered_map<index_t, bool>{});
+		CriticalPath critical_blocks(m_stage_count, std::vector<bool>(m_jobs.size(), false));
 		
 		auto push_children = [&node_queue, this](const SGNode& node) -> void {
 			const time_t time = node.job().setup_start;
@@ -568,13 +574,12 @@ namespace sl::_internal
 				continue; 
 			}
 
-			SL_ASSERT(node_pos.row < m_graph.size());
+			SL_ASSERT(node_pos.row < m_stage_count);
 			SL_ASSERT(m_graph[stage].contains(task));
 			
 			current->critical_path_backward(time);
 			
 			if (current->is_critical()) {
-				critical_blocks[stage].insert({task, false});
 				push_children(*current);
 			}
 		}
@@ -587,49 +592,32 @@ namespace sl::_internal
 		}
 
 		m_critical_blocks.clear();
-		for (size_t s = 0; s < critical_blocks.size(); s++) {
-			const auto& row = critical_blocks[s];
-			SL_ASSERT(!row.empty());
-			std::vector<index_t> tasks = std::ranges::to<std::vector>(row | std::views::keys);
-			std::ranges::sort(tasks);
+		for (size_t i = 0; i < critical_blocks.size(); i++) {
 			std::vector<index_t> buffer;
-			buffer.push_back(tasks[0]);
-			for (size_t i = 1; i < row.size(); i++) {
-				if (row.at(tasks[i])) {
-					buffer.push_back(tasks[i]);
-					// if (tasks[i] - tasks[i - 1] == 1) {
-					// 	buffer.push_back(tasks[i]);
-					// } else {
-					// 	m_critical_blocks[s].emplace_back(s, std::move(buffer));
-					// 	buffer.clear();
-					// 	buffer.push_back(tasks[i]);
-					// }
+			for (size_t j = 0; j < m_order[i].size(); j++) {
+				if (critical_blocks[i][m_order[i][j]]) {
+					// sometimes it may happen that there are two blocks of one element, in paths like
+					// --+---+ 
+					//   |   |    // <- double block
+					//   |   |    // <- double block
+					//   +---+---
+					// we should, theoretically, check for it to prevent registering suboptimal swaps
+					buffer.push_back(m_order[i][j]);
 				}
 			}
-			m_critical_blocks[s].emplace_back(s, std::move(buffer));
+			m_critical_blocks[i].emplace_back(i, std::move(buffer));
 		}
-
-		// critical_blocks_vec = std::ranges::to<std::vector>(critical_blocks_vec
-		// 	| std::views::filter([](const nnull_shared_ptr<CriticalBlock>& block) -> bool { return !block->jobs.empty(); })
-		// 	| std::views::reverse
-		// );
-
-		// for (auto& block : critical_blocks_vec) {
-		// 	std::ranges::reverse(block->jobs);
-		// }
-
-		// m_critical_blocks.clear();
-		// for (const nnull_shared_ptr<CriticalBlock>& block : critical_blocks_vec) {
-		// 	m_critical_blocks[block->stage].emplace_back(*block);
-		// }
-
-		// // there is some nasty bug in the logic above that duplicates blocks
-		// // I'm kinda too tired to debug this, so we remove the duplicates
-		// // TODO: actually fix the issue
-		// for (auto& [stage, block] : m_critical_blocks) {
-		// 	std::ranges::stable_sort(block);
-		// 	const auto [first, last] = std::ranges::unique(block);
-		// 	block.erase(first, last);
+		// 	const auto& row = critical_blocks[s];
+		// 	SL_ASSERT(!row.empty());
+		// 	std::vector<index_t> buffer;
+		// 	for (size_t i = 1; i < row.size(); i++) {
+		// 		if (row.at(tasks[i])) {
+		// 			
+		// 			// but fuck it, we ball
+		// 			buffer.push_back(tasks[i]);
+		// 		}
+		// 	}
+		// 	m_critical_blocks[s].emplace_back(s, std::move(buffer));
 		// }
 
 		m_critical_path_cached = true;

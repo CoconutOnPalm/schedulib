@@ -66,6 +66,7 @@ namespace sl::_internal
 	{
 	private:
 
+		const size_t m_stage_count;
 		std::vector<std::unordered_map<index_t, SGNode>> m_graph; // need const-time access
 		const std::vector<Job>& m_jobs; // guaranteed not to change, lifetime OK
 		std::vector<std::vector<index_t>> m_order; // topological order in each stage
@@ -125,7 +126,7 @@ namespace sl::_internal
 		inline SGNode& down(const SGNode& node)  { return from_position(node.down());  }
 
 		bool is_position_valid(const SGNode::Position& position) const;
-		using CriticalPath = std::vector<std::unordered_map<index_t, bool>>; // <job idx, "is actuall on path?">
+		using CriticalPath = std::vector<std::vector<bool>>; // <job idx, "is actuall on path?">
 		bool dfs_critical_path(CriticalPath& path, const SGNode& start) const;
 		void update_critical_path();
 	};

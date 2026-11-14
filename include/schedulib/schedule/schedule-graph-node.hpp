@@ -106,7 +106,7 @@ namespace sl::_internal
 
 		const index_t m_job_index {};
 		const index_t m_stage_index {};
-		const index_t m_max_stage {};
+		const index_t m_stage_count {};
 		const index_t m_machine_index { null_index };
 		
 		Position m_position;
@@ -120,7 +120,7 @@ namespace sl::_internal
 
 	public:
 
-		SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, JobData&& job_data, Position&& predecessor);
+		SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, JobData&& job_data, Position&& predecessor, const size_t stage_count);
 		~SGNode() = default;
 
 		void set_successor(const Position& child) { m_right_child = child; }
@@ -131,6 +131,7 @@ namespace sl::_internal
 
 		inline const JobData& job() const { return m_job_data; }
 
+		inline bool is_null() const { return m_position == null_pos; }
 		inline Position position() const { return m_position; }
 		inline Position left() const { return m_left_parent; }
 		inline Position up() const { 
@@ -144,7 +145,7 @@ namespace sl::_internal
 		}
 		inline Position right() const { return m_right_child; }
 		inline Position down() const {
-			if (stage_index() < m_max_stage || stage_index() == null_index) {
+			if (stage_index() + 1 >= m_stage_count || stage_index() == null_index) {
 				return null_pos;
 			}
 			return Position {

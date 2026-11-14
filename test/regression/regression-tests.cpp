@@ -90,7 +90,7 @@ protected:
 		sl::Neighborhood::CE3P,
 		sl::Neighborhood::CT,
 		sl::Neighborhood::ICT,
-		sl::Neighborhood::HybridN5,
+		// sl::Neighborhood::HybridN5,
 		// sl::Neighborhood::Complete, 
 	};
 

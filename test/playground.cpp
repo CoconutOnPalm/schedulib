@@ -28,26 +28,43 @@ void test(const std::string_view test_name, sl::Schedule&& schedule, const std::
 using namespace sl::_internal;
 
 int main(const int argc, const char* const argv[])
-{
-	{
-		const auto solver = sl::load_from_file("2.yaml").value();
-		auto schedule = solver.wlpt();
-		schedule.dump_to_file("graph.yaml");
-		schedule.tabu_search(sl::Neighborhood::N5, 100, 10, 7, 0, 0.0, 1.0);
-		schedule.dump_to_file("invalid.yaml");
-		// return 0;
-	}
-	
+{	
 	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Debug);
 	if (argc == 2) {
 		// sl::options::max_threads = std::thread::hardware_concurrency() / 2;
 		std::chrono::high_resolution_clock clock;
 		const auto start = clock.now();
 		std::filesystem::path path = argv[1];
-		auto hfs = sl::load_from_file<sl::YamlSerializer>(std::move(path)).value();
-		auto schedule = hfs.random(std::mt19937_64{0});
+		auto solver = sl::load_from_file(std::move(path)).value();
+		auto schedule = solver.bpss();
+		SL_INFO("makespan: {}", schedule.makespan());
+		SL_INFO("tardiness: {}", schedule.tardiness());
 		// schedule.simulated_annealing(sl::Neighborhood::Adjacent, 1000, 5, 100.0, 0.95);
-		schedule.tabu_search(sl::Neighborhood::CT, 1000, 5, 7);
+		// SL_DEBUG("N5");
+		// schedule.tabu_search(sl::Neighborhood::N5, 10, 5, 7, 0, 1.0, 0.0);
+		// SL_DEBUG("ICT");
+		// schedule.tabu_search(sl::Neighborhood::ICT, 10, 5, 7, 0, 1.0, 0.0);
+		// SL_DEBUG("HN5");
+		// schedule.tabu_search(sl::Neighborhood::HybridN5, 10, 5, 7, 0, 1.0, 0.0);
+		// SL_DEBUG("CT");
+		// schedule.tabu_search(sl::Neighborhood::CT, 10, 5, 7, 0, 1.0, 0.0);
+		// SL_DEBUG("ECET");
+		// schedule.tabu_search(sl::Neighborhood::ECET, 10, 5, 7, 0, 1.0, 0.0);
+		// SL_DEBUG("CE3P");
+		// schedule.tabu_search(sl::Neighborhood::CE3P, 10, 5, 7, 0, 1.0, 0.0);
+
+		SL_DEBUG("N5");
+		schedule.simulated_annealing(sl::Neighborhood::N5, 10, 5, 15, 0.98, 0, 1.0, 0.0);
+		SL_DEBUG("ICT");
+		schedule.simulated_annealing(sl::Neighborhood::ICT, 10, 5, 15, 0.98, 0, 1.0, 0.0);
+		SL_DEBUG("HN5");
+		schedule.simulated_annealing(sl::Neighborhood::HybridN5, 10, 5, 15, 0.98, 0, 1.0, 0.0);
+		SL_DEBUG("CT");
+		schedule.simulated_annealing(sl::Neighborhood::CT, 10, 5, 15, 0.98, 0, 1.0, 0.0);
+		SL_DEBUG("ECET");
+		schedule.simulated_annealing(sl::Neighborhood::ECET, 10, 5, 15, 0.98, 0, 1.0, 0.0);
+		SL_DEBUG("CE3P");
+		schedule.simulated_annealing(sl::Neighborhood::CE3P, 10, 5, 15, 0.98, 0, 1.0, 0.0);
 		const auto end = clock.now();
 		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
 		SL_INFO("makespan: {}", schedule.makespan());

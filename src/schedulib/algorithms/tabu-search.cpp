@@ -89,7 +89,7 @@ namespace sl
 				
 				std::vector<std::future<void>> threads;
 				threads.reserve(moves.size());
-				BS::thread_pool pool{options::max_threads};
+				BS::thread_pool pool{std::min(options::max_threads, moves.size())};
 
 				for (size_t index; const auto& move : moves) {
 					threads.emplace_back(pool.submit_task([&, index, move]() -> void {
