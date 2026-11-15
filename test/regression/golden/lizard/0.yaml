@@ -70,7 +70,7 @@ results:
     initial-makespan: 154037.21174231241
     initial-tardiness: 16288.526705866443
   0-CE3P-wspt-tabu-search: 
-    improved-makespan: 141427.17335462003
+    improved-makespan: 142855.22209645182
     improved-tardiness: 15526.042741876183
     initial-makespan: 154037.21174231241
     initial-tardiness: 16288.526705866443
@@ -130,8 +130,8 @@ results:
     initial-makespan: 138283.02691119374
     initial-tardiness: 802816.16341102519
   0-CT-wlpt-tabu-search: 
-    improved-makespan: 138283.02691119374
-    improved-tardiness: 802816.16341102519
+    improved-makespan: 135177.06862955872
+    improved-tardiness: 771756.58059467515
     initial-makespan: 138283.02691119374
     initial-tardiness: 802816.16341102519
   0-CT-wspt-none: 
@@ -141,12 +141,12 @@ results:
     initial-tardiness: 16288.526705866443
   0-CT-wspt-simulated-annealing: 
     improved-makespan: 154037.21174231241
-    improved-tardiness: 16288.526705866443
+    improved-tardiness: 12827.64065186317
     initial-makespan: 154037.21174231241
     initial-tardiness: 16288.526705866443
   0-CT-wspt-tabu-search: 
-    improved-makespan: 154037.21174231241
-    improved-tardiness: 16288.526705866443
+    improved-makespan: 143312.81432057291
+    improved-tardiness: 0.0
     initial-makespan: 154037.21174231241
     initial-tardiness: 16288.526705866443
   0-ICT-bpss-none: 
@@ -215,13 +215,13 @@ results:
     initial-makespan: 154037.21174231241
     initial-tardiness: 16288.526705866443
   0-ICT-wspt-simulated-annealing: 
-    improved-makespan: 152367.11099967855
-    improved-tardiness: 11132.697876786799
+    improved-makespan: 154037.21174231241
+    improved-tardiness: 15983.634965997277
     initial-makespan: 154037.21174231241
     initial-tardiness: 16288.526705866443
   0-ICT-wspt-tabu-search: 
     improved-makespan: 152367.11099967855
-    improved-tardiness: 11132.697876786799
+    improved-tardiness: 11788.971115227498
     initial-makespan: 154037.21174231241
     initial-tardiness: 16288.526705866443
   0-N5-bpss-none: 

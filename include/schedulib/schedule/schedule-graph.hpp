@@ -35,8 +35,9 @@ namespace sl
 
 namespace sl::_internal
 {
-	struct CriticalBlock
-	{
+	struct CriticalBlock {
+		CriticalBlock(const index_t stage) : stage{stage} {}
+		
 		index_t stage;
 		std::vector<index_t> jobs;
 
@@ -56,6 +57,7 @@ namespace sl::_internal
 			friend auto operator<=>(const Swap&, const Swap&) = default;
 			friend bool operator==(const Swap&, const Swap&) = default;
 		};
+		
 		std::vector<Swap> swaps;
 
 		friend auto operator<=>(const NeighborhoodMove&, const NeighborhoodMove&) = default;
@@ -73,7 +75,7 @@ namespace sl::_internal
 		mutable bool m_critical_path_cached { false }; // critical path cached? 
 		bool m_caching_enabled { true };
 
-		std::unordered_map<index_t, std::vector<CriticalBlock>> m_critical_blocks;
+		std::vector<CriticalBlock> m_critical_blocks;
 
 		SGNode null_node;
 
@@ -113,17 +115,17 @@ namespace sl::_internal
 		std::vector<NeighborhoodMove> all_moves(const index_t = {}) const;
 		std::vector<NeighborhoodMove> hybrid_n5_moves(const index_t stage) const;
 
-		const SGNode& from_position(const SGNode::Position& position) const;
-		inline const SGNode& left(const SGNode& node) const  { return from_position(node.left());  }
-		inline const SGNode& right(const SGNode& node) const { return from_position(node.right()); }
-		inline const SGNode& up(const SGNode& node) const    { return from_position(node.up());    }
-		inline const SGNode& down(const SGNode& node) const  { return from_position(node.down());  }
+		const SGNode& node_at(const SGNode::Position& position) const;
+		inline const SGNode& left(const SGNode& node) const  { return node_at(node.left());  }
+		inline const SGNode& right(const SGNode& node) const { return node_at(node.right()); }
+		inline const SGNode& up(const SGNode& node) const    { return node_at(node.up());    }
+		inline const SGNode& down(const SGNode& node) const  { return node_at(node.down());  }
 
-		SGNode& from_position(const SGNode::Position& position);
-		inline SGNode& left(const SGNode& node)  { return from_position(node.left());  }
-		inline SGNode& right(const SGNode& node) { return from_position(node.right()); }
-		inline SGNode& up(const SGNode& node)    { return from_position(node.up());    }
-		inline SGNode& down(const SGNode& node)  { return from_position(node.down());  }
+		SGNode& node_at(const SGNode::Position& position);
+		inline SGNode& left(const SGNode& node)  { return node_at(node.left());  }
+		inline SGNode& right(const SGNode& node) { return node_at(node.right()); }
+		inline SGNode& up(const SGNode& node)    { return node_at(node.up());    }
+		inline SGNode& down(const SGNode& node)  { return node_at(node.down());  }
 
 		bool is_position_valid(const SGNode::Position& position) const;
 		using CriticalPath = std::vector<std::vector<bool>>; // <job idx, "is actuall on path?">

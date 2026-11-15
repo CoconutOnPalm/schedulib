@@ -65,8 +65,8 @@ results:
     initial-makespan: 55.553683695229999
     initial-tardiness: 235.81404588229776
   8_uniform-CE3P-wspt-simulated-annealing: 
-    improved-makespan: 53.212128191433216
-    improved-tardiness: 228.75118093879692
+    improved-makespan: 55.553683695229999
+    improved-tardiness: 235.81404588229776
     initial-makespan: 55.553683695229999
     initial-tardiness: 235.81404588229776
   8_uniform-CE3P-wspt-tabu-search: 

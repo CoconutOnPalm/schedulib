@@ -160,8 +160,8 @@ results:
     initial-makespan: 102.5
     initial-tardiness: 166.5
   pinedo-ICT-bpss-tabu-search: 
-    improved-makespan: 96.5
-    improved-tardiness: 163.5
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
     initial-makespan: 102.5
     initial-tardiness: 166.5
   pinedo-ICT-edd-none: 
@@ -220,8 +220,8 @@ results:
     initial-makespan: 102.5
     initial-tardiness: 166.5
   pinedo-ICT-wspt-tabu-search: 
-    improved-makespan: 96.5
-    improved-tardiness: 163.5
+    improved-makespan: 102.5
+    improved-tardiness: 166.5
     initial-makespan: 102.5
     initial-tardiness: 166.5
   pinedo-N5-bpss-none: 

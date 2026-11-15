@@ -110,12 +110,12 @@ results:
     initial-makespan: 149908.61916251984
     initial-tardiness: 0.0
   1-CT-erd-simulated-annealing: 
-    improved-makespan: 149908.61916251984
+    improved-makespan: 149710.66110581352
     improved-tardiness: 0.0
     initial-makespan: 149908.61916251984
     initial-tardiness: 0.0
   1-CT-erd-tabu-search: 
-    improved-makespan: 149908.61916251984
+    improved-makespan: 149710.66110581352
     improved-tardiness: 0.0
     initial-makespan: 149908.61916251984
     initial-tardiness: 0.0

@@ -112,6 +112,7 @@ namespace sl::_internal
 		Position m_position;
 		Position m_left_parent {};
 		Position m_right_child {};
+		size_t m_in_order_index {};
 		
 		JobData m_job_data;
 		CriticalPath m_critical_path;
@@ -120,7 +121,7 @@ namespace sl::_internal
 
 	public:
 
-		SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, JobData&& job_data, Position&& predecessor, const size_t stage_count);
+		SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, JobData&& job_data, Position&& predecessor, const index_t in_order_index, const size_t stage_count);
 		~SGNode() = default;
 
 		void set_successor(const Position& child) { m_right_child = child; }
@@ -153,6 +154,7 @@ namespace sl::_internal
 				.col = m_job_index,
 			};
 		}
+		inline index_t in_order_index() const { return m_in_order_index; }
 
 		inline time_t makespan() const { return m_job_data.finish; }
 		inline double tardiness() const { return m_job_data.weight * std::max(makespan() - m_job_data.due_date, 0.0); }

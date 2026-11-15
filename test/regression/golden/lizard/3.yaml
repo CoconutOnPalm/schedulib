@@ -25,7 +25,7 @@ results:
     initial-makespan: 129098.9808791426
     initial-tardiness: 0.0
   3-CE3P-edd-tabu-search: 
-    improved-makespan: 129036.80630362251
+    improved-makespan: 129068.75563605801
     improved-tardiness: 0.0
     initial-makespan: 129098.9808791426
     initial-tardiness: 0.0
@@ -95,12 +95,12 @@ results:
     initial-makespan: 129098.9808791426
     initial-tardiness: 0.0
   3-CT-edd-simulated-annealing: 
-    improved-makespan: 129095.90667551443
+    improved-makespan: 129081.41487041685
     improved-tardiness: 0.0
     initial-makespan: 129098.9808791426
     initial-tardiness: 0.0
   3-CT-edd-tabu-search: 
-    improved-makespan: 129095.90667551443
+    improved-makespan: 129068.75563605801
     improved-tardiness: 0.0
     initial-makespan: 129098.9808791426
     initial-tardiness: 0.0

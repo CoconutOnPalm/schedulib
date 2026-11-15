@@ -110,13 +110,13 @@ results:
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   1_uniform-CT-erd-simulated-annealing: 
-    improved-makespan: 769.28694609636489
-    improved-tardiness: 1056.8790693233811
+    improved-makespan: 737.59469752773373
+    improved-tardiness: 769.74091785841699
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   1_uniform-CT-erd-tabu-search: 
-    improved-makespan: 769.28694609636489
-    improved-tardiness: 1056.8790693233811
+    improved-makespan: 716.07438748986476
+    improved-tardiness: 537.95001963176333
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   1_uniform-CT-wlpt-none: 
@@ -125,13 +125,13 @@ results:
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   1_uniform-CT-wlpt-simulated-annealing: 
-    improved-makespan: 798.45992389726689
-    improved-tardiness: 1742.6850649765411
+    improved-makespan: 741.50859823555243
+    improved-tardiness: 834.39978675184136
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   1_uniform-CT-wlpt-tabu-search: 
-    improved-makespan: 798.45992389726689
-    improved-tardiness: 1742.6850649765411
+    improved-makespan: 812.66578664230201
+    improved-tardiness: 1682.5340422323507
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   1_uniform-CT-wspt-none: 
@@ -140,13 +140,13 @@ results:
     initial-makespan: 901.15036752770266
     initial-tardiness: 2581.6773292570842
   1_uniform-CT-wspt-simulated-annealing: 
-    improved-makespan: 825.7360091413384
-    improved-tardiness: 1663.9277334815727
+    improved-makespan: 796.74510329584575
+    improved-tardiness: 1432.0004867176317
     initial-makespan: 901.15036752770266
     initial-tardiness: 2581.6773292570842
   1_uniform-CT-wspt-tabu-search: 
-    improved-makespan: 825.7360091413384
-    improved-tardiness: 1663.9277334815727
+    improved-makespan: 863.35067220609358
+    improved-tardiness: 2064.1029639987551
     initial-makespan: 901.15036752770266
     initial-tardiness: 2581.6773292570842
   1_uniform-ICT-bpss-none: 
@@ -185,13 +185,13 @@ results:
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   1_uniform-ICT-erd-simulated-annealing: 
-    improved-makespan: 755.19557961114651
-    improved-tardiness: 926.49318181295439
+    improved-makespan: 740.00034239315596
+    improved-tardiness: 770.04740657860089
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   1_uniform-ICT-erd-tabu-search: 
-    improved-makespan: 736.81900661665895
-    improved-tardiness: 740.58701469218545
+    improved-makespan: 724.32040330702227
+    improved-tardiness: 650.58780711833424
     initial-makespan: 769.28694609636489
     initial-tardiness: 1056.8790693233811
   1_uniform-ICT-wlpt-none: 
@@ -200,13 +200,13 @@ results:
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   1_uniform-ICT-wlpt-simulated-annealing: 
-    improved-makespan: 812.73779208238363
-    improved-tardiness: 1795.439516734989
+    improved-makespan: 806.25990908551148
+    improved-tardiness: 1573.3183227611771
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   1_uniform-ICT-wlpt-tabu-search: 
-    improved-makespan: 812.73779208238363
-    improved-tardiness: 1795.439516734989
+    improved-makespan: 812.66578664230201
+    improved-tardiness: 1682.5340422323507
     initial-makespan: 855.69993926443431
     initial-tardiness: 2181.00249155349
   1_uniform-ICT-wspt-none: 
@@ -215,13 +215,13 @@ results:
     initial-makespan: 901.15036752770266
     initial-tardiness: 2581.6773292570842
   1_uniform-ICT-wspt-simulated-annealing: 
-    improved-makespan: 863.5326938249616
-    improved-tardiness: 2066.2872234251713
+    improved-makespan: 863.35067220609358
+    improved-tardiness: 2064.1029639987551
     initial-makespan: 901.15036752770266
     initial-tardiness: 2581.6773292570842
   1_uniform-ICT-wspt-tabu-search: 
-    improved-makespan: 863.5326938249616
-    improved-tardiness: 2066.2872234251713
+    improved-makespan: 863.35067220609358
+    improved-tardiness: 2064.1029639987551
     initial-makespan: 901.15036752770266
     initial-tardiness: 2581.6773292570842
   1_uniform-N5-bpss-none: 
