@@ -1,0 +1,301 @@
+results: 
+  6-CE3P-bpss-none: 
+    improved-makespan: 74166.435006183092
+    improved-tardiness: 4528011.8122007605
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-CE3P-bpss-simulated-annealing: 
+    improved-makespan: 78269.275949456583
+    improved-tardiness: 4522165.501456107
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-CE3P-bpss-tabu-search: 
+    improved-makespan: 70118.173852321779
+    improved-tardiness: 4389311.7162209814
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-CE3P-edd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CE3P-edd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CE3P-edd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CE3P-erd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CE3P-erd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CE3P-erd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CE3P-wlpt-none: 
+    improved-makespan: 77534.50845703602
+    improved-tardiness: 13598427.443918873
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-CE3P-wlpt-simulated-annealing: 
+    improved-makespan: 77534.50845703602
+    improved-tardiness: 13598427.443918873
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-CE3P-wlpt-tabu-search: 
+    improved-makespan: 77534.50845703602
+    improved-tardiness: 13598427.443918873
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-CE3P-wspt-none: 
+    improved-makespan: 79821.983726130769
+    improved-tardiness: 2646360.6174909305
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-CE3P-wspt-simulated-annealing: 
+    improved-makespan: 72997.440299515845
+    improved-tardiness: 2591982.8549197232
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-CE3P-wspt-tabu-search: 
+    improved-makespan: 74748.055529124002
+    improved-tardiness: 2613947.6624187198
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-CT-bpss-none: 
+    improved-makespan: 74166.435006183092
+    improved-tardiness: 4528011.8122007605
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-CT-bpss-simulated-annealing: 
+    improved-makespan: 74927.147574543153
+    improved-tardiness: 4513768.1136381114
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-CT-bpss-tabu-search: 
+    improved-makespan: 73172.488462272682
+    improved-tardiness: 3303354.506995027
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-CT-edd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CT-edd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CT-edd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CT-erd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CT-erd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CT-erd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-CT-wlpt-none: 
+    improved-makespan: 77534.50845703602
+    improved-tardiness: 13598427.443918873
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-CT-wlpt-simulated-annealing: 
+    improved-makespan: 76172.153820802894
+    improved-tardiness: 13320315.130311241
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-CT-wlpt-tabu-search: 
+    improved-makespan: 76172.153820802894
+    improved-tardiness: 13320315.130311241
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-CT-wspt-none: 
+    improved-makespan: 79821.983726130769
+    improved-tardiness: 2646360.6174909305
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-CT-wspt-simulated-annealing: 
+    improved-makespan: 74808.040074984907
+    improved-tardiness: 2576744.6552556641
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-CT-wspt-tabu-search: 
+    improved-makespan: 74085.455069273346
+    improved-tardiness: 2587663.2472373671
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-ICT-bpss-none: 
+    improved-makespan: 74166.435006183092
+    improved-tardiness: 4528011.8122007605
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-ICT-bpss-simulated-annealing: 
+    improved-makespan: 74927.270833148883
+    improved-tardiness: 4517587.1193258027
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-ICT-bpss-tabu-search: 
+    improved-makespan: 70533.871328799694
+    improved-tardiness: 3544537.2041083784
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-ICT-edd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-ICT-edd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-ICT-edd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-ICT-erd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-ICT-erd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-ICT-erd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-ICT-wlpt-none: 
+    improved-makespan: 77534.50845703602
+    improved-tardiness: 13598427.443918873
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-ICT-wlpt-simulated-annealing: 
+    improved-makespan: 77534.50845703602
+    improved-tardiness: 13598427.443918873
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-ICT-wlpt-tabu-search: 
+    improved-makespan: 77336.222490207932
+    improved-tardiness: 13594837.90568514
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-ICT-wspt-none: 
+    improved-makespan: 79821.983726130769
+    improved-tardiness: 2646360.6174909305
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-ICT-wspt-simulated-annealing: 
+    improved-makespan: 77621.67952257565
+    improved-tardiness: 2583115.8078151727
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-ICT-wspt-tabu-search: 
+    improved-makespan: 74085.455069273346
+    improved-tardiness: 2587663.2472373671
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-N5-bpss-none: 
+    improved-makespan: 74166.435006183092
+    improved-tardiness: 4528011.8122007605
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-N5-bpss-simulated-annealing: 
+    improved-makespan: 74166.435006183092
+    improved-tardiness: 4528011.8122007605
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-N5-bpss-tabu-search: 
+    improved-makespan: 72326.698288316082
+    improved-tardiness: 3671760.6565536927
+    initial-makespan: 74166.435006183092
+    initial-tardiness: 4528011.8122007605
+  6-N5-edd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-N5-edd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-N5-edd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-N5-erd-none: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-N5-erd-simulated-annealing: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-N5-erd-tabu-search: 
+    improved-makespan: 71285.177821205216
+    improved-tardiness: 7613938.8182521677
+    initial-makespan: 71285.177821205216
+    initial-tardiness: 7613938.8182521677
+  6-N5-wlpt-none: 
+    improved-makespan: 77534.50845703602
+    improved-tardiness: 13598427.443918873
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-N5-wlpt-simulated-annealing: 
+    improved-makespan: 76172.153820802894
+    improved-tardiness: 13320315.130311241
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-N5-wlpt-tabu-search: 
+    improved-makespan: 76172.153820802894
+    improved-tardiness: 13320315.130311241
+    initial-makespan: 77534.50845703602
+    initial-tardiness: 13598427.443918873
+  6-N5-wspt-none: 
+    improved-makespan: 79821.983726130769
+    improved-tardiness: 2646360.6174909305
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-N5-wspt-simulated-annealing: 
+    improved-makespan: 78411.051996696624
+    improved-tardiness: 2614455.9340536245
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
+  6-N5-wspt-tabu-search: 
+    improved-makespan: 78411.051996696624
+    improved-tardiness: 2614455.9340536245
+    initial-makespan: 79821.983726130769
+    initial-tardiness: 2646360.6174909305
