@@ -588,6 +588,7 @@ namespace sl::_internal
 					{ "stage-index", static_cast<int64_t>(s) },
 					{ "s", task.setup_time() },
 					{ "p", task.processing_time() },
+					{ "family-id", static_cast<int64_t>(task.family_uuid()) },
 				};
 				t_tasks.push_back(std::move(t_task));
 			}
