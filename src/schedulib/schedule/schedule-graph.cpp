@@ -388,7 +388,12 @@ namespace sl::_internal
 
     std::vector<NeighborhoodMove> ScheduleGraph::hybrid_n5_moves(const index_t stage) const {
         if (stage == 0) {
-			return adjacent_moves(stage);
+			std::vector<NeighborhoodMove> moves;
+			for (size_t i = 0; i < m_stage_count; i++) {
+				moves.append_range(n5_moves(i));
+			}
+			uniquify(moves);
+			return moves;
 		} 
 		return n5_moves(stage);
     }
