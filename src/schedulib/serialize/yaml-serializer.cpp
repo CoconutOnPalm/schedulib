@@ -47,6 +47,7 @@ namespace sl
 					yaml_task["stage-index"] = task.stage_index();
 					yaml_task["s"] = task.setup_time();
 					yaml_task["p"] = task.processing_time();
+					yaml_task["family-id"] = task.family_uuid();
 					tasks.push_back(std::move(yaml_task));
 				}
 				yaml_job["tasks"] = std::move(tasks);
@@ -108,10 +109,12 @@ namespace sl
 					const YAML::Node stage_index = task["stage-index"];
 					const YAML::Node setup_time = task["s"];
 					const YAML::Node processing_time = task["p"];
+					const YAML::Node family_id = task["family-id"];
 					SL_QUIET_ASSERT(stage_index && stage_index.IsScalar(), ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.stage-index' not formulated");
 					SL_QUIET_ASSERT(setup_time && setup_time.IsScalar(), ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.s' not formulated");
 					SL_QUIET_ASSERT(processing_time && processing_time.IsScalar(), ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.p' not formulated");
-					task_buffer.emplace_back(stage_index.as<index_t>(), processing_time.as<time_t>(), setup_time.as<time_t>());
+					SL_QUIET_ASSERT(family_id && family_id.IsScalar(), ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.family-id' not formulated");
+					task_buffer.emplace_back(stage_index.as<index_t>(), processing_time.as<time_t>(), setup_time.as<time_t>(), family_id.as<uint64_t>());
 				}
 				job_buffer.push(name.as<std::string>(), release.as<time_t>(), due.as<time_t>(), std::move(task_buffer), weight.as<double>());
 			}

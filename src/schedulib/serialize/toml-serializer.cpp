@@ -31,6 +31,7 @@ namespace sl
 					{ "stage-index", static_cast<int64_t>(task.stage_index()) },
 					{ "s", task.setup_time() },
 					{ "p", task.processing_time() },
+					{ "family-id", static_cast<int64_t>(task.family_uuid()) },
 				});
 			}
 			toml::table t_job = toml::table{
@@ -108,10 +109,12 @@ namespace sl
 					const auto* stage_index = task.get_as<int64_t>("stage-index");
 					const auto* setup_time = task.get_as<double>("s");
 					const auto* processing_time = task.get_as<double>("p");
+					const auto* family_id = task.get_as<int64_t>("family-id");
 					SL_QUIET_ASSERT(stage_index != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.stage-index' not formulated");
 					SL_QUIET_ASSERT(setup_time != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.s' not formulated");
 					SL_QUIET_ASSERT(processing_time != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.p' not formulated");
-					tasks.emplace_back(static_cast<index_t>(stage_index->get()), static_cast<time_t>(processing_time->get()), static_cast<time_t>(setup_time->get()));
+					SL_QUIET_ASSERT(family_id != nullptr, ErrorCode::PARSE_ERROR, "Invalid file structure: 'job.tasks.family-id' not formulated");
+					tasks.emplace_back(static_cast<index_t>(stage_index->get()), static_cast<time_t>(processing_time->get()), static_cast<time_t>(setup_time->get()), static_cast<uint64_t>(family_id->get()));
 				}
 				job_buffer.push(name->get(), static_cast<time_t>(release->get()), static_cast<time_t>(due->get()), std::move(tasks), static_cast<double>(weight->get()));
 			}

@@ -45,6 +45,7 @@ namespace sl
 						{"stage-index", task.stage_index()},
 						{"s", task.setup_time()},
 						{"p", task.processing_time()},
+						{"family-id", task.family_uuid()},
 					});
 				}
 				environment["jobs"].push_back({
@@ -121,8 +122,9 @@ namespace sl
 					const auto stage_index = to<index_t>(task, "stage-index", "Invalid file structure: 'job.tasks.stage-index' not formulated");
 					const auto setup_time = to<time_t>(task, "s", "Invalid file structure: 'job.tasks.s' not formulated");
 					const auto processing_time = to<time_t>(task, "p", "Invalid file structure: 'job.tasks.p' not formulated");
-					SL_QUIET_ASSERT(stage_index.has_value() && setup_time.has_value() && processing_time.has_value(), ErrorCode::PARSE_ERROR, "Invalid file structure: incomplete job task");
-					task_buffer.emplace_back(*stage_index, *processing_time, *setup_time);
+					const auto family_id = to<uint64_t>(task, "family-id", "Invalid file structure: 'job.tasks.family-id' not formulated");
+					SL_QUIET_ASSERT(stage_index.has_value() && setup_time.has_value() && processing_time.has_value() && family_id.has_value(), ErrorCode::PARSE_ERROR, "Invalid file structure: incomplete job task");
+					task_buffer.emplace_back(*stage_index, *processing_time, *setup_time, *family_id);
 				}
 				job_buffer.push(*name, *release, *due, std::move(task_buffer), *weight);
 			}

@@ -25,12 +25,15 @@ environment:
         - stage-index: 0
           s: 4
           p: 16
+          family-id: 18446744073709551615
         - stage-index: 1
           s: 3
           p: 16
+          family-id: 18446744073709551615
         - stage-index: 2
           s: 2
           p: 16
+          family-id: 18446744073709551615
     - name: Job 1
       release: 5
       due: 35
@@ -39,12 +42,15 @@ environment:
         - stage-index: 0
           s: 2
           p: 24
+          family-id: 18446744073709551615
         - stage-index: 1
           s: 4
           p: 24
+          family-id: 18446744073709551615
         - stage-index: 2
           s: 2
           p: 24
+          family-id: 18446744073709551615
     - name: Job 2
       release: 9
       due: 60
@@ -53,12 +59,15 @@ environment:
         - stage-index: 0
           s: 3
           p: 20
+          family-id: 18446744073709551615
         - stage-index: 1
           s: 1
           p: 20
+          family-id: 18446744073709551615
         - stage-index: 2
           s: 4
           p: 20
+          family-id: 18446744073709551615
     - name: Job 3
       release: 7
       due: 71
@@ -67,12 +76,15 @@ environment:
         - stage-index: 0
           s: 1
           p: 32
+          family-id: 18446744073709551615
         - stage-index: 1
           s: 3
           p: 32
+          family-id: 18446744073709551615
         - stage-index: 2
           s: 1
           p: 32
+          family-id: 18446744073709551615
     - name: Job 4
       release: 15
       due: 27
@@ -81,12 +93,15 @@ environment:
         - stage-index: 0
           s: 4
           p: 28
+          family-id: 18446744073709551615
         - stage-index: 1
           s: 1
           p: 28
+          family-id: 18446744073709551615
         - stage-index: 2
           s: 2
           p: 28
+          family-id: 18446744073709551615
     - name: Job 5
       release: 6
       due: 63
@@ -95,9 +110,12 @@ environment:
         - stage-index: 0
           s: 2
           p: 22
+          family-id: 18446744073709551615
         - stage-index: 1
           s: 3
           p: 22
+          family-id: 18446744073709551615
         - stage-index: 2
           s: 3
           p: 22
+          family-id: 18446744073709551615
