@@ -80,9 +80,11 @@ namespace sl
 		const std::vector<Job>& jobs = *m_jobs;
 
 		// compute K1, K2 if not overriden
-		const BPSSParams parameters = compute_parameters(jobs, m_prod_line->stages(), erd().makespan());
-		if (!K1) { K1 = parameters.K1; }
-		if (!K2) { K2 = parameters.K2; }
+		if (!K1.has_value() || !K2.has_value()) {
+			const BPSSParams parameters = compute_parameters(jobs, m_prod_line->stages(), wspt().makespan());
+			if (!K1.has_value()) { K1 = parameters.K1; }
+			if (!K2.has_value()) { K2 = parameters.K2; }
+		}
 		SL_DEBUG("K1={}, K2={}", K1.value(), K2.value());
 
 		// sort jobs by release dates;
