@@ -74,6 +74,10 @@ namespace sl
 		const Task& prev_task = prev_job[stage_index];
 		const Task& this_task = this_job[stage_index];
 
+		if (this_job[stage_index].processing_time() == 0.0) {
+			return 0.0;
+		}
+
 		const time_t prev_s = prev_task.setup_time();
 		const time_t this_s = this_task.setup_time();
 
@@ -97,6 +101,9 @@ namespace sl
 	time_t Job::setup_time(const Job& this_job, const index_t stage_index)
 	{
 		SL_RECOVERABLE_ASSERT(stage_index < this_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, this_job.available_stages());
+		if (this_job[stage_index].processing_time() == 0.0) {
+			return 0.0;
+		}
 		return this_job[stage_index].setup_policy()->on_first(this_job[stage_index].setup_time());
 	}
 
