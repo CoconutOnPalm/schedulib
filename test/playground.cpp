@@ -36,7 +36,7 @@ int main(const int argc, const char* const argv[])
 		const auto start = clock.now();
 		std::filesystem::path path = argv[1];
 		auto solver = sl::load_from_file(std::move(path)).value();
-		auto schedule = solver.bpss();
+		auto schedule = solver.bpss(2.0, 2.0, 0.0);
 		SL_INFO("makespan: {}", schedule.makespan());
 		SL_INFO("tardiness: {}", schedule.tardiness());
 		schedule.tabu_search(sl::Neighborhood::N5, 1000, 5, 7, 0, 1.0, 0.0);

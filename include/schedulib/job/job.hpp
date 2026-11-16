@@ -16,9 +16,9 @@ namespace sl
 	private:
 
 		const std::string m_name;
-		const time_t m_release_date;
-		const time_t m_due_date;
-		const double m_weight;
+		time_t m_release_date;
+		time_t m_due_date;
+		double m_weight;
 
 		const size_t m_stage_count;
 		std::vector<Task> m_tasks;
@@ -34,22 +34,24 @@ namespace sl
 		Job& add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family = "");
 		Job& add_task(const time_t processing_time, const time_t setup_time, const std::string_view family = "");
 
-		inline std::string name() const { return m_name; }
-		inline time_t release_date() const { return m_release_date; }
-		inline time_t due_date() const { return m_due_date; }
-		inline double weight() const { return m_weight; }
+		std::string name() const { return m_name; }
+		void release_date(const double release_date) { m_release_date = release_date; }
+		time_t release_date() const { return m_release_date; }
+		void due_date(const double due_date) { m_due_date = due_date; }
+		time_t due_date() const { return m_due_date; }
+		void weight(const double weight) { m_weight = weight; }
+		double weight() const { return m_weight; }
 
 		const Task& task_at(const index_t stage_index) const;
 		const Task& operator[](const index_t stage_index) const { return task_at(stage_index); }
 
 		const std::vector<Task>& tasks() const { return m_tasks; }
-		inline size_t available_stages() const { return m_stage_count; }
+		size_t available_stages() const { return m_stage_count; }
 
 		static time_t setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index);
 		static time_t setup_time(const Job& this_job, const index_t stage_index);
 
-		friend bool operator==(const Job& left, const Job& right)
-		{
+		friend bool operator==(const Job& left, const Job& right) {
 			return (
 				left.name() == right.name() && 
 				left.release_date() == right.release_date() &&
