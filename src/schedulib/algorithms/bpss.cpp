@@ -56,9 +56,9 @@ namespace sl
 		[[maybe_unused]] const double setup_severity_factor = avg_s / avg_p;
 
 		return BPSSParams {
-			.K1 = due_range_factor < 0.5 ? 2.0 + due_range_factor : 3.5 - 2 * due_range_factor,
-			.K2 = 0.0, // ATC yields better results than ATCS
-			// .K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
+			.K1 = due_range_factor < 0.5 ? 4.5 + due_range_factor : 6.0 - 2 * due_range_factor,
+			// .K2 = 0.0, // ATC yields better results than ATCS
+			.K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
 		};
 	}
 
