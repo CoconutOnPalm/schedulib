@@ -10,7 +10,7 @@ TEST_F(TestBPSS, TestPinedo)
 	ASSERT_EQ(ffs.job_count(), 6);
 	ASSERT_EQ(ffs.stage_count(), 3);
 	ASSERT_EQ(ffs.production_line().machine_count(), 4);
-	sl::Schedule schedule = ffs.bpss(2.0f, 2.0f);
+	sl::Schedule schedule = ffs.bpss(2.0, 2.0, 0.0);
 	EXPECT_LE(schedule.makespan(), 103.5f); // STC: currently 103.5f
 	EXPECT_LE(schedule.tardiness(), 167.5f); // STC: currently 164.5f
 }
