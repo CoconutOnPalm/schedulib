@@ -78,7 +78,8 @@ namespace sl::_internal
 			m_graph.at(pred_pos.row).at(pred_pos.col).set_successor(new_node.position());
 		}
 		new_node.critical_path_forward(r, finish);
-		stage.emplace(job_index, std::move(new_node));
+		const auto status = stage.emplace(job_index, std::move(new_node));
+		SL_ASSERT(status.second, "node already exists");
 
 		return finish;
 	}
@@ -687,6 +688,7 @@ namespace sl::_internal
 		for (auto& stage : m_graph) {
 			for (auto& [_, node] : stage) {
 				node.reset_critical_path();
+				node.user_set(false); // mark as not visited
 			}
 		}
 
@@ -706,42 +708,45 @@ namespace sl::_internal
 		};
 		
 		// backtrack
-		std::queue<QueuedNode> node_queue; // time received from child
+		// std::priority_queue<QueuedNode, std::vector<QueuedNode>, decltype(cmp)> node_queue{cmp}; // time received from child
+		std::queue<QueuedNode> node_queue{}; // time received from child
 
 		CriticalPath critical_blocks(m_stage_count, std::vector<bool>(m_jobs.size(), false));
 		
 		auto push_children = [&node_queue, this](const SGNode& node) -> void {
 			const time_t time = node.job().setup_start;
 			if (node.left() != SGNode::null_pos) {
-				node_queue.push({&left(node), time});
+				SGNode& left_node = left(node);
+				node_queue.push({&left_node, time});
 			}
 			if (node.up() != SGNode::null_pos) {
-				node_queue.push({&up(node), time});
+				SGNode& up_node = up(node);
+				node_queue.push({&up_node, time});
 			}
 		};
 		
 		node_queue.push({&m_graph.back().at(Cmax_node_index), max_makespan});
-
 		while (!node_queue.empty()) {
 			SL_ASSERT(node_queue.front().node);
 
-			auto [current, time] = std::move(node_queue.front());
+			const auto [current, time] = node_queue.front();
 			node_queue.pop();
 			
 			const auto node_pos = current->position();
 			const auto& [stage, task] = node_pos;
 
-			if (*current == null_node || !is_position_valid(node_pos)) { 
+			if (current == &null_node || !is_position_valid(node_pos)) { 
 				continue; 
 			}
 
 			SL_ASSERT(node_pos.row < m_stage_count);
 			SL_ASSERT(m_graph[stage].contains(task));
 			
-			current->critical_path_backward(time);
-			
-			if (current->is_critical()) {
-				push_children(*current);
+			if (current->critical_path_backward(time) || !current->user_get<bool>()) {
+				current->user_set(true);
+				if (current->is_critical()) {
+					push_children(*current);
+				}
 			}
 		}
 

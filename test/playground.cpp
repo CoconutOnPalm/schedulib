@@ -31,15 +31,15 @@ int main(const int argc, const char* const argv[])
 {	
 	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Debug);
 	if (argc == 2) {
-		// sl::options::max_threads = std::thread::hardware_concurrency() / 2;
+		// sl::options::max_threads = 1;
 		std::chrono::high_resolution_clock clock;
 		const auto start = clock.now();
 		std::filesystem::path path = argv[1];
 		auto solver = sl::load_from_file(std::move(path)).value();
-		auto schedule = solver.bpss(2.0, 2.0, 0.0);
+		auto schedule = solver.wlpt();
 		SL_INFO("makespan: {}", schedule.makespan());
 		SL_INFO("tardiness: {}", schedule.tardiness());
-		schedule.tabu_search(sl::Neighborhood::N5, 1000, 5, 7, 0, 1.0, 0.0);
+		schedule.tabu_search(sl::Neighborhood::HybridN5, 1000, 5, 7, 0, 1.0, 0.0);
 		const auto end = clock.now();
 		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
 		SL_INFO("makespan: {}", schedule.makespan());

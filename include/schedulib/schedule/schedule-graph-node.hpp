@@ -57,10 +57,10 @@ namespace sl::_internal
 		class CriticalPath
 		{
 		private:
-			time_t m_pre_start {};
-			time_t m_pre_finish {};
-			time_t m_post_start {};
-			time_t m_post_finish {};
+			time_t m_pre_start {std::numeric_limits<time_t>::min()};
+			time_t m_pre_finish {std::numeric_limits<time_t>::min()};
+			time_t m_post_start {std::numeric_limits<time_t>::max()};
+			time_t m_post_finish {std::numeric_limits<time_t>::max()};
 			bool m_is_critical { false };
 			bool m_pass_complete { false };
 
@@ -74,9 +74,9 @@ namespace sl::_internal
 				m_pre_finish = finish;
 			}
 
-			void backward_pass(const time_t finish) {
-				if (m_pass_complete && finish > m_post_finish) {
-					return;
+			bool backward_pass(const time_t finish) {
+				if (m_pass_complete && finish >= m_post_finish) {
+					return false;
 				}
 				m_post_finish = finish;
 				m_post_start = m_pre_start + slack();
@@ -84,6 +84,7 @@ namespace sl::_internal
 				const double tolerance = std::max(slack() / 1000.0, std::numeric_limits<double>::epsilon());
 				SL_ASSERT(_internal::float_equal(m_post_finish - m_pre_finish, m_post_start - m_pre_start, tolerance), "{} != {}", m_post_finish - m_pre_finish, m_post_start - m_pre_start);
 				m_pass_complete = true;
+				return true;
 			}
 
 			void reset() {
@@ -115,7 +116,7 @@ namespace sl::_internal
 		size_t m_in_order_index {};
 		
 		JobData m_job_data;
-		CriticalPath m_critical_path;
+		CriticalPath m_critical_path {};
 
 		std::any m_user_data;
 
@@ -162,8 +163,8 @@ namespace sl::_internal
 		inline void critical_path_forward(const time_t early_start, const time_t early_finish) {
 			m_critical_path.forward_pass(early_start, early_finish);
 		}
-		inline void critical_path_backward(const time_t late_finish) {
-			m_critical_path.backward_pass(late_finish);
+		inline bool critical_path_backward(const time_t late_finish) {
+			return m_critical_path.backward_pass(late_finish);
 		}
 		void reset_critical_path() {
 			m_critical_path.reset();
