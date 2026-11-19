@@ -153,8 +153,8 @@ namespace sl
 				const Job& job = jobs[job_index];
 
 				time_t s = 
-					(stage_scheduler.last_scheduled() != null_index)
-					? Job::setup_time(jobs[job_indicies[stage_scheduler.last_scheduled()]], job, bottleneck_index)
+					(stage_scheduler.best_available(job_index) != null_index)
+					? Job::setup_time(jobs[job_indicies[stage_scheduler.best_available(job_index)]], job, bottleneck_index)
 					: Job::setup_time(job, bottleneck_index);
 					// : job[bottleneck_index].setup_time();
 
@@ -165,9 +165,10 @@ namespace sl
 
 				// s = std::max(s - gap, static_cast<time_t>(0));
 			
-				const time_t time = 
-					std::max(bottleneck_release[job_index], stage_scheduler.current_time())
-					+ s + job[bottleneck_index].processing_time() / avg_machine_speed;
+				const time_t time = std::min(
+					std::max(bottleneck_release[job_index], stage_scheduler.current_time()) + s + job[bottleneck_index].processing_time() / avg_machine_speed, 
+					job.release_date()
+				);
 
 				atcs_values[job_indicies[j]] = atcs_index(job, bottleneck_index, s, time, bottleneck_due[job_index], avg_machine_speed, avg_processing_time, avg_setup_time, *K1, *K2);
 			}

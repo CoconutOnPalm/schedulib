@@ -59,36 +59,19 @@ namespace sl::_internal
 	}
 
 
-	index_t MachineAssigner::assign(const double current_time, const index_t job_index, const std::span<const MachineInternalSchedule> machine_availability) const
-	{
-		SL_ASSERT(job_index < m_job_order.size());
+	index_t MachineAssigner::assign(const double current_time, const index_t job_index, const std::span<const MachineInternalSchedule> machine_availability) const {
+		const index_t candidate = find_best_candidate(current_time, job_index, machine_availability);
+		m_remaining--;
+		return candidate;
+	}
+
+    index_t MachineAssigner::find_best_candidate(const double current_time, const index_t job_index, const std::span<const MachineInternalSchedule> machine_availability) const {
+        SL_ASSERT(job_index < m_job_order.size());
 		SL_ASSERT(m_job_proc_times.contains(job_index));
 		SL_ASSERT(m_remaining > 0);
 
 		double best_rank = std::numeric_limits<double>::max();
 		index_t best_machine = _internal::null_index;
-
-		// if (m_remaining == 1) {
-		// 	// schedule on a machine that gives the best makespan
-		// 	for (const auto& [index, _] : m_machine_speeds) {
-		// 		const MachineInternalSchedule& machine = machine_availability[index];
-		// 		const index_t prev = machine.last_scheduled();
-		// 		const double p = m_jobs[job_index]->task_at(m_stage_index).processing_time();
-		// 		const double s = prev == null_index 
-		// 			? Job::setup_time(*m_jobs[job_index], m_stage_index)
-		// 			: Job::setup_time(*m_jobs[prev], *m_jobs[job_index], m_stage_index);
-		// 		const double completion_estimate = machine.current_time() + s + p / machine.speed();
-
-		// 		if (completion_estimate < best_rank) {
-		// 			best_rank = completion_estimate;
-		// 			best_machine = index;
-		// 		}
-		// 	}
-
-		// 	SL_ASSERT(best_machine != null_index);
-		// 	m_remaining--;
-		// 	return best_machine;
-		// }
 
 		// compute machine rank
 		for (const auto& [index, mrange] : m_machine_speeds) {
@@ -119,9 +102,8 @@ namespace sl::_internal
 			SL_INTERNAL_ERROR("MachineAssigner: no available machines");
 		}
 		
-		m_remaining--;
 		return best_machine;
-	}
+    }
 
 
 	double MachineAssigner::distance(const index_t job_index, const index_t machine_index) const

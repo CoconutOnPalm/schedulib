@@ -29,6 +29,7 @@ namespace sl::_internal
 		struct ScheduleResult { index_t machine{}; index_t predecessor{}; };
 		auto schedule_job(const index_t job_index, const time_t release_date) -> std::expected<ScheduleResult, ::sl::Error>;
 
+		index_t best_available(const index_t job_index) const;
 		index_t next_available() const;
 		inline time_t current_time() const { return m_current_time; }
 		index_t last_scheduled() const;

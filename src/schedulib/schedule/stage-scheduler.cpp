@@ -53,6 +53,10 @@ namespace sl::_internal
 		};
 	}
 
+    index_t StageScheduler::best_available(const index_t job_index) const {
+        return m_machine_assigner.find_best_candidate(m_current_time, job_index, m_machine_schedule);
+    }
+
 	index_t StageScheduler::next_available() const
 	{
 		auto min_itr = std::ranges::min_element(m_machine_schedule, [](const MachineInternalSchedule& left, const MachineInternalSchedule& right) -> bool {
