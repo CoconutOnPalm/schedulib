@@ -207,7 +207,7 @@ namespace sl::_internal
 			SL_ASSERT(end != &null_node);
 			while (current != end && current->is_critical()) {
 				const SGNode* next = &node_at(current->right());
-				SL_ASSERT(next != &null_node);
+				if (!next->is_critical()) { break; }
 				NeighborhoodMove::Swap swap = {current->in_order_index(), next->in_order_index()};
 				moves.push_back({{std::move(swap)}});
 				current = next;
