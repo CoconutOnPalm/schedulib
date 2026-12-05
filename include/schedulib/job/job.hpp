@@ -25,6 +25,8 @@ namespace sl
 
 		size_t m_current_stage_index {0};
 
+		double m_total_p;
+
 	public:
 
 		Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const double weight = 1.0);
@@ -48,6 +50,9 @@ namespace sl
 		const std::vector<Task>& tasks() const { return m_tasks; }
 		size_t available_stages() const { return m_stage_count; }
 
+		// \sum{p_ij} of this job, not accounting for setup times and machine speeds
+		double total_processing_time() const { return m_total_p; }
+
 		static time_t setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index);
 		static time_t setup_time(const Job& this_job, const index_t stage_index);
 
@@ -64,6 +69,7 @@ namespace sl
 	private:
 
 		void preload_tasks();
+		void calculate_total_p();
 
 	};
 

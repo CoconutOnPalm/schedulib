@@ -15,6 +15,7 @@ namespace sl
 		, m_stage_count(stage_count)
 	{
 		preload_tasks();
+		calculate_total_p();
 	}
 
 	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, std::vector<Task>&& tasks, const double weight)
@@ -23,8 +24,9 @@ namespace sl
 		, m_due_date(due_date)
 		, m_weight(weight)
 		, m_stage_count(stage_count)
-		, m_tasks(std::move(tasks))
-	{}
+		, m_tasks(std::move(tasks)) {
+		calculate_total_p();
+	}
 
 	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const std::span<const Task> tasks, const double weight)
 		: m_name(name)
@@ -32,8 +34,9 @@ namespace sl
 		, m_due_date(due_date)
 		, m_weight(weight)
 		, m_stage_count(stage_count)
-		, m_tasks(tasks.begin(), tasks.end())
-	{}
+		, m_tasks(tasks.begin(), tasks.end()) {
+		calculate_total_p();
+	}
 	
 
     Job& Job::add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family)
@@ -45,6 +48,7 @@ namespace sl
 
 		const uint64_t family_uuid = _internal::hash_task_family(family);
 		m_tasks[stage_index] = Task(stage_index, processing_time, setup_time, family_uuid);
+		m_total_p += processing_time;
 		return *this;
 	}
 	
@@ -116,5 +120,9 @@ namespace sl
 			m_tasks.emplace_back(i, 0, 0);
 		}
 	}
+
+    void Job::calculate_total_p() {
+		m_total_p = std::ranges::fold_left(m_tasks | std::views::transform(&Task::processing_time), 0.0, std::plus<double>{});
+    }
 
 } // namespace sl

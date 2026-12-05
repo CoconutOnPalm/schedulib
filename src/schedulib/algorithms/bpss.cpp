@@ -45,7 +45,7 @@ namespace sl {
 
 	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1, const double K2)
 	{
-		const double wspt = job.weight() / (setup_time + job[stage_index].processing_time() / machine_speed);
+		const double wspt = job.weight() / job.total_processing_time();
 		const double tardiness_cost = 
 			(SL_FLOAT_EQ(K1, 0) || SL_FLOAT_EQ(avg_p, 0)) 
 			? 0 

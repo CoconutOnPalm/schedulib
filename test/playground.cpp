@@ -36,15 +36,22 @@ int main(const int argc, const char* const argv[])
 		const auto start = clock.now();
 		std::filesystem::path path = argv[1];
 		auto solver = sl::load_from_file(std::move(path)).value();
-		auto schedule = solver.wspt();
-		SL_INFO("makespan: {}", schedule.makespan());
-		SL_INFO("tardiness: {}", schedule.tardiness());
-		schedule.tabu_search(sl::Neighborhood::CT, 1000, 5, 7, 0, 0.0, 1.0);
-		const auto end = clock.now();
-		SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
-		SL_INFO("makespan: {}", schedule.makespan());
-		SL_INFO("tardiness: {}", schedule.tardiness());
-		schedule.dump_to_file("graph.yaml");
+		{
+			auto schedule = solver.wspt();
+			SL_INFO("makespan: {}", schedule.makespan());
+			SL_INFO("tardiness: {}", schedule.tardiness());
+			schedule.dump_to_file("wspt.yaml");
+		} {
+			auto schedule = solver.bpss(2.0, 0, 0);
+			SL_INFO("makespan: {}", schedule.makespan());
+			SL_INFO("tardiness: {}", schedule.tardiness());
+			schedule.dump_to_file("bpss.yaml");
+		}
+		// schedule.tabu_search(sl::Neighborhood::CT, 1000, 5, 7, 0, 0.0, 1.0);
+		// const auto end = clock.now();
+		// SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
+		// SL_INFO("makespan: {}", schedule.makespan());
+		// SL_INFO("tardiness: {}", schedule.tardiness());
 		return 0;
 	}
 

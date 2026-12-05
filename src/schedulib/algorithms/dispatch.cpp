@@ -26,10 +26,7 @@ namespace sl
 		const auto& jobs = *m_jobs;
 		std::vector<time_t> wlpt_index(job_indicies.size(), 0.0);
 		for (size_t i = 0; i < wlpt_index.size(); i++) {
-			wlpt_index[i] = jobs[i].weight() * std::ranges::fold_left(
-				jobs[i].tasks() | std::views::transform([](const Task& t) -> time_t { return t.processing_time(); }), 
-				0.0, std::plus<time_t>{}
-			);
+			wlpt_index[i] = jobs[i].weight() * jobs[i].total_processing_time();
 		}
 		std::ranges::stable_sort(job_indicies, [&wlpt_index](const index_t left, const index_t right) -> bool {
 			return wlpt_index[left] > wlpt_index[right];
