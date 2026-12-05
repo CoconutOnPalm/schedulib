@@ -7,10 +7,41 @@
 
 #include <schedulib/util/macros.hpp>
 #include <schedulib/schedule/stage-scheduler.hpp>
+#include <schedulib/schedule/bpss-params.hpp>
 
+namespace sl {
 
-namespace sl
-{
+	namespace _internal {
+		BPSSParams compute_parameters(const FlexibleFlowShop& solver, const double initial_makespan_estimate) {
+			const auto& jobs = solver.jobs();
+			const auto& stages = solver.production_line().stages();
+			time_t avg_s = 0.0;
+			time_t avg_p = 0.0;
+			for (size_t i = 0; i < stages.size(); i++) {
+				const double avg_machine_speed = stages[i].avg_machine_speed();
+				for (const Job& job : jobs) {
+					avg_s += job[i].setup_time();
+					avg_p += job[i].processing_time() / avg_machine_speed;
+				}
+			}
+			const double makespan_estimate = initial_makespan_estimate + ((avg_p + avg_s) * stages.size());
+			SL_ASSERT(makespan_estimate > 0.0);
+			const double avg_due_date = std::ranges::fold_left(jobs, 0, [](const double total, const Job& job) -> double { return total + job.due_date(); }) / static_cast<double>(jobs.size());
+			[[maybe_unused]] const double due_tightness_factor = 1.0 - avg_due_date / makespan_estimate;
+			const double max_due_date = std::ranges::max(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
+			const double min_due_date = std::ranges::min(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
+			const double due_range_factor = (max_due_date - min_due_date) / makespan_estimate;
+			avg_s /= jobs.size() * stages.size();
+			avg_p /= jobs.size() * stages.size();
+			[[maybe_unused]] const double setup_severity_factor = avg_s / avg_p;
+
+			return BPSSParams {
+				.K1 = due_range_factor < 0.5 ? 4.5 + due_range_factor : 6.0 - 2 * due_range_factor,
+				// .K2 = 0.0, // ATC yields better results than ATCS
+				.K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
+			};
+		}
+	}
 
 	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1, const double K2)
 	{
@@ -28,40 +59,6 @@ namespace sl
 		const double atcs = wspt * std::exp(-tardiness_cost) * std::exp(-setup_cost);
 		return atcs;
 	}
-
-
-	struct BPSSParams {
-		double K1{};
-		double K2{};
-	};
-	BPSSParams compute_parameters(const std::vector<Job>& jobs, const std::vector<Stage>& stages, const double initial_makespan_estimate) {
-		time_t avg_s = 0.0;
-		time_t avg_p = 0.0;
-		for (size_t i = 0; i < stages.size(); i++) {
-			const double avg_machine_speed = stages[i].avg_machine_speed();
-			for (const Job& job : jobs) {
-				avg_s += job[i].setup_time();
-				avg_p += job[i].processing_time() / avg_machine_speed;
-			}
-		}
-		const double makespan_estimate = initial_makespan_estimate + ((avg_p + avg_s) * stages.size());
-		SL_ASSERT(makespan_estimate > 0.0);
-		const double avg_due_date = std::ranges::fold_left(jobs, 0, [](const double total, const Job& job) -> double { return total + job.due_date(); }) / static_cast<double>(jobs.size());
-		[[maybe_unused]] const double due_tightness_factor = 1.0 - avg_due_date / makespan_estimate;
-		const double max_due_date = std::ranges::max(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
-		const double min_due_date = std::ranges::min(jobs | std::views::transform([](const Job& job) -> double { return job.due_date(); }));
-		const double due_range_factor = (max_due_date - min_due_date) / makespan_estimate;
-		avg_s /= jobs.size() * stages.size();
-		avg_p /= jobs.size() * stages.size();
-		[[maybe_unused]] const double setup_severity_factor = avg_s / avg_p;
-
-		return BPSSParams {
-			.K1 = due_range_factor < 0.5 ? 4.5 + due_range_factor : 6.0 - 2 * due_range_factor,
-			// .K2 = 0.0, // ATC yields better results than ATCS
-			.K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
-		};
-	}
-
 
 	Schedule FlexibleFlowShop::bpss(const double safety_factor, std::optional<double> K1, std::optional<double> K2) const
 	{
@@ -81,7 +78,7 @@ namespace sl
 
 		// compute K1, K2 if not overriden
 		if (!K1.has_value() || !K2.has_value()) {
-			const BPSSParams parameters = compute_parameters(jobs, m_prod_line->stages(), wspt().makespan());
+			const BPSSParams parameters = compute_parameters(*this, wspt().makespan());
 			if (!K1.has_value()) { K1 = parameters.K1; }
 			if (!K2.has_value()) { K2 = parameters.K2; }
 		}
