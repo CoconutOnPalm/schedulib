@@ -80,8 +80,8 @@ results:
     initial-makespan: 174583.39855233833
     initial-tardiness: 19311832.506277159
   2-CT-bpss-simulated-annealing: 
-    improved-makespan: 168361.90566674981
-    improved-tardiness: 18974926.826005958
+    improved-makespan: 166709.37574957617
+    improved-tardiness: 17479350.750685066
     initial-makespan: 174583.39855233833
     initial-tardiness: 19311832.506277159
   2-CT-bpss-tabu-search: 

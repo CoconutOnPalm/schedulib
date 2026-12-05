@@ -9,10 +9,8 @@
 #include "../global.hpp"
 #include "logger.hpp"
 
-namespace sl
-{
-	namespace _internal
-	{
+namespace sl {
+	namespace _internal {
 		template <std::ranges::range RangeT>
 		void uniquify(RangeT& range) {
 			std::ranges::stable_sort(range);
@@ -56,28 +54,56 @@ namespace sl
 				? std::hash<std::string_view>{}(family_name)
 				: _internal::null_index; // null index explicitly on empty
 		}
-	} // namespace _internal
 
-	template <std::floating_point T>
-	struct Normalized {
-		T a {0.5};
-		T b {0.5};
+		template <std::floating_point T>
+		struct Normalized {
+			T a {0.5};
+			T b {0.5};
 
-		Normalized(const T _a, const T _b) {
-			if (!_internal::float_equal(_a + _b, 1.0, std::numeric_limits<double>::epsilon())) {
-				if (_a < 0.0 || _b < 0.0 || (_a == 0.0 && _b == 0.0)) {
-					_internal::GlobalLogger::warning("Invalid normalized input a={}, b={}, defaulting to {{0.5, 0.5}}", _a, _b);
+			Normalized(const T _a, const T _b) {
+				if (!_internal::float_equal(_a + _b, 1.0, std::numeric_limits<double>::epsilon())) {
+					if (_a < 0.0 || _b < 0.0 || (_a == 0.0 && _b == 0.0)) {
+						_internal::GlobalLogger::warning("Invalid normalized input a={}, b={}, defaulting to {{0.5, 0.5}}", _a, _b);
+					} else {
+						const double max = std::max(_a, _b);
+						a = _a / max;
+						b = _b / max;
+					}
 				} else {
-					const double max = std::max(_a, _b);
-					a = _a / max;
-					b = _b / max;
+					a = _a;
+					b = _b;
 				}
-			} else {
-				a = _a;
-				b = _b;
 			}
-		}
-	};
+		};
+
+		class TargetCost {
+			const double m_initial_twt{std::numeric_limits<double>::max()};
+			const double m_initial_cmax{std::numeric_limits<double>::max()};
+			const Normalized<double> m_weights;
+
+		public:
+			TargetCost(const double initial_twt, const double initial_cmax, Normalized<double>&& improvement_weights)
+				: m_initial_twt{initial_twt}, m_initial_cmax{initial_cmax}, m_weights{std::move(improvement_weights)} {
+			}
+			~TargetCost() = default;
+
+			double cost(const double twt, const double cmax) const {
+				double relative_twt = 0, relative_cmax = 0;
+				if (m_initial_twt > 0) {
+					relative_twt = (twt - m_initial_twt) / m_initial_twt;
+				}
+				if (m_initial_cmax > 0) {
+					relative_cmax = (cmax - m_initial_cmax) / m_initial_cmax;
+				}
+				return relative_twt * m_weights.a + relative_cmax * m_weights.b;
+			}
+
+			double operator()(const double twt, const double cmax) const {
+				return cost(twt, cmax);
+			}
+		};
+
+	} // namespace _internal
 
 } // namespace sl
 

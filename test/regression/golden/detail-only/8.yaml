@@ -5,8 +5,8 @@ results:
     initial-makespan: 216159.52052517195
     initial-tardiness: 18290699.912962288
   8-CE3P-bpss-simulated-annealing: 
-    improved-makespan: 216159.52052517195
-    improved-tardiness: 18290699.912962288
+    improved-makespan: 214677.9084047731
+    improved-tardiness: 18132203.359090477
     initial-makespan: 216159.52052517195
     initial-tardiness: 18290699.912962288
   8-CE3P-bpss-tabu-search: 
@@ -80,8 +80,8 @@ results:
     initial-makespan: 216159.52052517195
     initial-tardiness: 18290699.912962288
   8-CT-bpss-simulated-annealing: 
-    improved-makespan: 216159.52052517195
-    improved-tardiness: 18219722.230605114
+    improved-makespan: 216255.18513116188
+    improved-tardiness: 18173247.738636158
     initial-makespan: 216159.52052517195
     initial-tardiness: 18290699.912962288
   8-CT-bpss-tabu-search: 

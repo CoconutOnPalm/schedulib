@@ -5,8 +5,8 @@ results:
     initial-makespan: 221136.24578850242
     initial-tardiness: 22898308.044347405
   9-CE3P-bpss-simulated-annealing: 
-    improved-makespan: 218192.26491794211
-    improved-tardiness: 21256443.653487235
+    improved-makespan: 210383.6491783892
+    improved-tardiness: 21415985.769486159
     initial-makespan: 221136.24578850242
     initial-tardiness: 22898308.044347405
   9-CE3P-bpss-tabu-search: 
@@ -65,13 +65,13 @@ results:
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-CE3P-wspt-simulated-annealing: 
-    improved-makespan: 210507.69456600217
-    improved-tardiness: 9020849.2780238464
+    improved-makespan: 210403.05544013876
+    improved-tardiness: 9019126.6665609591
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-CE3P-wspt-tabu-search: 
-    improved-makespan: 222036.37403129117
-    improved-tardiness: 9014597.7987421378
+    improved-makespan: 210507.69456600217
+    improved-tardiness: 9020849.2780238464
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-CT-bpss-none: 
@@ -80,13 +80,13 @@ results:
     initial-makespan: 221136.24578850242
     initial-tardiness: 22898308.044347405
   9-CT-bpss-simulated-annealing: 
-    improved-makespan: 221526.60771673269
-    improved-tardiness: 22791734.099149354
+    improved-makespan: 210383.6491783892
+    improved-tardiness: 21415985.769486159
     initial-makespan: 221136.24578850242
     initial-tardiness: 22898308.044347405
   9-CT-bpss-tabu-search: 
-    improved-makespan: 211128.24685243773
-    improved-tardiness: 21036974.255018566
+    improved-makespan: 210383.6491783892
+    improved-tardiness: 21311720.493814752
     initial-makespan: 221136.24578850242
     initial-tardiness: 22898308.044347405
   9-CT-edd-none: 
@@ -140,13 +140,13 @@ results:
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-CT-wspt-simulated-annealing: 
-    improved-makespan: 220825.90734613407
-    improved-tardiness: 9084073.8159975875
+    improved-makespan: 207635.85955578339
+    improved-tardiness: 9023551.3568596207
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-CT-wspt-tabu-search: 
-    improved-makespan: 199906.26594836084
-    improved-tardiness: 8591792.604606688
+    improved-makespan: 201181.50991078149
+    improved-tardiness: 8670968.1544297412
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-ICT-bpss-none: 
@@ -160,8 +160,8 @@ results:
     initial-makespan: 221136.24578850242
     initial-tardiness: 22898308.044347405
   9-ICT-bpss-tabu-search: 
-    improved-makespan: 213997.22105575702
-    improved-tardiness: 21318105.410299771
+    improved-makespan: 210383.6491783892
+    improved-tardiness: 21365218.309108973
     initial-makespan: 221136.24578850242
     initial-tardiness: 22898308.044347405
   9-ICT-edd-none: 
@@ -215,13 +215,13 @@ results:
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-ICT-wspt-simulated-annealing: 
-    improved-makespan: 206113.76183090307
-    improved-tardiness: 8809038.8477105461
+    improved-makespan: 212029.39352753237
+    improved-tardiness: 8809770.5599756241
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-ICT-wspt-tabu-search: 
-    improved-makespan: 218107.70957041503
-    improved-tardiness: 8618975.8011409622
+    improved-makespan: 204622.79453400252
+    improved-tardiness: 8949778.35010981
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-N5-bpss-none: 
@@ -290,12 +290,12 @@ results:
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-N5-wspt-simulated-annealing: 
-    improved-makespan: 224841.24247111409
-    improved-tardiness: 9117726.5464894976
+    improved-makespan: 222545.64367585594
+    improved-tardiness: 9123903.9365066309
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976
   9-N5-wspt-tabu-search: 
-    improved-makespan: 224841.24247111409
-    improved-tardiness: 9117726.5464894976
+    improved-makespan: 222545.64367585594
+    improved-tardiness: 9123903.9365066309
     initial-makespan: 224841.24247111409
     initial-tardiness: 9117726.5464894976

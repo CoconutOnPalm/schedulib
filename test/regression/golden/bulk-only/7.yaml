@@ -80,13 +80,13 @@ results:
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-CT-bpss-simulated-annealing: 
-    improved-makespan: 131380.489988241
-    improved-tardiness: 12544869.026581684
+    improved-makespan: 130678.26496490915
+    improved-tardiness: 12597167.053548412
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-CT-bpss-tabu-search: 
-    improved-makespan: 131380.489988241
-    improved-tardiness: 12544869.026581684
+    improved-makespan: 130678.26496490915
+    improved-tardiness: 12597167.053548412
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-CT-edd-none: 
@@ -155,13 +155,13 @@ results:
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-ICT-bpss-simulated-annealing: 
-    improved-makespan: 131380.489988241
-    improved-tardiness: 12544869.026581684
+    improved-makespan: 130502.01078658477
+    improved-tardiness: 12615676.386069501
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-ICT-bpss-tabu-search: 
-    improved-makespan: 131380.489988241
-    improved-tardiness: 12544869.026581684
+    improved-makespan: 130502.01078658477
+    improved-tardiness: 12615676.386069501
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-ICT-edd-none: 
@@ -230,13 +230,13 @@ results:
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-N5-bpss-simulated-annealing: 
-    improved-makespan: 131380.489988241
-    improved-tardiness: 12544869.026581684
+    improved-makespan: 130678.26496490915
+    improved-tardiness: 12597167.053548412
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-N5-bpss-tabu-search: 
-    improved-makespan: 131380.489988241
-    improved-tardiness: 12544869.026581684
+    improved-makespan: 130678.26496490915
+    improved-tardiness: 12597167.053548412
     initial-makespan: 131380.489988241
     initial-tardiness: 12544869.026581684
   7-N5-edd-none: 

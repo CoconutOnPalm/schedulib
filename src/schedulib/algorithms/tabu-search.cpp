@@ -50,9 +50,8 @@ namespace sl
 	{
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
-		const auto cost = [this, &w_norm](const double tardiness, const double makespan) -> double {
-			return tardiness * w_norm.a + makespan * w_norm.b;
-		};
+		const TargetCost cost{tardiness(), makespan(), std::move(w_norm)};
+
 
 		if (depth == 0 || depth > m_prod_line->stage_count()) {
 			depth = m_prod_line->stage_count();
