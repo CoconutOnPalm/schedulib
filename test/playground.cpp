@@ -1,122 +1,29 @@
 #include <schedulib/schedulib.hpp>
-#include <schedulib/util/macros.hpp>
 
-
-struct JobTestInput
-{
-	sl::time_t p;
-	sl::time_t r;
-	sl::time_t d;
-	double w;
-};
-
-
-void test(const std::string_view test_name, sl::Schedule&& schedule, const std::string_view filename)
-{
-	std::println("{}: Cmax={}", test_name, schedule.makespan());
-	std::println("{}: TWT={}", test_name, schedule.tardiness());
-	const auto order = schedule.order();
-	for (const sl::Job& job : order) {
-		std::print("{}, ", job.name());
-	}
-	std::println();
-	schedule.dump_to_file(filename);
-}
-
-#include <schedulib/schedule/stage-scheduler.hpp>
-
-using namespace sl::_internal;
-
-int main(const int argc, const char* const argv[])
-{	
-	sl::_internal::GlobalLogger::set_level(sl::_internal::LogLevel::Debug);
-	if (argc == 2) {
-		// sl::options::max_threads = 1;
-		std::chrono::high_resolution_clock clock;
-		const auto start = clock.now();
-		std::filesystem::path path = argv[1];
-		auto solver = sl::load_from_file(std::move(path)).value();
-		{
-			auto schedule = solver.wspt();
-			SL_INFO("makespan: {}", schedule.makespan());
-			SL_INFO("tardiness: {}", schedule.tardiness());
-			schedule.dump_to_file("wspt.yaml");
-		} {
-			auto schedule = solver.bpss(2.0, 0, 0);
-			SL_INFO("makespan: {}", schedule.makespan());
-			SL_INFO("tardiness: {}", schedule.tardiness());
-			schedule.dump_to_file("bpss.yaml");
-		}
-		// schedule.tabu_search(sl::Neighborhood::CT, 1000, 5, 7, 0, 0.0, 1.0);
-		// const auto end = clock.now();
-		// SL_DEBUG("benchmark: {}", std::chrono::duration_cast<std::chrono::microseconds>(end - start).count());
-		// SL_INFO("makespan: {}", schedule.makespan());
-		// SL_INFO("tardiness: {}", schedule.tardiness());
-		return 0;
+int main() {
+	// load from file or construct manually
+	const auto solver = sl::load_from_file("test/samples/pinedo.yaml");
+	if (!solver.has_value()) {
+		std::println("Could not load the production environment");
+		return 1;
 	}
 
-	std::vector<JobTestInput> test_input = {
-		{ 16, 1,  30, 2 },
-		{ 24, 5,  35, 2 },
-		{ 20, 9,  60, 1 },
-		{ 32, 7,  71, 2 },
-		{ 28, 15, 27, 2 },
-		{ 22, 6,  63, 1 },
-	};
-
-	std::vector<std::vector<time_t>> setup_times = {
-		{ 4, 3, 2 },
-		{ 2, 4, 2 },
-		{ 3, 1, 4 },
-		{ 1, 3, 1 },
-		{ 4, 1, 2 },
-		{ 2, 3, 3 },
-	};
-
-	sl::ProductionLine prod_line = sl::ProductionLine(std::vector<sl::Stage>{
-		sl::Stage("Stage 1", std::vector<sl::Machine>{
-			sl::Machine("M1", 4.0)
-		}),
-		sl::Stage("Stage 2", std::vector<sl::Machine>{
-			sl::Machine("M2", 1.0),
-				sl::Machine("M3", 1.0)
-		}),
-		sl::Stage("Stage 3", std::vector<sl::Machine>{
-			sl::Machine("M4", 4.0)
-		}),
-	});
-
-	sl::JobBuffer job_buffer(prod_line.stage_count());
-	for (size_t i = 0; i < test_input.size(); i++)
-	{
-		std::vector<sl::Task> tasks;
-		for (size_t stage = 0; stage < prod_line.stage_count(); stage++) {
-			tasks.emplace_back(stage, test_input[i].p, setup_times[i][stage]);
-		}
-		job_buffer.push(std::format("Job {}", i), test_input[i].r, test_input[i].d, std::move(tasks), test_input[i].w);
+	if (!solver->validate()) {
+		std::println("invalid environemnt");
+		return 1;
 	}
 
-	sl::FlexibleFlowShop ffshop(std::move(prod_line), std::move(job_buffer));
-	// auto loaded = sl::load_from_file<sl::TomlSerializer>("dev/bpss.toml");
-	// if (!loaded.has_value()) {
-	// 	SL_ERROR("{}", loaded.error());
-	// 	return 1;
-	// }
-	// sl::FlexibleFlowShop ffshop = loaded.value();
+	// the environment can also be dumped to a file
+	solver->dump("pinedo.yaml");
 
-	ffshop.dump("dump.yaml");
+	// get the solution using a dispatching rule;
+	sl::Schedule schedule = solver->bpss();
+	
+	// improve the solution
+	schedule.tabu_search(sl::Neighborhood::N5, 1000, 10, 7);
+	std::println("total weighted tardiness: {}", schedule.tardiness());
+	std::println("makespan:                 {}", schedule.makespan());
 
-	test("bpss", ffshop.bpss(2.0f), "dev/bpss.yaml");
-	test("wspt", ffshop.wspt(), "dev/wspt.yaml");
-	test("wlpt", ffshop.wlpt(), "dev/wlpt.yaml");
-	test("edd", ffshop.edd(), "dev/edd.yaml");
-	test("erd", ffshop.erd(), "dev/erd.yaml");
-	test("rand", ffshop.random(std::mt19937{0}), "dev/rand.yaml");
-
-	sl::Schedule schedule = ffshop.bpss(2, 2);
-	schedule.local_search(sl::Neighborhood::Complete, 100, 10, 0.5f, 0.5f);
-	SL_INFO("new makespan: {}", schedule.makespan());
-	SL_INFO("new tardiness: {}", schedule.tardiness());
-	schedule.dump_to_file("graph.yaml");
-	// ffshop.erd().local_search(100);
+	// dump the obtained schedule to a file
+	schedule.dump_to_file("my-graph.yaml");
 }
