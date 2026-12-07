@@ -4,14 +4,14 @@ A flexible flow shop scheduling library - part of my engineering degree thesis
 ## Requirements
 
 required:
- - `C++23` or higher
+ - `C++26` or higher
  - `cmake version ≥ 4.2`
  - `python 3.14+`
 
  Tested under `Ubuntu 26.04 LTS`
 
  dependencies:
-  - [gtests](https://github.com/google/googletest)
+  - [GoogleTest](https://github.com/google/googletest)
   - [toml++](https://github.com/marzer/tomlplusplus)
   - [threadpool](https://github.com/bshoshany/thread-pool)
   - [nlohmann's json](https://github.com/nlohmann/json)
@@ -48,7 +48,7 @@ target_link_libraries(my-app PRIVATE schedulib)
 
 ## Testing
 
-Tests consists of a (rather incomplete) set of unit tests and regression tests
+Tests consist of a (rather incomplete) set of unit tests and regression tests
 ```sh
 ctest --test-dir ./build/ --output-on-failure
 ```
@@ -66,7 +66,7 @@ int main() {
 	}
 
 	if (!solver->validate()) {
-		std::println("invalid environemnt");
+		std::println("invalid environment");
 		return 1;
 	}
 
@@ -84,5 +84,4 @@ int main() {
 	// dump the obtained schedule to a file
 	schedule.dump_to_file("my-graph.yaml");
 }
-
 ```
