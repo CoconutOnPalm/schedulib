@@ -6,13 +6,9 @@
 #include "../util/macros.hpp"
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 
-	class MachineInternalSchedule
-	{
-	private:
-
+	class MachineInternalSchedule {
 		const double m_speed {1.0}; // machine speed
 		index_t m_last_scheduled_job_index {null_index};
 		time_t m_current_time {0};

@@ -4,16 +4,14 @@
 #include <schedulib/util/misc.hpp>
 
 
-namespace sl
-{
+namespace sl {
 	
 	Job::Job(const size_t stage_count, const std::string_view name, const time_t release_date, const time_t due_date, const double weight)
 		: m_name(name)
 		, m_release_date(release_date)
 		, m_due_date(due_date)
 		, m_weight(weight)
-		, m_stage_count(stage_count)
-	{
+		, m_stage_count(stage_count) {
 		preload_tasks();
 		calculate_total_p();
 	}
@@ -39,8 +37,7 @@ namespace sl
 	}
 	
 
-    Job& Job::add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family)
-    {
+    Job& Job::add_task(const index_t stage_index, const time_t processing_time, const time_t setup_time, const std::string_view family) {
 		if (stage_index >= m_stage_count) {
 			SL_ERROR("Job '{}': stage index out of bounds [0, {}) - got '{}'", this->name(), m_stage_count, stage_index);
 			return *this;
@@ -52,8 +49,7 @@ namespace sl
 		return *this;
 	}
 	
-    Job& Job::add_task(const time_t processing_time, const time_t setup_time, const std::string_view family)
-    {
+    Job& Job::add_task(const time_t processing_time, const time_t setup_time, const std::string_view family) {
 		if (m_current_stage_index >= m_stage_count) {
 			SL_ERROR("Job '{}': adding task on stage index outside of bounds [0, {})", this->name(), m_stage_count);
 			return *this;
@@ -63,15 +59,13 @@ namespace sl
 	}
 
 
-    const Task& Job::task_at(const index_t stage_index) const
-    {
+    const Task& Job::task_at(const index_t stage_index) const {
 		SL_ASSERT(stage_index < m_stage_count);
 		return m_tasks.at(stage_index);
 	}
 
 
-	time_t Job::setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index)
-	{
+	time_t Job::setup_time(const Job& prev_job, const Job& this_job, const index_t stage_index) {
 		SL_RECOVERABLE_ASSERT(stage_index < prev_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, prev_job.available_stages());
 		SL_RECOVERABLE_ASSERT(stage_index < this_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, this_job.available_stages());
 
@@ -102,8 +96,7 @@ namespace sl
 		}
 	}
 
-	time_t Job::setup_time(const Job& this_job, const index_t stage_index)
-	{
+	time_t Job::setup_time(const Job& this_job, const index_t stage_index) {
 		SL_RECOVERABLE_ASSERT(stage_index < this_job.available_stages(), 0, "stage [{}] out of bounds (0,{}]", stage_index, this_job.available_stages());
 		if (this_job[stage_index].processing_time() == 0.0) {
 			return 0.0;
@@ -112,8 +105,7 @@ namespace sl
 	}
 
 
-    void Job::preload_tasks()
-    {
+    void Job::preload_tasks() {
 		// initialize tasks with default processing_time=0
 		m_tasks.reserve(m_stage_count);
 		for (size_t i = 0; i < m_stage_count; i++) {

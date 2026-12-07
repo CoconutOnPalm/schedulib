@@ -11,8 +11,8 @@
 #include "schedule-graph.hpp"
 
 
-namespace sl
-{
+namespace sl {
+	
 	struct ImprovementDiagnostics {
 		bool ok; // determines if the algorithm actually ran
 		size_t improvement_count; // number of improvements
@@ -21,10 +21,7 @@ namespace sl
 		inline bool improved() const { return improvement_count > 0; }
 	};
 
-	class Schedule
-	{
-	private:
-
+	class Schedule {
 		const nnull_shared_ptr<const ProductionLine> m_prod_line;
 		const nnull_shared_ptr<const std::vector<Job>> m_jobs;
 

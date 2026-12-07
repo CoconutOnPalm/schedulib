@@ -8,15 +8,10 @@
 #include "machine-internal-schedule.hpp"
 #include "../job/job.hpp"
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 	
-	class MachineAssigner
-	{
-	private:
-
-		struct Range 
-		{ 
+	class MachineAssigner {
+		struct Range { 
 			double a{0}; double b{0};
 			bool contains(const double x) const { return x >= a && x <= b; } 
 		};

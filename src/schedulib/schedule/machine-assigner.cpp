@@ -5,16 +5,14 @@
 
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 
 	MachineAssigner::MachineAssigner(const index_t stage_index, const std::span<const Machine> machines, const std::span<const Job* const> jobs)
 		: m_jobs{jobs}
 		, m_stage_index{stage_index}
 		, m_machine_order(std::ranges::to<std::vector>(std::views::iota(static_cast<size_t>(0), machines.size())))
 		, m_job_order(std::ranges::to<std::vector>(std::views::iota(static_cast<size_t>(0), jobs.size())))
-		, m_remaining{jobs.size()}
-	{
+		, m_remaining{jobs.size()} {
 		if (machines.empty() || jobs.empty()) {
 			return;
 		}
@@ -106,8 +104,7 @@ namespace sl::_internal
     }
 
 
-	double MachineAssigner::distance(const index_t job_index, const index_t machine_index) const
-	{
+	double MachineAssigner::distance(const index_t job_index, const index_t machine_index) const {
 		SL_ASSERT(m_job_proc_times.contains(job_index));
 		SL_ASSERT(m_machine_speeds.contains(machine_index));
 
@@ -120,7 +117,5 @@ namespace sl::_internal
 
 		return std::abs(m - j);
 	}
-
-
 
 } // namespace sl::_internal

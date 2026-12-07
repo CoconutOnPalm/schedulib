@@ -3,8 +3,8 @@
 #include <schedulib/util/macros.hpp>
 
 
-namespace sl
-{
+namespace sl {
+
 	Stage::Stage(const std::string_view name)
 		: m_name(name)
 	{}
@@ -19,38 +19,31 @@ namespace sl
 		: m_name(name), m_machines(std::move(machines))
     {}
 
-	const std::vector<Machine>& Stage::machines() const
-	{
+	const std::vector<Machine>& Stage::machines() const {
 		return m_machines;
 	}
 
-    const Machine& Stage::machine(const size_t index) const
-    {
+    const Machine& Stage::machine(const size_t index) const {
 		SL_ASSERT(index < m_machines.size());
 		return m_machines.at(index);
 	}
 
-	Stage& Stage::add_machine(const std::string_view name, const double speed)
-	{
+	Stage& Stage::add_machine(const std::string_view name, const double speed) {
 		m_machines.emplace_back(name, speed);
 		return *this;
 	}
 
-	Stage& Stage::add_machine(const Machine& machine)
-	{
+	Stage& Stage::add_machine(const Machine& machine) {
 		m_machines.emplace_back(machine);
 		return *this;
 	} 
 
-	Stage& Stage::add_machine(Machine&& machine)
-	{
+	Stage& Stage::add_machine(Machine&& machine) {
 		m_machines.emplace_back(std::move(machine));
 		return *this;
-	} 
-	
+	}
 
-    time_t Stage::machine_speed() const
-    {
+    time_t Stage::machine_speed() const {
 		// we want throughput to be job-independent
 		// so we calculate it as weighted sum of machines and their speed
 		time_t t = 0;
@@ -61,9 +54,7 @@ namespace sl
 		return t;
 	}
 
-
-    time_t Stage::avg_machine_speed() const
-    {
+    time_t Stage::avg_machine_speed() const {
 		if (machine_count() == 0) {
 			return 0;
 		}

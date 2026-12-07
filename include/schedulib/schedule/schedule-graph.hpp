@@ -14,10 +14,8 @@
 #include "schedule-graph-node.hpp"
 
 
-namespace sl 
-{
-	enum class Neighborhood : uint8_t
-	{
+namespace sl  {
+	enum class Neighborhood : uint8_t {
 		Complete 	= 0,
 		Adjacent 	= 1,
 		CT 			= 2, // critical transpose
@@ -33,8 +31,7 @@ namespace sl
 }
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 	struct CriticalBlock {
 		CriticalBlock(const index_t stage) : stage{stage} {}
 		
@@ -64,10 +61,7 @@ namespace sl::_internal
 		friend bool operator==(const NeighborhoodMove&, const NeighborhoodMove&) = default;
 	};
 
-	class ScheduleGraph
-	{
-	private:
-
+	class ScheduleGraph {
 		const size_t m_stage_count;
 		std::vector<std::unordered_map<index_t, SGNode>> m_graph; // need const-time access
 		const std::vector<Job>& m_jobs; // guaranteed not to change, lifetime OK
@@ -135,24 +129,22 @@ namespace sl::_internal
 
 } // namespace sl::_internal
 
-
-template <typename char_T>
-struct std::formatter<sl::Neighborhood, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::Neighborhood& neighborhood, std::format_context& ctx) const
-	{
-		std::string str;
+template <>
+struct std::formatter<sl::Neighborhood> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::Neighborhood& neighborhood, std::basic_format_context<OutItT, char>& ctx) const {
 		switch (neighborhood) {
-		case sl::Neighborhood::Adjacent: str = "Adjacent"; break;
-		case sl::Neighborhood::Complete: str = "Complete"; break;
-		case sl::Neighborhood::CT: str = "CT"; break;
-		case sl::Neighborhood::N5: str = "N5"; break;
-		case sl::Neighborhood::ECET: str = "ECET"; break;
-		case sl::Neighborhood::CE3P: str = "CE3P"; break;
-		case sl::Neighborhood::ICT: str = "ICT"; break;
-		case sl::Neighborhood::HybridN5: str = "Hybrid N5"; break;
-		case sl::Neighborhood::_Count: SL_UNREACHABLE;
+		case sl::Neighborhood::Adjacent: 	return std::format_to(ctx.out(), "Adjacent");
+		case sl::Neighborhood::Complete: 	return std::format_to(ctx.out(), "Complete");
+		case sl::Neighborhood::CT: 			return std::format_to(ctx.out(), "CT");
+		case sl::Neighborhood::N5: 			return std::format_to(ctx.out(), "N5");
+		case sl::Neighborhood::ECET: 		return std::format_to(ctx.out(), "ECET");
+		case sl::Neighborhood::CE3P: 		return std::format_to(ctx.out(), "CE3P");
+		case sl::Neighborhood::ICT: 		return std::format_to(ctx.out(), "ICT");
+		case sl::Neighborhood::HybridN5: 	return std::format_to(ctx.out(), "Hybrid N5");
+		case sl::Neighborhood::_Count: 		return std::format_to(ctx.out(), "{}", static_cast<size_t>(sl::Neighborhood::_Count));
 		}
-		return std::formatter<std::string>::format(str, ctx);
+		SL_UNREACHABLE;
+		return std::format_to(ctx.out(), "make the compiler happy");
 	}
 };

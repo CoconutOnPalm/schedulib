@@ -5,11 +5,9 @@
 #include <schedulib/util/macros.hpp>
 
 
-namespace sl
-{
+namespace sl {
 
-	auto YamlSerializer::serialize(const ProductionLine& prod_line, const std::span<const Job>& jobs) -> std::expected<std::string, Error> const 
-	{
+	auto YamlSerializer::serialize(const ProductionLine& prod_line, const std::span<const Job>& jobs) -> std::expected<std::string, Error> const  {
 		try {
 			YAML::Node environment;
 			environment["stage-count"] = prod_line.stage_count();
@@ -66,8 +64,7 @@ namespace sl
 		}
 	}
 
-	auto YamlSerializer::deserialize(const std::string_view path) -> std::expected<FlexibleFlowShop, Error> const
-	{
+	auto YamlSerializer::deserialize(const std::string_view path) -> std::expected<FlexibleFlowShop, Error> const {
 		try {
 			const YAML::Node document = YAML::Load(std::string(path));
 			const YAML::Node environment = document["environment"];

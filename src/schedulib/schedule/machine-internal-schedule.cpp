@@ -1,14 +1,12 @@
 #include <schedulib/schedule/machine-internal-schedule.hpp>
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 	
 	MachineInternalSchedule::MachineInternalSchedule(const double speed, const std::vector<const Job*>& jobs, const index_t stage_index)
 		: m_speed(speed), m_jobs(jobs), m_stage_index(stage_index)
 	{}
 	
-    void MachineInternalSchedule::push_task(const index_t job_index, const time_t release_date)
-	{
+    void MachineInternalSchedule::push_task(const index_t job_index, const time_t release_date) {
 		SL_ASSERT(job_index < m_jobs.size()); 
 		const time_t p = m_jobs[job_index]->task_at(m_stage_index).processing_time() / m_speed;
 		
@@ -29,8 +27,7 @@ namespace sl::_internal
 		m_last_scheduled_job_index = job_index;
 	}
 
-    time_t MachineInternalSchedule::current_time() const
-	{
+    time_t MachineInternalSchedule::current_time() const {
 		if (m_last_scheduled_job_index == null_index) {
 			return 0;
 		}

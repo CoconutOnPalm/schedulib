@@ -44,29 +44,23 @@ namespace sl
 	
 } // namespace sl
 
-
-template <typename char_T>
-struct std::formatter<sl::Stage, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::Stage& stage, std::format_context& ctx) const
-	{
+template <>
+struct std::formatter<sl::Stage> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::Stage& stage, std::basic_format_context<OutItT, char>& ctx) const {
 		std::string machines_str = "[";
 		for (size_t i = 0; i < stage.machine_count(); i++) {
 			if (i >= sl::_internal::max_elem_display_count) {
 				machines_str += std::format("and {} more ...", stage.machine_count() - sl::_internal::max_elem_display_count);
 				break;
 			}
-
 			machines_str += std::format("{}, ", stage.machine(i));
 		}
-
 		if (machines_str.ends_with(", ")) {
 			machines_str.pop_back();
 			machines_str.pop_back();
 		}
-
 		machines_str += "]";
-
-		return std::formatter<std::string>::format(std::format("Stage{{name='{}', machines={}}}", stage.name(), machines_str), ctx);
+		return std::format_to(ctx.out(), "Stage{{name='{}', machines={}}}", stage.name(), machines_str);
 	}
 };

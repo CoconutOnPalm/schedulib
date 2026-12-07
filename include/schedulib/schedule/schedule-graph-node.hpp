@@ -9,14 +9,11 @@
 #include "../job/job.hpp"
 
 
-namespace sl::_internal
-{
-	class SGNode 
-	{
+namespace sl::_internal {
+	class SGNode  {
 	public:
 
-		class JobData 
-		{
+		class JobData {
 		public:
 			const time_t p { 0 }; // processing time (accounted for machine speed)
 			const time_t setup { 0 }; // setup time (accounted for after gap)
@@ -54,9 +51,7 @@ namespace sl::_internal
 
 		constexpr inline static Position null_pos { null_index, null_index };
 
-		class CriticalPath
-		{
-		private:
+		class CriticalPath {
 			time_t m_pre_start {std::numeric_limits<time_t>::min()};
 			time_t m_pre_finish {std::numeric_limits<time_t>::min()};
 			time_t m_post_start {std::numeric_limits<time_t>::max()};

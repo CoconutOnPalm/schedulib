@@ -6,13 +6,9 @@
 #include "../util/macros.hpp"
 
 
-namespace sl
-{
+namespace sl {
 	
-	class Task
-	{
-	private:
-	
+	class Task {
 		time_t m_setup_time {};			// const
 		time_t m_processing_time {};	// const
 		index_t m_stage_index {};		// const
@@ -39,8 +35,7 @@ namespace sl
 		Task(Task&&) = default;
 		~Task() = default;
 
-		Task& operator=(const Task& other) 
-		{
+		Task& operator=(const Task& other)  {
 			if (this == &other) { return *this; }
 			m_setup_time = other.m_setup_time; 
 			m_processing_time = other.m_processing_time; 
@@ -56,20 +51,17 @@ namespace sl
 		inline uint64_t family_uuid() const { return m_family_uuid; }
 
 		template <typename SetupPolicy_T> requires setup_policy::IsSetupPolicy<SetupPolicy_T>
-		Task& set_setup_policy()
-		{
+		Task& set_setup_policy() {
 			m_setup_policy = std::make_unique<SetupPolicy_T>();
 			return *this; // make into builder
 		}
 
-		setup_policy::SetupPolicyBase* setup_policy() const
-		{
+		setup_policy::SetupPolicyBase* setup_policy() const {
 			SL_ASSERT(m_setup_policy);
 			return m_setup_policy.get();
 		}
 
-		friend bool operator==(const Task& left, const Task& right) 
-		{ 
+		friend bool operator==(const Task& left, const Task& right) {
 			return (
 				left.m_stage_index == right.m_stage_index && 
 				left.m_setup_time == right.m_setup_time && 
@@ -81,13 +73,11 @@ namespace sl
 	
 } // namespace sl
 
-
-template <typename char_T>
-struct std::formatter<sl::Task, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::Task& task, std::format_context& ctx) const
-	{
+template <>
+struct std::formatter<sl::Task> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::Task& task, std::basic_format_context<OutItT, char>& ctx) const {
 		const std::string family = (task.family_uuid() == sl::_internal::null_index) ? "null" : std::to_string(task.family_uuid());
-		return std::formatter<std::string>::format(std::format("Task{{stage={}, s={}, p={}, f={}}}", task.stage_index(), task.setup_time(), task.processing_time(), family), ctx);
+		return std::format_to(ctx.out(), "Task{{stage={}, s={}, p={}, f={}}}", task.stage_index(), task.setup_time(), task.processing_time(), family);
 	}
 };

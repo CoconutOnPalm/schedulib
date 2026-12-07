@@ -2,8 +2,7 @@
 
 #include <schedulib/util/macros.hpp>
 
-namespace sl
-{
+namespace sl {
 	
 	auto ExtensionMapper::extension(const std::filesystem::path& path) -> std::expected<FileType, Error> {
 		auto it = s_formatter_map.find(path.extension().string());
@@ -11,8 +10,7 @@ namespace sl
 		return it->second;
 	}
 
-    std::shared_ptr<SerializerBase> ExtensionMapper::serializer(const std::filesystem::path& path)
-    {
+    std::shared_ptr<SerializerBase> ExtensionMapper::serializer(const std::filesystem::path& path) {
 		auto file_type = extension(path);
 		if (!file_type.has_value()) {
 			return nullptr;

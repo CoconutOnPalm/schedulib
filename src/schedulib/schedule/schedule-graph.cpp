@@ -10,8 +10,7 @@
 #include <schedulib/util/error.hpp>
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 
 	ScheduleGraph::ScheduleGraph(const size_t stage_count, const std::vector<Job>& jobs, const std::span<const index_t> order)
 		: m_stage_count(stage_count)
@@ -22,8 +21,7 @@ namespace sl::_internal
 	{}
 
 	// @return task finish time
-	auto ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error>
-	{
+	auto ScheduleGraph::add_task(const index_t stage_index, const index_t job_index, const index_t predecessor_job_index, const index_t machine_index, const time_t p) -> std::expected<time_t, Error> {
 		m_critical_path_cached = false;
 		SL_SOFT_ASSERT(job_index != null_index, ErrorCode::NULL_INDEX, "job index is null");
 		SL_SOFT_ASSERT(stage_index < m_stage_count, ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_stage_count);
@@ -85,8 +83,7 @@ namespace sl::_internal
 	}
 
 
-	void ScheduleGraph::clear_stages(const index_t first_cleared_stage, const std::span<const index_t> order)
-	{
+	void ScheduleGraph::clear_stages(const index_t first_cleared_stage, const std::span<const index_t> order) {
 		if (first_cleared_stage >= m_stage_count) {
 			SL_INTERNAL_ERROR("Clearing stage [{}] out of bounds [0,{})", first_cleared_stage, m_stage_count);
 			return;
@@ -98,14 +95,12 @@ namespace sl::_internal
 		}
 	}
 
-	void ScheduleGraph::update()
-	{
+	void ScheduleGraph::update() {
 		update_critical_path();
 	}
 
 
-	std::expected<time_t, Error> ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const
-	{
+	std::expected<time_t, Error> ScheduleGraph::makespan_at(const index_t stage_index, const index_t job_index) const {
 		SL_SOFT_ASSERT(stage_index < m_stage_count, ErrorCode::DOMAIN_ERROR, "stage [{}] out of bounds [0,{})", stage_index, m_stage_count);
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 
@@ -117,8 +112,7 @@ namespace sl::_internal
 		return node.makespan();
 	}
 
-	double ScheduleGraph::makespan() const
-	{
+	double ScheduleGraph::makespan() const {
 		if (m_graph.empty()) { return 0; }
 
 		const size_t last_stage = m_stage_count - 1;
@@ -131,8 +125,7 @@ namespace sl::_internal
 		return Cmax;
 	}
 
-	std::expected<time_t, Error> ScheduleGraph::tardiness_at(const index_t job_index) const
-	{
+	std::expected<time_t, Error> ScheduleGraph::tardiness_at(const index_t job_index) const {
 		SL_SOFT_ASSERT(!m_graph.empty(), ErrorCode::TARGET_EMPTY, "schedule graph is empty");
 		SL_SOFT_ASSERT(job_index < m_jobs.size(), ErrorCode::DOMAIN_ERROR, "job [{}] of out bounds [0,{})", job_index, m_jobs.size());
 	
@@ -144,8 +137,7 @@ namespace sl::_internal
 		return node.tardiness();
 	}
 
-	double ScheduleGraph::tardiness() const
-	{
+	double ScheduleGraph::tardiness() const {
 		if (m_graph.empty()) { return 0; }
 		const size_t last_stage = m_stage_count - 1;
 		
@@ -157,14 +149,12 @@ namespace sl::_internal
 	}
 
 
-	const std::vector<index_t>& ScheduleGraph::partial_order(const index_t stage) const
-	{
+	const std::vector<index_t>& ScheduleGraph::partial_order(const index_t stage) const {
 		SL_ASSERT(stage < m_order.size());
 		return m_order[stage];
 	}
 
-    std::vector<NeighborhoodMove> ScheduleGraph::moves(const index_t stage, const Neighborhood neighborhood) const
-    {
+    std::vector<NeighborhoodMove> ScheduleGraph::moves(const index_t stage, const Neighborhood neighborhood) const {
 		switch (neighborhood) {
 		case Neighborhood::Complete:
 			return all_moves();
@@ -188,8 +178,7 @@ namespace sl::_internal
 		return n5_moves(stage); // so the compiler shuts up
     }
 
-    std::vector<NeighborhoodMove> ScheduleGraph::ct_moves(const index_t stage) const
-    {
+    std::vector<NeighborhoodMove> ScheduleGraph::ct_moves(const index_t stage) const {
 		SL_ASSERT(stage < m_stage_count);
 		SL_ASSERT(m_critical_blocks.size() == m_stage_count, "critical blocks not initialized");
 		
@@ -214,40 +203,9 @@ namespace sl::_internal
 			}
 		}
 		return moves;
-		// const auto& blocks = m_critical_blocks.at(stage);
-		// for (const auto& [stage, jobs] : blocks) {
-		// 	if (jobs.size() < 2) { 
-		// 		continue; 
-		// 	}
-		// 	index_t begin{null_index}, end{null_index};
-		// 	for (size_t i = 0; i < m_order[stage].size(); i++) {
-		// 		if (jobs.front() == m_order[stage][i]) {
-		// 			begin = i;
-		// 		} else if (jobs.back() == m_order[stage][i]) {
-		// 			end = i;
-		// 		}
-		// 	}
-		// 	SL_ASSERT(begin != null_index);
-		// 	SL_ASSERT(end != null_index);
-			
-		// 	if (begin > end) {
-		// 		std::swap(begin, end);
-		// 	}
-
-		// 	std::vector<NeighborhoodMove::Swap> swaps;
-		// 	swaps.reserve(end - begin - 1);
-		// 	for (const index_t i : std::views::iota(begin, end)) {
-		// 		swaps.push_back({i, i + 1});
-		// 	}
-		// 	moves.push_back({std::move(swaps)});
-		// }
-
-		// uniquify(moves);
-		// return moves;
     }
 
-	std::vector<NeighborhoodMove> ScheduleGraph::n5_moves(const index_t stage) const
-	{
+	std::vector<NeighborhoodMove> ScheduleGraph::n5_moves(const index_t stage) const {
 		SL_ASSERT(stage < m_stage_count);
 		SL_ASSERT(m_critical_blocks.size() == m_stage_count, "critical blocks not initialized");
 		
@@ -278,33 +236,9 @@ namespace sl::_internal
 			}
 		}
 		return moves;
-
-		// for (const auto& jobs : m_critical_blocks.at(stage).jobs) {
-		// 	if (jobs.size() < 2) { 
-		// 		continue; 
-		// 	}
-		// 	NeighborhoodMove::Swap left_swap { null_index, null_index };
-		// 	NeighborhoodMove::Swap right_swap { null_index, null_index };
-		// 	for (size_t i = 0; i < m_order[stage].size(); i++) {
-		// 		if (jobs.front() == m_order[stage][i]) {
-		// 			left_swap = { i, i + 1 };
-		// 		} else if (jobs.back() == m_order[stage][i]) {
-		// 			SL_ASSERT(i > 0);
-		// 			right_swap = { i, i - 1 };
-		// 		}
-		// 	}
-		// 	moves.push_back({{left_swap}});
-		// 	if (jobs.size() > 2) {
-		// 		moves.push_back({{right_swap}});
-		// 	}
-		// }
-
-		// uniquify(moves);
-		// return moves;
 	}
 
-	std::vector<NeighborhoodMove> ScheduleGraph::ecet_moves(const index_t stage) const
-	{
+	std::vector<NeighborhoodMove> ScheduleGraph::ecet_moves(const index_t stage) const {
 		SL_ASSERT(stage < m_stage_count);
 		SL_ASSERT(m_critical_blocks.size() == m_stage_count, "critical blocks not initialized");
 
@@ -340,35 +274,9 @@ namespace sl::_internal
 			}
 		}
 		return moves;
-
-		// const auto& blocks = m_critical_blocks.at(stage);
-		// for (const auto& [stage, jobs] : blocks) {
-		// 	if (jobs.size() < 2) { 
-		// 		continue; 
-		// 	}
-		// 	NeighborhoodMove::Swap left_swap { null_index, null_index };
-		// 	NeighborhoodMove::Swap right_swap { null_index, null_index };
-		// 	for (size_t i = 0; i < m_order[stage].size(); i++) {
-		// 		if (jobs.front() == m_order[stage][i]) {
-		// 			left_swap = { i, i + 1 };
-		// 		} else if (jobs.back() == m_order[stage][i]) {
-		// 			SL_ASSERT(i > 0);
-		// 			right_swap = { i, i - 1 };
-		// 		}
-		// 	}
-		// 	if (jobs.size() > 2) {
-		// 		moves.push_back({{left_swap, right_swap}});
-		// 	} else {
-		// 		moves.push_back({{left_swap}});
-		// 	}
-		// }
-
-		// uniquify(moves);
-		// return moves;
 	}
 
-    std::vector<NeighborhoodMove> ScheduleGraph::ce3p_moves(const index_t stage) const
-    {
+    std::vector<NeighborhoodMove> ScheduleGraph::ce3p_moves(const index_t stage) const {
 		SL_ASSERT(stage < m_stage_count);
 		SL_ASSERT(m_critical_blocks.size() == m_stage_count, "critical blocks not initialized");
 		
@@ -415,47 +323,9 @@ namespace sl::_internal
 			} while (false);
 		}
 		return moves;
-
-		// std::vector<NeighborhoodMove> moves;
-		// const auto& blocks = m_critical_blocks.at(stage);
-		// for (const auto& [stage, jobs] : blocks) {
-		// 	if (jobs.size() < 3) {
-		// 		continue; 
-		// 	}
-		// 	std::array<index_t, 3> front; front.fill(null_index);
-		// 	std::array<index_t, 3> back; back.fill(null_index);
-		// 	std::pair<size_t, size_t> left_swap { null_index, null_index };
-		// 	std::pair<size_t, size_t> right_swap { null_index, null_index };
-		// 	for (size_t i = 0; i < m_order[stage].size(); i++) {
-		// 		if (jobs.front() == m_order[stage][i] && i + 2 < jobs.size()) {
-		// 			front = { i, i + 1, i + 2 };
-		// 		} else if (jobs.back() == m_order[stage][i] && i >= 2) {
-		// 			back = { i, i - 1, i - 2 };
-		// 		}
-		// 	}
-		// 	if (std::ranges::any_of(front, [](const index_t i) { return i == null_index; })) {
-		// 		continue;
-		// 	}
-		// 	if (std::ranges::any_of(back, [](const index_t i) { return i == null_index; })) {
-		// 		continue;
-		// 	}
-		// 	moves.push_back(NeighborhoodMove{{{front[0], front[1]}}});
-		// 	moves.push_back(NeighborhoodMove{{{front[0], front[1]}, {front[1], front[2]}}});
-		// 	moves.push_back(NeighborhoodMove{{{front[0], front[2]}}});
-
-		// 	if (jobs.size() > 3) {
-		// 		moves.push_back(NeighborhoodMove{{{back[0], back[1]}}});
-		// 		moves.push_back(NeighborhoodMove{{{back[0], back[1]}, {back[1], back[2]}}});
-		// 		moves.push_back(NeighborhoodMove{{{back[0], back[2]}}});
-		// 	}
-		// }
-
-		// uniquify(moves);
-		// return moves;
     }
 
-    std::vector<NeighborhoodMove> ScheduleGraph::ict_moves(const index_t stage) const 
-	{
+    std::vector<NeighborhoodMove> ScheduleGraph::ict_moves(const index_t stage) const  {
         SL_ASSERT(stage < m_stage_count);
 		SL_ASSERT(m_critical_blocks.size() == m_stage_count, "critical blocks not initialized");
 		
@@ -483,41 +353,9 @@ namespace sl::_internal
 			}
 		}
 		return moves;
-		
-		// std::vector<NeighborhoodMove> moves;
-		// const auto& blocks = m_critical_blocks.at(stage);
-		// for (const auto& [stage, jobs] : blocks) {
-		// 	if (jobs.size() < 2) {
-		// 		continue; 
-		// 	}
-		// 	index_t begin{null_index}, end{null_index};
-		// 	for (size_t i = 0; i < m_order[stage].size(); i++) {
-		// 		if (jobs.front() == m_order[stage][i]) {
-		// 			begin = i;
-		// 		} else if (jobs.back() == m_order[stage][i]) {
-		// 			end = i;
-		// 		}
-		// 	}
-		// 	SL_ASSERT(begin != null_index);
-		// 	SL_ASSERT(end != null_index);
-			
-		// 	if (begin > end) {
-		// 		std::swap(begin, end);
-		// 	}
-
-		// 	std::vector<NeighborhoodMove::Swap> swaps;
-		// 	for (size_t i = begin; i < end; i += 2) {
-		// 		swaps.push_back({i, i + 1});
-		// 	}
-		// 	moves.push_back({std::move(swaps)});
-		// }
-
-		// uniquify(moves);
-		// return moves;
     }
 
-	std::vector<NeighborhoodMove> ScheduleGraph::adjacent_moves(const index_t stage) const
-	{
+	std::vector<NeighborhoodMove> ScheduleGraph::adjacent_moves(const index_t stage) const {
 		if (m_jobs.empty()) { return {}; }
 
 		std::vector<NeighborhoodMove> moves;
@@ -529,8 +367,7 @@ namespace sl::_internal
 		return moves;
 	}
 
-    std::vector<NeighborhoodMove> ScheduleGraph::all_moves(const index_t stage) const
-    {
+    std::vector<NeighborhoodMove> ScheduleGraph::all_moves(const index_t stage) const {
 		std::vector<NeighborhoodMove> moves;
 		const size_t n = m_jobs.size();;
 		moves.reserve(n * (n - 1) / 2); // exactly \sum{i=1}{n} i elements
@@ -555,8 +392,7 @@ namespace sl::_internal
     }
 
 
-	auto ScheduleGraph::dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error>
-	{
+	auto ScheduleGraph::dump(const ::sl::nnull_shared_ptr<const ProductionLine>& prod_line) const -> std::expected<toml::table, Error> {
 		// treat as const (even though it is not) to avoid forcing user to manually update cp before dump
 		(const_cast<ScheduleGraph*>(this))->update_critical_path();
 
@@ -653,8 +489,7 @@ namespace sl::_internal
 		return m_graph.at(position.row).at(position.col);
 	}
 
-	bool ScheduleGraph::is_position_valid(const SGNode::Position& position) const
-	{
+	bool ScheduleGraph::is_position_valid(const SGNode::Position& position) const {
 		return 
 			!m_graph.empty() && 
 			position != SGNode::null_pos &&
@@ -680,8 +515,7 @@ namespace sl::_internal
 		return on_path;
 	}
 
-	void ScheduleGraph::update_critical_path()
-	{
+	void ScheduleGraph::update_critical_path() {
 		if (m_graph.empty()) { return; }
 		if (m_critical_path_cached && m_caching_enabled) { return; }
 
@@ -708,7 +542,6 @@ namespace sl::_internal
 		};
 		
 		// backtrack
-		// std::priority_queue<QueuedNode, std::vector<QueuedNode>, decltype(cmp)> node_queue{cmp}; // time received from child
 		std::queue<QueuedNode> node_queue{}; // time received from child
 
 		CriticalPath critical_blocks(m_stage_count, std::vector<bool>(m_jobs.size(), false));
@@ -777,19 +610,6 @@ namespace sl::_internal
 			}
 			m_critical_blocks[i].jobs = std::move(buffer);
 		}
-		// 	const auto& row = critical_blocks[s];
-		// 	SL_ASSERT(!row.empty());
-		// 	std::vector<index_t> buffer;
-		// 	for (size_t i = 1; i < row.size(); i++) {
-		// 		if (row.at(tasks[i])) {
-		// 			
-		// 			// but fuck it, we ball
-		// 			buffer.push_back(tasks[i]);
-		// 		}
-		// 	}
-		// 	m_critical_blocks[s].emplace_back(s, std::move(buffer));
-		// }
-
 		m_critical_path_cached = true;
 	}
 

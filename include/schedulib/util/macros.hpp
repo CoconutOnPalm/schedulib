@@ -31,11 +31,10 @@
 #endif
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
+
 	template <typename... Args>
-	void _assert(const bool result, const std::string_view expression, const std::source_location location, const std::format_string<Args...> format_str = "", Args&&... args)
-	{
+	void _assert(const bool result, const std::string_view expression, const std::source_location location, const std::format_string<Args...> format_str = "", Args&&... args) {
 		if constexpr (is_debug) {
 			if (!result) {
 				std::string message = std::format(format_str, std::forward<Args>(args)...);

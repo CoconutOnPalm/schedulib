@@ -4,8 +4,8 @@
 
 #include <schedulib/util/options.hpp>
 
-namespace sl
-{
+namespace sl {
+
 	static bool P(const double old_cost, const double new_cost, const double T, std::mt19937_64& rng) {
 		const double p = std::exp(-(new_cost - old_cost) / T);
 		if (p > 1.0) {
@@ -16,8 +16,7 @@ namespace sl
 		}
 	}
 
-	ImprovementDiagnostics Schedule::simulated_annealing(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double initial_temperature, const double cooling_coefficient, size_t depth, const uint64_t rng_seed, const double tardiness_weight, const double makespan_weight)
-	{
+	ImprovementDiagnostics Schedule::simulated_annealing(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const double initial_temperature, const double cooling_coefficient, size_t depth, const uint64_t rng_seed, const double tardiness_weight, const double makespan_weight) {
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
 		const TargetCost cost{tardiness(), makespan(), std::move(w_norm)};
@@ -61,41 +60,6 @@ namespace sl
 			if (moves.empty()) {
 				continue;
 			}
-			
-			// for (size_t i = 0; i < max_iterations && T > 1.0; i++) {
-			// 	SL_ASSERT(current_graph);
-			// 	const auto move = moves[select_move(rng)];
-			// 	auto order = current_graph->partial_order(stage);
-			// 	std::swap(order[move.first], order[move.second]);
-			// 	std::unique_ptr<ScheduleGraph> new_graph = std::make_unique<ScheduleGraph>(reconstruct_graph(*current_graph, stage, std::move(order)));
-			// 	new_graph->update();
-			// 	const double new_cost = cost(new_graph->tardiness(), new_graph->makespan());
-
-			// 	if (new_cost < lowest_cost) {
-			// 		stagnation = 0;
-			// 		best_graph = std::move(new_graph);
-			// 		current_graph = std::make_unique<ScheduleGraph>(*best_graph);
-			// 		lowest_cost = new_cost;
-			// 		current_cost = new_cost;
-			// 		SL_DEBUG("improvement: cost={}", lowest_cost);
-			// 	} else if (new_cost < current_cost) {
-			// 		stagnation = 0;
-			// 		current_graph = std::move(new_graph);
-			// 		current_cost = new_cost;
-			// 	} else {
-			// 		stagnation++;
-			// 		if (P(current_cost, new_cost, T, rng)) {
-			// 			current_graph = std::move(new_graph);
-			// 			current_cost = new_cost;
-			// 		}
-			// 	}
-
-			// 	if (stagnation > stagnation_tolerance) {
-			// 		break;
-			// 	}
-
-			// 	T *= cooling_coefficient;
-			// }
 
 			for (size_t i = 0; i < max_iterations; i++, diagnostics.iterations++) {
 				SL_ASSERT(current_graph);

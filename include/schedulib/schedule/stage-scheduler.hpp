@@ -5,14 +5,10 @@
 #include "../job/job.hpp"
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 	
 	// assigns jobs vector to machines on stage s
-	class StageScheduler
-	{
-	private:
-
+	class StageScheduler {
 		// lives only inside an object owning std::vector<Job>
 		const std::vector<const Job*> m_jobs;
 		std::vector<MachineInternalSchedule> m_machine_schedule;

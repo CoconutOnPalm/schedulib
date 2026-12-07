@@ -8,12 +8,11 @@
 #include <schedulib/util/macros.hpp>
 
 
-namespace sl
-{
+namespace sl {
+
 	using nj = nlohmann::json;
 
-	auto JsonSerializer::serialize(const ProductionLine& prod_line, const std::span<const Job>& jobs) -> std::expected<std::string, Error> const
-	{
+	auto JsonSerializer::serialize(const ProductionLine& prod_line, const std::span<const Job>& jobs) -> std::expected<std::string, Error> const {
 		try {
 			nj environment = {
 				{"stage-count", prod_line.stage_count()},
@@ -76,8 +75,7 @@ namespace sl
 		return std::unexpected(Error(ErrorCode::INVALID_TYPE, std::format("Invalid file structure: '{}' has unexpected type", key)));
 	}
 
-	auto JsonSerializer::deserialize(const std::string_view data) -> std::expected<FlexibleFlowShop, Error> const
-	{
+	auto JsonSerializer::deserialize(const std::string_view data) -> std::expected<FlexibleFlowShop, Error> const {
 		try {
 			const nj document = nj::parse(data);
 			SL_QUIET_ASSERT(document.is_object(), ErrorCode::INVALID_TYPE, "Invalid JSON document: expected an object");

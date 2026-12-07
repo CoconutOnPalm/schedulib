@@ -15,13 +15,9 @@
 #include "json-serializer.hpp"
 #include "file-type.hpp"
 
-namespace sl
-{
+namespace sl {
 
-	class ExtensionMapper 
-	{
-	private:
-
+	class ExtensionMapper  {
 		const inline static std::map<std::string, FileType> s_formatter_map = {
 			{".toml", FileType::Toml},
 			{".yaml", FileType::Yaml},
@@ -43,9 +39,6 @@ namespace sl
 		static inline auto available() {
 			return s_formatter_map | std::views::keys;
 		};
-
-	private:
-
 	};
 	
 } // namespace sl

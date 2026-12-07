@@ -2,8 +2,7 @@
 
 #include <format>
 
-namespace sl
-{
+namespace sl {
 	enum class FileType : uint8_t {
 		Yaml,
 		Toml,
@@ -14,26 +13,16 @@ namespace sl
 } // namespace sl
 
 
-template <typename char_T>
-struct std::formatter<sl::FileType, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::FileType& file_type, std::format_context& ctx) const
-	{
-		std::string str;
-		switch (file_type)
-		{
-		case sl::FileType::Yaml:
-			str = "yaml";
-			break;
-		case sl::FileType::Toml:
-			str = "toml";
-			break;
-		case sl::FileType::Json:
-			str = "json";
-			break;
-		case sl::FileType::_Count:
-			SL_UNREACHABLE;
+template <>
+struct std::formatter<sl::FileType> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::FileType& file_type, std::basic_format_context<OutItT, char>& ctx) const {
+		switch (file_type) {
+		case sl::FileType::Yaml: return std::format_to(ctx.out(), "Yaml");
+		case sl::FileType::Toml: return std::format_to(ctx.out(), "Toml");
+		case sl::FileType::Json: return std::format_to(ctx.out(), "Json");
+		case sl::FileType::_Count: return std::format_to(ctx.out(), "{}", static_cast<uint8_t>(sl::FileType::_Count));
 		}
-		return std::formatter<std::string>::format(std::format("{}", str), ctx);
+		return std::format_to(ctx.out(), "{}", file_type);
 	}
 };

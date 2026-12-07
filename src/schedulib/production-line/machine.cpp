@@ -2,12 +2,10 @@
 
 #include <schedulib/util/macros.hpp>
 
-namespace sl
-{
+namespace sl {
 	
     Machine::Machine(const std::string_view name, const double speed)
-		: m_name(name), m_speed(speed)
-    {
+		: m_name(name), m_speed(speed) {
 		if (speed <= 0) {
 			SL_WARNING("non-positive speed v={} for machine '{}'", speed, name);
 		}

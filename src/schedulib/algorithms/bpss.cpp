@@ -37,20 +37,17 @@ namespace sl {
 
 			return BPSSParams {
 				.K1 = due_range_factor < 0.5 ? 4.5 + due_range_factor : 6.0 - 2 * due_range_factor,
-				// .K2 = 0.0, // ATC yields better results than ATCS
 				.K2 = due_tightness_factor / (2 * std::sqrt(setup_severity_factor)),
 			};
 		}
 	}
 
-	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1, const double K2)
-	{
+	double atcs_index(const Job& job, const index_t stage_index, const time_t setup_time, const time_t current_time, const time_t bottleneck_due_date, const double machine_speed, const double avg_p, const double avg_s, const double K1, const double K2) {
 		const double wspt = job.weight() / job.total_processing_time();
 		const double tardiness_cost = 
 			(SL_FLOAT_EQ(K1, 0) || SL_FLOAT_EQ(avg_p, 0)) 
 			? 0 
 			: static_cast<double>(std::max(bottleneck_due_date - (job[stage_index].processing_time() / machine_speed) - current_time, static_cast<time_t>(0))) / static_cast<double>(K1 * avg_p);
-		// due to the current setup time model we incorporated setup_time into wspt rule
 		const double setup_cost = 
 			(SL_FLOAT_EQ(K2, 0) || SL_FLOAT_EQ(avg_s, 0)) 
 			? 0 
@@ -60,8 +57,7 @@ namespace sl {
 		return atcs;
 	}
 
-	Schedule FlexibleFlowShop::bpss(const double safety_factor, std::optional<double> K1, std::optional<double> K2) const
-	{
+	Schedule FlexibleFlowShop::bpss(const double safety_factor, std::optional<double> K1, std::optional<double> K2) const {
 		using namespace _internal;
 
 		// these represent the indicies of the jobs vector

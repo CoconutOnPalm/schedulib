@@ -12,15 +12,13 @@
 #include <schedulib/serialize/extension-mapper.hpp>
 
 
-namespace sl
-{
+namespace sl {
 	
 	Schedule::Schedule(const nnull_shared_ptr<const ProductionLine>& prod_line, const nnull_shared_ptr<const std::vector<Job>> jobs, const std::span<const index_t> job_order)
 		: m_prod_line(prod_line)
 		, m_jobs(jobs)
 		, m_schedule(std::ranges::to<std::vector>(job_order))
-		, m_schedule_graph(std::make_unique<_internal::ScheduleGraph>(prod_line->stage_count(), *jobs, std::ranges::to<std::vector>(job_order)))
-	{
+		, m_schedule_graph(std::make_unique<_internal::ScheduleGraph>(prod_line->stage_count(), *jobs, std::ranges::to<std::vector>(job_order))) {
 		if (m_jobs->size() != m_schedule.size()) {
 			SL_INTERNAL_ERROR("Schedule: Job schedule does not match the job data: jobs.size()={}, schedule.size()={}", m_jobs->size(), m_schedule.size());
 			return;
@@ -39,18 +37,15 @@ namespace sl
     {}
 
 
-time_t Schedule::tardiness() const 
-	{
+	time_t Schedule::tardiness() const  {
 		return m_tardiness;
 	}
 
-	time_t Schedule::makespan() const
-	{
+	time_t Schedule::makespan() const {
 		return m_makespan;
 	}
 
-	std::vector<Job> Schedule::order() const 
-	{
+	std::vector<Job> Schedule::order() const  {
 		std::vector<Job> jobs; jobs.reserve(m_schedule.size());
 		for (const size_t i : m_schedule) {
 			jobs.emplace_back(m_jobs->at(i));
@@ -59,32 +54,27 @@ time_t Schedule::tardiness() const
 	}
 
 	
-	void Schedule::dump_to_file(const std::filesystem::path& path) const
-	{
+	void Schedule::dump_to_file(const std::filesystem::path& path) const {
 		dump_to_file_impl(*m_schedule_graph, std::move(path));
 	}
 
-	void Schedule::dump_to_stream(std::ostream& ostream, const FileType file_type) const
-	{
+	void Schedule::dump_to_stream(std::ostream& ostream, const FileType file_type) const {
 		dump_to_stream_impl(*m_schedule_graph, ostream, file_type);
 	}
 
 
-	void Schedule::update_tardiness()
-	{
+	void Schedule::update_tardiness() {
 		if (m_prod_line->stage_count() == 0) { return; }
 		m_tardiness = m_schedule_graph->tardiness();
 	}
 
-	void Schedule::update_makespan()
-	{
+	void Schedule::update_makespan() {
 		if (m_prod_line->stage_count() == 0) { return; }
 		m_makespan = m_schedule_graph->makespan();
 	}
 
 
-	void Schedule::construct_graph()
-	{
+	void Schedule::construct_graph() {
 		const std::vector<Job>& jobs = *m_jobs;
 
 		std::vector<time_t> stage_release_dates(m_schedule.size(), 0);
@@ -113,8 +103,7 @@ time_t Schedule::tardiness() const
 		update_tardiness();
 	}
 
-	_internal::ScheduleGraph Schedule::reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, std::vector<index_t>&& order)
-	{
+	_internal::ScheduleGraph Schedule::reconstruct_graph(const _internal::ScheduleGraph& base_graph, const index_t start_stage, std::vector<index_t>&& order) {
 		using namespace sl::_internal;
 		ScheduleGraph graph = base_graph;
 
@@ -162,16 +151,14 @@ time_t Schedule::tardiness() const
 		return graph;
 	}
 
-    void Schedule::replace_graph(std::unique_ptr<_internal::ScheduleGraph>&& new_graph)
-    {
+    void Schedule::replace_graph(std::unique_ptr<_internal::ScheduleGraph>&& new_graph) {
 		m_schedule_graph = std::move(new_graph);
 		m_schedule_graph->update();
 		update_makespan();
 		update_tardiness();
     }
 
-	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::filesystem::path& path) const
-	{
+	void Schedule::dump_to_file_impl(const _internal::ScheduleGraph& graph, const std::filesystem::path& path) const {
 		std::ofstream fout(path);
 
 		auto extension = ExtensionMapper::extension(path);
@@ -183,8 +170,7 @@ time_t Schedule::tardiness() const
 		}
 	}
 
-	void Schedule::dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const
-	{
+	void Schedule::dump_to_stream_impl(const _internal::ScheduleGraph& graph, std::ostream& ostream, const FileType file_type) const {
 		const static std::function<void(std::ostream& ostr, toml::table&&)> toml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::toml_formatter{table} << std::endl; };
 		const static std::function<void(std::ostream& ostr, toml::table&&)> yaml_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::yaml_formatter{table} << std::endl; };
 		const static std::function<void(std::ostream& ostr, toml::table&&)> json_formatter = [](std::ostream& ostr, toml::table&& table) -> void { ostr << toml::json_formatter{table} << std::endl; };

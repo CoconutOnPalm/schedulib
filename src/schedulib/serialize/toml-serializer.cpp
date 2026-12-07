@@ -1,10 +1,9 @@
 #include <schedulib/serialize/toml-serializer.hpp>
 
 
-namespace sl
-{
-	auto TomlSerializer::serialize(const ProductionLine& prod_line, const std::span<const Job>& jobs) -> std::expected<std::string, Error> const 
-	{
+namespace sl {
+
+	auto TomlSerializer::serialize(const ProductionLine& prod_line, const std::span<const Job>& jobs) -> std::expected<std::string, Error> const {
 		toml::array t_stages;
 		for (size_t i = 0; i < prod_line.stage_count(); i++) {
 			const Stage& stage = prod_line.at(i);
@@ -55,8 +54,7 @@ namespace sl
 		return osstream.str();
 	}
 
-	auto TomlSerializer::deserialize(const std::string_view data) -> std::expected<FlexibleFlowShop, Error> const
-	{
+	auto TomlSerializer::deserialize(const std::string_view data) -> std::expected<FlexibleFlowShop, Error> const {
 		const static auto to_string = [](const toml::node_type node_type) -> std::string {
 			// toml::node_type only has operator<< overloaded
 			std::ostringstream osstream;

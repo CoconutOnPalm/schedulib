@@ -32,10 +32,7 @@ namespace sl {
 		}
 
 		template <typename T> requires std::is_trivially_copy_assignable_v<T>
-		class Restorer
-		{
-		private: 
-			
+		class Restorer {
 			T& m_ref;
 			const T m_saved;
 
@@ -48,8 +45,7 @@ namespace sl {
 			Restorer& operator=(const Restorer& ) = delete;
 		};
 
-		inline uint64_t hash_task_family(const std::string_view family_name)
-		{
+		inline uint64_t hash_task_family(const std::string_view family_name) {
 			return !family_name.empty()
 				? std::hash<std::string_view>{}(family_name)
 				: _internal::null_index; // null index explicitly on empty
@@ -107,9 +103,10 @@ namespace sl {
 
 } // namespace sl
 
-template <typename char_T>
-struct std::formatter<std::filesystem::path, char_T> : std::formatter<std::string> {
-	auto format(const std::filesystem::path& path, std::format_context& ctx) const {
-		return std::formatter<std::string>::format(std::filesystem::relative(path).string(), ctx);
+template <>
+struct std::formatter<std::filesystem::path> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const std::filesystem::path& path, std::basic_format_context<OutItT, char>& ctx) const {
+		return std::format_to(ctx.out(), "{}", std::filesystem::relative(path).string());
 	}
 };

@@ -8,8 +8,7 @@
 #include <schedulib/serialize/extension-mapper.hpp>
 
 
-namespace sl
-{
+namespace sl {
 
 	FlexibleFlowShop::FlexibleFlowShop(const ProductionLine& production_line, JobBuffer&& job_buffer)
 		: m_prod_line(std::make_shared<ProductionLine>(production_line))
@@ -26,8 +25,7 @@ namespace sl
 		, m_jobs(job_buffer.jobs())
 	{}
 	
-	auto FlexibleFlowShop::get_bottleneck() const -> std::expected<const Stage, Error>
-	{
+	auto FlexibleFlowShop::get_bottleneck() const -> std::expected<const Stage, Error> {
 		const auto result = get_bottleneck_index();
 		if (!result) {
 			return std::unexpected(result.error());
@@ -36,8 +34,7 @@ namespace sl
 		return m_prod_line->at(result.value());
 	}
 
-    void FlexibleFlowShop::dump(const std::filesystem::path& filename)
-    {
+    void FlexibleFlowShop::dump(const std::filesystem::path& filename) {
 		auto serializer = ExtensionMapper::serializer(filename);
 		if (!serializer) {
 			SL_ERROR("Could not save to file '{}'", filename);
@@ -55,8 +52,7 @@ namespace sl
 		return m_prod_line->validate() && validate_jobs();
 	}
 
-	auto FlexibleFlowShop::get_bottleneck_index() const -> std::expected<index_t, Error>
-	{
+	auto FlexibleFlowShop::get_bottleneck_index() const -> std::expected<index_t, Error> {
 		SL_SOFT_ASSERT(!m_jobs->empty(), ErrorCode::TARGET_EMPTY, "no jobs registered");
 		SL_SOFT_ASSERT(!m_prod_line->stages().empty(), ErrorCode::TARGET_EMPTY, "no stage registered");
 		time_t max_p = 0;
@@ -81,8 +77,7 @@ namespace sl
 		return max_p_stage;
 	}
 
-	bool FlexibleFlowShop::validate_jobs() const 
-	{
+	bool FlexibleFlowShop::validate_jobs() const  {
 		bool ok = true;
 		std::unordered_set<std::string> job_names;
 		for (const Job& job : *m_jobs) {

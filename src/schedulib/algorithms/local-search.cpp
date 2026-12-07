@@ -8,10 +8,9 @@
 
 #include <schedulib/util/options.hpp>
 
-namespace sl
-{
-	ImprovementDiagnostics Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, size_t depth, const double tardiness_weight, const double makespan_weight)
-	{
+namespace sl {
+
+	ImprovementDiagnostics Schedule::local_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, size_t depth, const double tardiness_weight, const double makespan_weight) {
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
 		const TargetCost cost{tardiness(), makespan(), std::move(w_norm)};

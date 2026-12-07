@@ -10,8 +10,8 @@
 
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
+	
 	enum class LogLevel : uint8_t {
 		Debug,
 		Info,
@@ -20,10 +20,7 @@ namespace sl::_internal
 		None,
 	};
 
-	class GlobalLogger
-	{
-	private:
-
+	class GlobalLogger {
 		static inline std::mutex print_mutex;
 		// bool m_destroyed{ false };
 
@@ -45,8 +42,7 @@ namespace sl::_internal
 	public:
 
 		template <typename... Args>
-		static void debug(const std::format_string<Args...> format_str, Args&&... args)
-		{
+		static void debug(const std::format_string<Args...> format_str, Args&&... args) {
 			if constexpr (is_release) {
 				return;
 			}
@@ -59,8 +55,7 @@ namespace sl::_internal
 		}
 
 		template <typename... Args>
-		static void info(const std::format_string<Args...> format_str, Args&&... args)
-		{
+		static void info(const std::format_string<Args...> format_str, Args&&... args) {
 			if (!in_level(LogLevel::Info)) {
 				return;
 			}
@@ -70,8 +65,7 @@ namespace sl::_internal
 		}
 
 		template <typename... Args>
-		static void warning(const std::format_string<Args...> format_str, Args&&... args)
-		{
+		static void warning(const std::format_string<Args...> format_str, Args&&... args) {
 			if (!in_level(LogLevel::Warning)) {
 				return;
 			}
@@ -81,8 +75,7 @@ namespace sl::_internal
 		}
 
 		template <typename... Args>
-		static void error(const std::format_string<Args...> format_str, Args&&... args)
-		{
+		static void error(const std::format_string<Args...> format_str, Args&&... args) {
 			if (!in_level(LogLevel::Error)) {
 				return;
 			}
@@ -92,16 +85,14 @@ namespace sl::_internal
 		}
 
 		template <typename... Args>
-		static void fatal(const std::format_string<Args...> format_str, Args&&... args)
-		{
+		static void fatal(const std::format_string<Args...> format_str, Args&&... args) {
 			std::lock_guard lock(print_mutex);
 			std::print(std::cerr, "{}{}{} ", PREFIX_COLOR, prefix, RESET);
 			std::println(std::cerr, "{}[fatal]{}: {}", MAGENTA, RESET, std::format(format_str, std::forward<Args>(args)...));
 		}
 
 		template <typename... Args>
-		static void internal_error(const std::string_view file, const uint32_t line, const std::format_string<Args...> format_str, Args&&... args)
-		{
+		static void internal_error(const std::string_view file, const uint32_t line, const std::format_string<Args...> format_str, Args&&... args) {
 			std::lock_guard lock(print_mutex);
 			std::println(std::cerr, 
 				"{}| {}:{}{}\n"
@@ -111,8 +102,7 @@ namespace sl::_internal
 				RED, RESET, std::format(format_str, std::forward<Args>(args)...));
 		}
 
-		static void set_level(const LogLevel level)
-		{
+		static void set_level(const LogLevel level) {
 			log_level = level;
 		}
 

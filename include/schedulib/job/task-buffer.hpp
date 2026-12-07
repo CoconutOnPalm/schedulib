@@ -4,13 +4,9 @@
 
 #include "task.hpp"
 
-namespace sl
-{
+namespace sl {
 
-	class TaskBuffer
-	{
-	private:
-
+	class TaskBuffer {
 		const size_t m_stage_count;
 		size_t m_counter {0};
 		std::vector<sl::Task> m_tasks;

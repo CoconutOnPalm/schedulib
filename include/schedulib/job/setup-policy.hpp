@@ -5,14 +5,12 @@
 
 #include "../global.hpp"
 
-namespace sl::setup_policy
-{
+namespace sl::setup_policy {
 	
 	/**
 	 * @brief Setup policy class base. You an make your own by deriving from this one and 
 	 */
-	struct SetupPolicyBase
-	{
+	struct SetupPolicyBase {
 		virtual ~SetupPolicyBase() = default;
 
 		/**
@@ -58,8 +56,7 @@ namespace sl::setup_policy
 	/**
 	 * @brief Default setup policy: this_s on default, 0 otherwise.
 	 */
-	struct Default : SetupPolicyBase
-	{
+	struct Default : SetupPolicyBase {
 		time_t on_default(const time_t prev_s, const time_t this_s) const override { return this_s; }
 		time_t on_same_family(const time_t prev_s, const time_t this_s) const override { return static_cast<time_t>(0.0); }
 		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.0); }
@@ -71,8 +68,7 @@ namespace sl::setup_policy
 	/**
 	 * @brief Setup policy taken from M.L.Pinedo "Scheduling. Theory, Algorithms and Systems" (IV ed)
 	 */
-	struct Pinedo : SetupPolicyBase
-	{
+	struct Pinedo : SetupPolicyBase {
 		time_t on_default(const time_t prev_s, const time_t this_s) const override { return std::abs(prev_s - this_s); }
 		time_t on_same_family(const time_t prev_s, const time_t this_s) const override { return static_cast<time_t>(0.0); }
 		time_t on_first(const time_t this_s) const override { return static_cast<time_t>(0.0); }

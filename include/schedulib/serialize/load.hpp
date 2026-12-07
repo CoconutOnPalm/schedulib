@@ -7,12 +7,11 @@
 #include "toml-serializer.hpp"
 #include "json-serializer.hpp"
 
-namespace sl
-{
+namespace sl {
+
 	template <class SerializerT> requires std::derived_from<SerializerT, SerializerBase>
 	[[nodiscard("solver instance")]]
-	auto load_from_file(const std::filesystem::path& path) -> std::expected<FlexibleFlowShop, Error>
-	{
+	auto load_from_file(const std::filesystem::path& path) -> std::expected<FlexibleFlowShop, Error> {
 		if (!std::filesystem::exists(path)) {
 			SL_ERROR("Could not load file '{}'. Reason: file does not exist", path);
 			return std::unexpected(Error(ErrorCode::FILE_NOT_FOUND, std::format("Could not load file '{}'", path)));
@@ -30,8 +29,7 @@ namespace sl
 	}
 
 	[[nodiscard("solver instance")]]
-	inline auto load_from_file(const std::filesystem::path& path) -> std::expected<FlexibleFlowShop, Error>
-	{
+	inline auto load_from_file(const std::filesystem::path& path) -> std::expected<FlexibleFlowShop, Error> {
 		const static std::map<std::string, std::function<std::expected<FlexibleFlowShop, Error>(const std::filesystem::path&)>> ext_map = {
 			{ ".yaml", load_from_file<YamlSerializer> },
 			{ ".yml",  load_from_file<YamlSerializer> },

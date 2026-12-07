@@ -1,8 +1,7 @@
 #include <schedulib/schedule/schedule-graph-node.hpp>
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 
 	SGNode::SGNode(const index_t job_index, const index_t stage_index, const index_t machine_index, JobData&& job_data, Position&& predecessor, const index_t in_order_index, const size_t stage_count)
 		: m_job_index(job_index)

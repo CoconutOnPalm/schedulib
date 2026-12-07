@@ -8,8 +8,8 @@
 
 #include <schedulib/util/options.hpp>
 
-namespace sl
-{
+namespace sl {
+
 	using order_t = std::vector<std::vector<index_t>>;
 
 	class TabuList {
@@ -46,8 +46,7 @@ namespace sl
 		}
 	};
 
-	ImprovementDiagnostics Schedule::tabu_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const size_t tabu_size, size_t depth, const double tardiness_weight, const double makespan_weight)
-	{
+	ImprovementDiagnostics Schedule::tabu_search(const Neighborhood neighborhood, const size_t max_iterations, const size_t stagnation_tolerance, const size_t tabu_size, size_t depth, const double tardiness_weight, const double makespan_weight) {
 		using namespace sl::_internal;
 		Normalized w_norm{tardiness_weight, makespan_weight};
 		const TargetCost cost{tardiness(), makespan(), std::move(w_norm)};

@@ -4,10 +4,8 @@
 
 #include "macros.hpp"
 
-namespace sl
-{
-	enum class ErrorCode : uint8_t
-	{
+namespace sl {
+	enum class ErrorCode : uint8_t {
 		NULL_INDEX,
 		NULL_VARIABLE,
 		DOMAIN_ERROR,
@@ -21,38 +19,29 @@ namespace sl
 	};
 } // namespace sl
 
-template <typename char_T>
-struct std::formatter<sl::ErrorCode, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::ErrorCode err_code, std::format_context& ctx) const
-	{
-		static auto convert_to_string = [](const sl::ErrorCode err_code) -> std::string {
-			switch (err_code) {
-				case sl::ErrorCode::NULL_INDEX: return "NULL-INDEX";
-				case sl::ErrorCode::NULL_VARIABLE: return "NULL-VAR";
-				case sl::ErrorCode::DOMAIN_ERROR: return "DOMAIN-ERROR";
-				case sl::ErrorCode::TARGET_EMPTY: return "TARGET-EMPTY";
-				case sl::ErrorCode::BAD_CAST: return "BAD-CAST";
-				case sl::ErrorCode::INVALID_FILE_EXTENSION: return "INVALID-FILE-EXTENSION";
-				case sl::ErrorCode::FILE_NOT_FOUND: return "FILE-NOT-FOUND";
-				case sl::ErrorCode::INPUT_ERROR: return "INPUT-ERROR";
-				case sl::ErrorCode::INVALID_TYPE: return "INVALID-TYPE";
-				case sl::ErrorCode::PARSE_ERROR: return "PARSE-ERROR";
-			}
-			SL_UNREACHABLE;
-			return "";
-		};
-		const std::string str = convert_to_string(err_code);
-		return std::formatter<std::string>::format(std::format("{}", str), ctx);
+template <>
+struct std::formatter<sl::ErrorCode> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::ErrorCode& err_code, std::basic_format_context<OutItT, char>& ctx) const {
+		switch (err_code) {
+		case sl::ErrorCode::NULL_INDEX: return std::format_to(ctx.out(), "NULL-INDEX");
+		case sl::ErrorCode::NULL_VARIABLE: return std::format_to(ctx.out(), "NULL-VAR");
+		case sl::ErrorCode::DOMAIN_ERROR: return std::format_to(ctx.out(), "DOMAIN-ERROR");
+		case sl::ErrorCode::TARGET_EMPTY: return std::format_to(ctx.out(), "TARGET-EMPTY");
+		case sl::ErrorCode::BAD_CAST: return std::format_to(ctx.out(), "BAD-CAST");
+		case sl::ErrorCode::INVALID_FILE_EXTENSION: return std::format_to(ctx.out(), "INVALID-FILE-EXTENSION");
+		case sl::ErrorCode::FILE_NOT_FOUND: return std::format_to(ctx.out(), "FILE-NOT-FOUND");
+		case sl::ErrorCode::INPUT_ERROR: return std::format_to(ctx.out(), "INPUT-ERROR");
+		case sl::ErrorCode::INVALID_TYPE: return std::format_to(ctx.out(), "INVALID-TYPE");
+		case sl::ErrorCode::PARSE_ERROR: return std::format_to(ctx.out(), "PARSE-ERROR");
+		}
+		SL_UNREACHABLE;
+		return std::format_to(ctx.out(), "make the compiler happy");
 	}
 };
 
-namespace sl 
-{
-	class Error final
-	{
-	private:
-
+namespace sl  {
+	class Error final {
 		const ErrorCode m_code;
 		const std::string m_message;
 
@@ -73,12 +62,10 @@ namespace sl
 	
 } // namespace sl
 
-
-template <typename char_T>
-struct std::formatter<sl::Error, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::Error& err, std::format_context& ctx) const
-	{
-		return std::formatter<std::string>::format(std::format("{}", err.debug_string()), ctx);
+template <>
+struct std::formatter<sl::Error> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::Error& err, std::basic_format_context<OutItT, char>& ctx) const {
+		return std::format_to(ctx.out(), "{}", err.debug_string());
 	}
 };

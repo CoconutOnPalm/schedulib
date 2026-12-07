@@ -6,12 +6,9 @@
 #include "../util/macro-flags.hpp"
 
 
-namespace sl
-{
-	class ProductionLine
-	{
-	private:
+namespace sl {
 
+	class ProductionLine {
 	std::vector<Stage> m_stages;
 	mutable size_t m_machine_count {0};
 	mutable bool m_machine_count_cached {false};
@@ -47,8 +44,7 @@ namespace sl
 
 	public: // operators
 		
-		friend bool operator==(const ProductionLine& left, const ProductionLine& right) 
-		{ 
+		friend bool operator==(const ProductionLine& left, const ProductionLine& right) {
 			left.recalculate_machine_count(); right.recalculate_machine_count();
 			return left.m_stages == right.m_stages && left.m_machine_count == right.m_machine_count; 
 		}
@@ -58,20 +54,16 @@ namespace sl
 	
 } // namespace sl
 
-
-
-template <typename char_T>
-struct std::formatter<sl::ProductionLine, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::ProductionLine& prod_line, std::format_context& ctx) const
-	{
+template <>
+struct std::formatter<sl::ProductionLine> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::ProductionLine& prod_line, std::basic_format_context<OutItT, char>& ctx) const {
 		std::string stages_str = "[";
 		for (size_t i = 0; i < prod_line.stage_count(); i++) {
 			if (i >= sl::_internal::max_elem_display_count) {
 				stages_str += std::format("and {} more ...", prod_line.stage_count() - sl::_internal::max_elem_display_count);
 				break;
 			}
-
 			stages_str += std::format("{}, ", prod_line.at(i));
 		}
 
@@ -81,6 +73,6 @@ struct std::formatter<sl::ProductionLine, char_T> : std::formatter<std::string>
 		}
 
 		stages_str += "]";
-		return std::formatter<std::string>::format(std::format("ProductionLine{{#machines={}, stages={}}}", prod_line.machine_count(), stages_str), ctx);
+		return std::format_to(ctx.out(), "ProductionLine{{#machines={}, stages={}}}", prod_line.machine_count(), stages_str);
 	}
 };

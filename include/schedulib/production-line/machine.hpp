@@ -4,14 +4,9 @@
 #include <print>
 #include "../global.hpp"
 
-
-namespace sl
-{
+namespace sl {
 	
-	class Machine
-	{
-	private:
-
+	class Machine {
 		const std::string m_name {};
 		const double m_speed {1.0};
 
@@ -31,12 +26,10 @@ namespace sl
 	
 } // namespace sl
 
-
-template <typename char_T>
-struct std::formatter<sl::Machine, char_T> : std::formatter<std::string>
-{
-	auto format(const sl::Machine& machine, std::format_context& ctx) const
-	{
-		return std::formatter<std::string>::format(std::format("Machine{{name='{}', v={}}}", machine.name(), machine.speed()), ctx);
+template <>
+struct std::formatter<sl::Machine> : std::formatter<std::string> {
+	template <typename OutItT>
+	auto format(const sl::Machine& machine, std::basic_format_context<OutItT, char>& ctx) const {
+		return std::format_to(ctx.out(), "Machine{{name='{}', v={}}}", machine.name(), machine.speed());
 	}
 };

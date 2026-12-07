@@ -1,10 +1,8 @@
 #include <schedulib/flexible-flow-shop.hpp>
 
-namespace sl
-{
+namespace sl {
 
-	Schedule FlexibleFlowShop::wspt() const
-	{
+	Schedule FlexibleFlowShop::wspt() const {
 		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
 		const auto& jobs = *m_jobs;
 		std::vector<time_t> wspt_index(job_indicies.size(), 0.0);
@@ -20,8 +18,7 @@ namespace sl
 		return Schedule{ m_prod_line, m_jobs, job_indicies };
 	}
 
-	Schedule FlexibleFlowShop::wlpt() const
-	{
+	Schedule FlexibleFlowShop::wlpt() const {
 		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
 		const auto& jobs = *m_jobs;
 		std::vector<time_t> wlpt_index(job_indicies.size(), 0.0);
@@ -34,8 +31,7 @@ namespace sl
 		return Schedule{ m_prod_line, m_jobs, job_indicies };		
 	}
 
-	Schedule FlexibleFlowShop::edd() const 
-	{
+	Schedule FlexibleFlowShop::edd() const {
 		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
 		const auto& jobs = *m_jobs;
 		std::ranges::stable_sort(job_indicies, [&jobs](const index_t left, const index_t right) -> bool {
@@ -44,8 +40,7 @@ namespace sl
 		return Schedule{ m_prod_line, m_jobs, job_indicies };
 	}
 
-	Schedule FlexibleFlowShop::erd() const 
-	{
+	Schedule FlexibleFlowShop::erd() const {
 		std::vector<index_t> job_indicies = std::ranges::to<std::vector>(std::views::iota(static_cast<index_t>(0), m_jobs->size()));
 		const auto& jobs = *m_jobs;
 		std::ranges::stable_sort(job_indicies, [&jobs](const index_t left, const index_t right) -> bool {

@@ -7,8 +7,7 @@
 #define SL_NOT_THREADSAFE
 
 
-namespace sl::_internal
-{
+namespace sl::_internal {
 
 #ifdef NDEBUG
 #define SL_RELEASE_MODE
