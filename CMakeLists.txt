@@ -37,17 +37,9 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/nlohmann/json.git
     GIT_TAG v3.12.0
 )
-
-
-FetchContent_Declare(
-    nanobench
-    GIT_REPOSITORY https://github.com/martinus/nanobench.git
-    GIT_TAG v4.6.0
-    GIT_SHALLOW TRUE
-)
    
    
-FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp threadpool nanobench nlohmann_json)
+FetchContent_MakeAvailable(googletest tomlplusplus yamlcpp threadpool nlohmann_json)
    
 add_library(threadpool INTERFACE)
 target_include_directories(threadpool INTERFACE ${threadpool_SOURCE_DIR}/include)
@@ -72,11 +64,6 @@ set_target_properties(schedulib_dbg PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJEC
 add_executable(playground test/playground.cpp)
 target_compile_options(playground PRIVATE ${FLAGS_DEBUG})
 target_link_libraries(playground PRIVATE stdc++exp schedulib_dbg tomlplusplus::tomlplusplus yaml-cpp::yaml-cpp)
-
-# benchmarks
-add_executable(benchmarks test/benchmarks/benchmark.cpp)
-target_compile_options(benchmarks PRIVATE ${FLAGS_RELEASE})
-target_link_libraries(benchmarks PRIVATE schedulib nanobench)
 
 # gtests
 file(GLOB_RECURSE GTEST_SRC test/gtest/*.cpp)
