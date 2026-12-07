@@ -9,7 +9,7 @@ int main() {
 	}
 
 	if (!solver->validate()) {
-		std::println("invalid environemnt");
+		std::println("invalid environment");
 		return 1;
 	}
 
