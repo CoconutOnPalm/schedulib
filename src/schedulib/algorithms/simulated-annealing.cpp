@@ -50,7 +50,6 @@ namespace sl {
 		double T {initial_temperature}; // temperature
 
 		for (size_t stage = 0; stage < m_prod_line->stage_count() && stage < depth; stage++) {
-			SL_DEBUG("starting simulated annealing stage [{}]", stage);
 			size_t stagnation = 0;
 			const auto moves = best_graph->moves(stage, neighborhood);
 			std::unique_ptr<ScheduleGraph> current_graph = std::make_unique<ScheduleGraph>(*best_graph);
@@ -79,7 +78,6 @@ namespace sl {
 					lowest_cost = new_cost;
 					current_cost = new_cost;
 					diagnostics.improvement_count++;
-					SL_DEBUG("improvement: cost={}", lowest_cost);
 				} else if (new_cost < current_cost) {
 					stagnation = 0;
 					current_graph = std::move(new_graph);
@@ -102,8 +100,6 @@ namespace sl {
 
 		m_schedule = best_graph->partial_order(0); // the order may change in the later stages, but ig it's better than just not updating it
 
-		SL_DEBUG("NEW MAKESPAN:  {}", best_graph->makespan());
-		SL_DEBUG("NEW TARDINESS: {}", best_graph->tardiness());
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
 		replace_graph(std::move(best_graph));
 

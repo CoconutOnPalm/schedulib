@@ -78,7 +78,6 @@ namespace sl {
 			if (!K1.has_value()) { K1 = parameters.K1; }
 			if (!K2.has_value()) { K2 = parameters.K2; }
 		}
-		SL_DEBUG("K1={}, K2={}", K1.value(), K2.value());
 
 		// sort jobs by release dates;
 		std::ranges::stable_sort(job_indicies, [&jobs](const size_t left, const size_t right) -> bool {
@@ -92,7 +91,6 @@ namespace sl {
 			return Schedule{ m_prod_line, m_jobs, job_indicies };
 		}
 		const index_t bottleneck_index = _bottleneck_candidate.value();
-		SL_DEBUG("bpss: bottleneck = '{}'", m_prod_line->at(bottleneck_index).name());
 
 		// STEP II: bottleneck release/due calculation
 		std::vector<time_t> bottleneck_release(job_indicies.size(), 0);

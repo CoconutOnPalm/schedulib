@@ -37,7 +37,6 @@ namespace sl {
 				SL_ASSERT(stage < m_tabu_list[i].size());
 				for (size_t s = 0; s <= stage; s++) {
 					if (m_tabu_list[i][s] == graph_order[s]) {
-						// SL_DEBUG("tabu hit");
 						return true;
 					}
 				}
@@ -74,7 +73,6 @@ namespace sl {
 
 		size_t stagnation = 0;
 		for (size_t i = 0; i < max_iterations; i++, diagnostics.iterations++) {
-			SL_DEBUG("starting tabu search iteration [{}]", i);
 			double iteration_lowest_cost = std::numeric_limits<double>::max();
 
 			for (index_t stage = 0; stage < m_prod_line->stage_count() && stage < depth; stage++) {
@@ -106,7 +104,6 @@ namespace sl {
 							best_stage_graph = std::move(new_graph);
 							stage_lowest_cost = new_cost;
 							best_index = index;
-							SL_DEBUG("improvement in stage [{}]", stage);
 						}
 					}));
 					index++;
@@ -117,7 +114,6 @@ namespace sl {
 					best_iteration_graph = std::move(best_stage_graph);
 					iteration_lowest_cost = stage_lowest_cost;
 				}
-				SL_DEBUG("finished stage [{}]", stage);
 			}
 
 			tabu_list.add(best_iteration_graph->graph_order());
@@ -127,17 +123,13 @@ namespace sl {
 				lowest_cost = iteration_lowest_cost;
 				stagnation = 0;
 				diagnostics.improvement_count++;
-				SL_DEBUG("iteration [{}]: improvement", i);
 			} else if (++stagnation > stagnation_tolerance) {
-				SL_DEBUG("exiting local search after {} iteration{} - no improvement", i + 1, i > 0 ? "s" : "");
 				break;
 			}
 		}
 
 		m_schedule = best_graph->partial_order(0); // the order may change in the later stages, but ig it's better than just not updating it
 		
-		SL_DEBUG("NEW MAKESPAN:  {}", best_graph->makespan());
-		SL_DEBUG("NEW TARDINESS: {}", best_graph->tardiness());
 		dump_to_file_impl(*best_graph, "dev/exp_localsearch.yaml");
 		replace_graph(std::move(best_graph));
 
