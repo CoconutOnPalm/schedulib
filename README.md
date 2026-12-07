@@ -34,7 +34,7 @@ compilation produces two library files:
 
 Optionally, install it with
 ```sh
-cmake --install build --prefix "$HOME/.local"
+sudo cmake --install build
 ```
 
 ## CMake integration
