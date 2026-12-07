@@ -32,6 +32,11 @@ compilation produces two library files:
  - `lib/libschedulib.so` (release build)
  - `lib/libschedulib_dbg.so` (debug build)
 
+Optionally, install it with
+```sh
+cmake --install build --prefix "$HOME/.local"
+```
+
 ## CMake integration
 The `schedulib` library can be integrated via CMake's `FetchContent`
 ```cmake

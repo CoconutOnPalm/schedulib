@@ -90,3 +90,13 @@ gtest_discover_tests(regression-tests)
 # )
 
 enable_testing()
+
+include(GNUInstallDirs)
+
+install(TARGETS schedulib schedulib_dbg
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+
+install(DIRECTORY include/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
