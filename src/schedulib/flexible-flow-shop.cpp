@@ -34,7 +34,7 @@ namespace sl {
 		return m_prod_line->at(result.value());
 	}
 
-    void FlexibleFlowShop::dump(const std::filesystem::path& filename) {
+    void FlexibleFlowShop::dump(const std::filesystem::path& filename) const {
 		auto serializer = ExtensionMapper::serializer(filename);
 		if (!serializer) {
 			SL_ERROR("Could not save to file '{}'", filename);

@@ -33,7 +33,7 @@ namespace sl
 
 		auto get_bottleneck() const -> std::expected<const Stage, Error>;
 
-		void dump(const std::filesystem::path& filename);
+		void dump(const std::filesystem::path& filename) const;
 
 		[[nodiscard("schedule instance")]]
 		Schedule bpss(const double safety_factor = 2.0, std::optional<double> K1 = std::nullopt, std::optional<double> K2 = std::nullopt) const;
